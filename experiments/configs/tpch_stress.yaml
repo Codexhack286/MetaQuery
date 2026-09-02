@@ -1,0 +1,45 @@
+name: tpch-stress
+description: "Repeated scaled TPC-H-compatible workload for heuristic stress testing"
+
+postgres:
+  dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5432/adaptivedb"
+  shadow_dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow"
+
+benchmark:
+  name: "tpch"
+  query_dir: "benchmarks/tpch/queries"
+  scale: 10
+
+controller:
+  warm_interval_sec: 10
+  deep_interval_sec: 30
+  gate_mode: "rule_based"
+  gate_frequency_threshold: 5.0
+  gate_latency_threshold_ms: 0.0
+  min_net_benefit_ratio: 0.05
+  shadow_timeout_sec: 30
+
+baselines:
+  - native_postgres
+  - static_threshold
+  - heuristic_adaptive
+
+workload:
+  runs_per_query: 20
+  warmup_runs: 3
+  drift_after_queries: 0
+
+output:
+  results_dir: "experiments/results/tpch-stress"
+  mlflow_tracking_db: "mlruns/mlflow.db"
+  mlflow_experiment: "tpch-stress"
+  save_plans: true
+
+metrics:
+  - end_to_end_runtime
+  - net_speedup
+  - optimization_overhead
+  - p95_latency
+  - p99_latency
+  - hit_rate
+  - regression_severity

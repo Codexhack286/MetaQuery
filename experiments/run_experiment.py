@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from pathlib import Path
 
@@ -15,6 +16,46 @@ logger = logging.getLogger(__name__)
 def load_config(config_path: Path) -> dict:
     with open(config_path) as f:
         return yaml.safe_load(f)
+
+
+def summarize_results(results_dir: Path, runs: int) -> dict:
+    """Build comparable aggregate metrics from the experiment result files."""
+    native = json.loads((results_dir / "native_baseline.json").read_text())
+    summary = {
+        "native": {
+            "total_query_time_ms": sum(sum(row["latencies_ms"]) for row in native),
+            "total_queries": len(native) * runs,
+        }
+    }
+    native_total = summary["native"]["total_query_time_ms"]
+
+    static_path = results_dir / "static_threshold.json"
+    if static_path.exists():
+        static = json.loads(static_path.read_text())
+        static_total = sum(sum(row["latencies_ms"]) for row in static)
+        summary["static_threshold"] = {
+            "total_query_time_ms": static_total,
+            "optimization_overhead_ms": 0.0,
+            "net_speedup": (native_total - static_total) / max(native_total, 1e-9),
+            "hinted_queries": sum(row["hint_applied"] for row in static),
+        }
+
+    adaptive_path = results_dir / "heuristic_adaptive.json"
+    if adaptive_path.exists():
+        adaptive = json.loads(adaptive_path.read_text())
+        adaptive_rows = adaptive["queries"]
+        adaptive_total = sum(sum(row["latencies_ms"]) for row in adaptive_rows)
+        overhead = adaptive["total_validation_overhead_ms"]
+        summary["heuristic_adaptive"] = {
+            "total_query_time_ms": adaptive_total,
+            "optimization_overhead_ms": overhead,
+            "end_to_end_time_ms": adaptive_total + overhead,
+            "net_speedup": (native_total - adaptive_total - overhead) / max(native_total, 1e-9),
+            "gated_queries": sum(row["gated"] for row in adaptive_rows),
+            "promotions": sum(row["promoted"] for row in adaptive_rows),
+        }
+
+    return summary
 
 
 def run_experiment(config_path: Path) -> None:
@@ -80,6 +121,11 @@ def run_experiment(config_path: Path) -> None:
                 min_net_benefit_ratio=cfg["controller"]["min_net_benefit_ratio"],
             )
             mlflow.log_artifact(str(out))
+
+        summary = summarize_results(results_dir, cfg["workload"]["runs_per_query"])
+        summary_path = results_dir / "summary.json"
+        summary_path.write_text(json.dumps(summary, indent=2))
+        mlflow.log_artifact(str(summary_path))
 
         logger.info(
             "Experiment '%s' complete. Results at %s", exp_name, results_dir
