@@ -18,6 +18,7 @@ _HINT_TEMPLATES = (
     HintSet(enable_hashjoin=True, enable_nestloop=False, enable_mergejoin=False),
     HintSet(enable_seqscan=False, enable_indexscan=True),
 )
+_PLAN_COST_MARGIN = 0.99
 
 
 def gate_for_validation(
@@ -44,6 +45,15 @@ def _result_hash(rows) -> str:
     return hashlib.sha256(
         json.dumps(rows, default=str, separators=(",", ":")).encode()
     ).hexdigest()
+
+
+def _estimate_plan_cost(conn, sql: str, hint_set: HintSet | None = None) -> float:
+    commands = hint_set.to_set_commands() if hint_set else []
+    with conn.transaction():
+        for command in commands:
+            conn.execute(command)
+        plan = conn.execute(f"EXPLAIN (FORMAT JSON) {sql}").fetchone()[0]
+    return float(plan[0].get("Plan", {}).get("Total Cost", 0.0))
 
 
 def _run_query(conn, sql: str, hint_set: HintSet | None = None) -> tuple[float, int, str]:
@@ -96,7 +106,14 @@ def run_heuristic_adaptive(
             validation_started = time.perf_counter()
 
             if gated:
+                baseline_plan_cost = _estimate_plan_cost(shadow, sql)
                 for hint_set in _HINT_TEMPLATES:
+                    candidate_plan_cost = _estimate_plan_cost(shadow, sql, hint_set)
+                    if (
+                        baseline_plan_cost > 0
+                        and candidate_plan_cost >= baseline_plan_cost * _PLAN_COST_MARGIN
+                    ):
+                        continue
                     candidate_ms, candidate_rows, candidate_hash = _run_query(shadow, sql, hint_set)
                     if candidate_rows != native_rows or candidate_hash != native_hash:
                         continue
@@ -107,6 +124,7 @@ def run_heuristic_adaptive(
                         best = {
                             "hint_commands": hint_set.to_set_commands(),
                             "candidate_ms": candidate_ms,
+                            "candidate_plan_cost": candidate_plan_cost,
                             "speedup": speedup,
                             "net_benefit_ms": net_benefit_ms,
                             "result_hash": candidate_hash,
