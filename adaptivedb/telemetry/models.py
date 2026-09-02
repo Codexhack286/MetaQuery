@@ -40,6 +40,7 @@ class QueryPatternStats(BaseModel):
     """Aggregated statistics for a normalized query pattern."""
     pattern_id: str
     normalized_query: str
+    query_text: str = ""
     execution_count: int
     avg_latency_ms: float
     p95_latency_ms: float

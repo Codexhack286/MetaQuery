@@ -18,45 +18,38 @@ dependencies = [
     # Database
     "psycopg[binary,pool]>=3.1",
     "sqlparse>=0.5",
-
     # Config & Validation
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "python-dotenv>=1.0",
-
     # Telemetry & Metrics
     "prometheus-client>=0.20",
-
+    "psutil>=6.0",
     # ML
     "xgboost>=2.0",
     "lightgbm>=4.3",
     "scikit-learn>=1.5",
     "numpy>=1.26",
     "pandas>=2.2",
-
     # Drift Detection
     "river>=0.21",
-
     # Async
     "anyio>=4.4",
-
     # Experiment Tracking
     "mlflow>=2.14",
-
     # Optimization / Search
     "optuna>=3.6",
-
     # Visualization & Dashboard
     "streamlit>=1.36",
     "plotly>=5.22",
     "altair>=5.3",
-
     # Utilities
     "rich>=13.7",
     "typer>=0.12",
     "pyyaml>=6.0",
     "toml>=0.10",
     "python-json-logger>=2.0",
+    "pytest>=9.1.1",
 ]
 
 [project.optional-dependencies]
@@ -93,6 +86,9 @@ ignore_missing_imports = true
 asyncio_mode = "auto"
 testpaths = ["tests"]
 addopts = "-v --tb=short"
+markers = [
+    "integration: tests requiring running infrastructure services",
+]
 
 [tool.coverage.run]
 source = ["adaptivedb"]

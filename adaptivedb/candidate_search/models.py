@@ -32,11 +32,16 @@ class HintSet(BaseModel):
 
     def to_set_commands(self) -> list[str]:
         """Convert to SET commands for PostgreSQL."""
+        parameter_names = {
+            "work_mem_kb": "work_mem",
+        }
         cmds = []
         for field_name, value in self.model_dump(exclude_none=True).items():
-            pg_param = field_name.replace("_", ".")
+            pg_param = parameter_names.get(field_name, field_name)
             if isinstance(value, bool):
                 cmds.append(f"SET {pg_param} = {'on' if value else 'off'};")
+            elif field_name == "work_mem_kb":
+                cmds.append(f"SET {pg_param} = {value}kB;")
             else:
                 cmds.append(f"SET {pg_param} = {value};")
         return cmds

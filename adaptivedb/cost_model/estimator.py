@@ -36,13 +36,12 @@ class CostBenefitEstimator:
         self._model_version = "v0.1-heuristic"
         logger.info("CostBenefitEstimator initialized (mode: %s).", self._model_version)
 
-    async def estimate(self, opportunity: Opportunity, candidate: "Candidate") -> "NetBenefitEstimateWithPrediction":
+    async def estimate(self, opportunity: Opportunity, candidate: "Candidate") -> "NetBenefitEstimate":
         """
         Estimate the net benefit of applying `candidate` to `opportunity`.
 
         Returns a NetBenefitEstimate (from opportunity.models) with prediction fields.
         """
-        from adaptivedb.opportunity.models import NetBenefitEstimate
         from adaptivedb.opportunity.net_benefit_estimator import NetBenefitEstimator
 
         # Get raw prediction (delta latency, confidence)
@@ -52,6 +51,7 @@ class CostBenefitEstimator:
         estimator = NetBenefitEstimator(self.settings)
         net_benefit = estimator.estimate(
             opportunity=opportunity,
+            candidate_id=candidate.candidate_id,
             predicted_delta_latency_ms=prediction.delta_latency_ms,
             predicted_confidence=prediction.confidence,
             optimization_cost_ms=opportunity.estimated_optimization_cost_ms,

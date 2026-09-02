@@ -40,10 +40,10 @@ def _setup_logging(log_level: str, log_file: Path) -> None:
 
 @app.command()
 def run(
-    config_file: Path | None = typer.Option(None, "--config", "-c", help="Optional YAML config override"),
+    config_file: Path | None = typer.Option(None, "--config", "-c", help="Optional .env config override"),
 ) -> None:
     """Start the AdaptiveDB async control loop."""
-    settings = get_settings()
+    settings = get_settings(config_file)
     _setup_logging(settings.log_level.value, settings.log_file)
 
     console.rule("[bold cyan]AdaptiveDB[/] starting up")

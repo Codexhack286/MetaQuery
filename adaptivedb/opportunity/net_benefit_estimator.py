@@ -10,7 +10,6 @@ Reference: PRD §4.2, §4.3.
 from __future__ import annotations
 
 import logging
-import uuid
 from typing import TYPE_CHECKING
 
 from adaptivedb.opportunity.models import NetBenefitEstimate, Opportunity
@@ -43,6 +42,7 @@ class NetBenefitEstimator:
     def estimate(
         self,
         opportunity: Opportunity,
+        candidate_id: str,
         predicted_delta_latency_ms: float,
         predicted_confidence: float,
         optimization_cost_ms: float,
@@ -69,7 +69,7 @@ class NetBenefitEstimator:
 
         return NetBenefitEstimate(
             opportunity_id=opportunity.opportunity_id,
-            candidate_id=str(uuid.uuid4()),
+            candidate_id=candidate_id,
             prob_improvement=prob_improvement,
             expected_savings_ms=expected_savings,
             optimization_cost_ms=optimization_cost_ms,

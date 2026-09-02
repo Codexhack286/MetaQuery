@@ -7,7 +7,7 @@ from __future__ import annotations
 from enum import Enum
 from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import AliasChoices, Field, PrivateAttr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -66,14 +66,21 @@ class OpportunityGateSettings(BaseSettings):
 
     mode: OpportunityGateMode = Field(
         default=OpportunityGateMode.RULE_BASED,
-        alias="OPPORTUNITY_GATE_MODE",
+        validation_alias=AliasChoices("OPPORTUNITY_GATE_MODE", "GATE_MODE"),
     )
     # Rule-based thresholds
-    frequency_threshold: float = 5.0       # queries/min to be considered frequent
-    latency_threshold_ms: float = 500.0    # ms above which we consider optimization
-    min_net_benefit_ratio: float = 0.05    # minimum net improvement ratio to promote
-
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    frequency_threshold: float = Field(
+        default=5.0,
+        validation_alias=AliasChoices("GATE_FREQUENCY_THRESHOLD", "frequency_threshold"),
+    )
+    latency_threshold_ms: float = Field(
+        default=500.0,
+        validation_alias=AliasChoices("GATE_LATENCY_THRESHOLD_MS", "latency_threshold_ms"),
+    )
+    min_net_benefit_ratio: float = Field(
+        default=0.05,
+        validation_alias=AliasChoices("MIN_NET_BENEFIT_RATIO", "GATE_MIN_NET_BENEFIT_RATIO"),
+    )
 
 
 class ShadowSettings(BaseSettings):
@@ -85,6 +92,7 @@ class ShadowSettings(BaseSettings):
 class Settings(BaseSettings):
     """Root settings object — use `get_settings()` to access."""
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    _settings_env_file: Path | None = PrivateAttr(default=None)
 
     log_level: LogLevel = LogLevel.INFO
     log_file: Path = Path("./logs/adaptivedb.log")
@@ -95,31 +103,32 @@ class Settings(BaseSettings):
     # Sub-settings are constructed manually to avoid prefix conflicts
     @property
     def postgres(self) -> PostgresSettings:
-        return PostgresSettings()
+        return PostgresSettings(_env_file=self._settings_env_file or ".env")
 
     @property
     def shadow_postgres(self) -> ShadowPostgresSettings:
-        return ShadowPostgresSettings()
+        return ShadowPostgresSettings(_env_file=self._settings_env_file or ".env")
 
     @property
     def controller(self) -> ControllerSettings:
-        return ControllerSettings()
+        return ControllerSettings(_env_file=self._settings_env_file or ".env")
 
     @property
     def gate(self) -> OpportunityGateSettings:
-        return OpportunityGateSettings()
+        return OpportunityGateSettings(_env_file=self._settings_env_file or ".env")
 
     @property
     def shadow(self) -> ShadowSettings:
-        return ShadowSettings()
+        return ShadowSettings(_env_file=self._settings_env_file or ".env")
 
 
 _settings: Settings | None = None
 
 
-def get_settings() -> Settings:
+def get_settings(config_file: Path | None = None) -> Settings:
     """Return the singleton Settings instance."""
     global _settings
     if _settings is None:
-        _settings = Settings()
+        _settings = Settings(_env_file=config_file or ".env")
+        _settings._settings_env_file = config_file
     return _settings

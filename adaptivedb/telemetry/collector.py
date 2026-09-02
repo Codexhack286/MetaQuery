@@ -55,6 +55,7 @@ class TelemetryCollector:
     def __init__(self, settings: "Settings") -> None:
         self.settings = settings
         self._last_pg_stat: dict[str, dict[str, Any]] = {}
+        self._last_pg_stat_time: float | None = None
 
     async def collect(self) -> TelemetrySnapshot:
         """Return a fresh telemetry snapshot."""
@@ -131,12 +132,22 @@ class TelemetryCollector:
             logger.exception("Failed to query pg_stat_statements.")
             return [], []
 
+        now = time.monotonic()
+        elapsed_min = (
+            (now - self._last_pg_stat_time) / 60.0
+            if self._last_pg_stat_time is not None
+            else 0.0
+        )
         pattern_stats: list[QueryPatternStats] = []
         for row in raw:
-            normalized = _normalize_query(row.get("query", ""))
+            query_text = row.get("query", "") or ""
+            normalized = _normalize_query(query_text)
             pid = _query_pattern_id(normalized)
             calls = row.get("calls", 0) or 0
             total_time = row.get("total_exec_time", 0.0) or 0.0
+            previous = self._last_pg_stat.get(str(row.get("queryid")), {})
+            previous_calls = previous.get("calls", 0) or 0
+            calls_delta = max(calls - previous_calls, 0)
 
             # Estimate frequency: we don't have a wall-clock window here;
             # use total_exec_time as a cost proxy for now
@@ -144,13 +155,19 @@ class TelemetryCollector:
             stats = QueryPatternStats(
                 pattern_id=pid,
                 normalized_query=normalized[:500],
+                query_text=query_text,
                 execution_count=calls,
                 avg_latency_ms=row.get("mean_exec_time", 0.0) or 0.0,
                 p95_latency_ms=row.get("max_exec_time", 0.0) or 0.0,  # proxy until proper percentile
                 p99_latency_ms=row.get("max_exec_time", 0.0) or 0.0,
                 total_cost_ms=total_time,
-                frequency_per_min=0.0,  # populated by warm loop delta tracking
+                frequency_per_min=(calls_delta / elapsed_min if elapsed_min > 0 else 0.0),
             )
             pattern_stats.append(stats)
+
+        self._last_pg_stat = {
+            str(row.get("queryid")): row for row in raw if row.get("queryid") is not None
+        }
+        self._last_pg_stat_time = now
 
         return raw, pattern_stats

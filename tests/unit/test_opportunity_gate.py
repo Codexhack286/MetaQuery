@@ -89,3 +89,13 @@ def test_opportunity_fields_populated(gate):
     assert opp.query_pattern_id == "q1"
     assert opp.estimated_savings_ms > 0
     assert opp.estimated_optimization_cost_ms > 0
+
+
+def test_opportunity_keeps_executable_query_text(gate):
+    """The gate should forward original SQL to the shadow executor."""
+    snapshot = _make_snapshot([{"id": "q1", "latency": 800.0, "freq": 10.0}])
+    snapshot.pattern_stats[0].query_text = "SELECT * FROM accounts WHERE id = 42"
+
+    opp = gate._rule_based_gate(snapshot)[0]
+
+    assert opp.normalized_query == "SELECT * FROM accounts WHERE id = 42"

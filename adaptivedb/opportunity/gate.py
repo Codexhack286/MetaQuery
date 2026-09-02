@@ -75,7 +75,7 @@ class OpportunityGate:
                 opp = Opportunity(
                     opportunity_id=str(uuid.uuid4()),
                     query_pattern_id=stats.pattern_id,
-                    normalized_query=stats.normalized_query,
+                    normalized_query=stats.query_text or stats.normalized_query,
                     target_layer=OptimizationLayer.QUERY_HINTS,
                     avg_latency_ms=stats.avg_latency_ms,
                     frequency_per_min=stats.frequency_per_min,
