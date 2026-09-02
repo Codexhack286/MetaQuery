@@ -1,0 +1,6 @@
+[
+  {
+    "id": "correlated_customer_join",
+    "sql": "SELECT count(*), sum(o.amount) FROM mis_customers c JOIN mis_orders o ON o.customer_id = c.customer_id WHERE c.region = 'SOUTH' AND c.segment = 'PREMIUM';"
+  }
+]

@@ -327,3 +327,27 @@ The 100-repeat experiment completed successfully. Rare and medium queries were r
 ### Interpretation
 
 This challenge validated the new candidate-viability metadata and confirmed that the current scan knobs do not create plan divergence for this data distribution and PostgreSQL environment. The result is useful because it prevents claiming an optimization win from a candidate that never changed the plan. The next controlled workload should create deliberate cardinality misestimation or a join-strategy crossover, rather than weakening promotion thresholds.
+
+## 2026-09-03: Controlled Cardinality-Misestimation Challenge
+
+### Workload
+
+Added `benchmarks/misestimation`, with 100,000 customers and 1,000,000 orders. Customer `region` and `segment` are deliberately correlated: 1% of customers are both `SOUTH` and `PREMIUM`, while the remaining customers are both `NORTH` and `BASIC`. The query joins filtered customers to orders through an indexed foreign key.
+
+### Planner evidence
+
+For the correlated predicate join, PostgreSQL estimated the nested-loop join at 100 rows but processed 10,000 rows. The root aggregate naturally reports one output row, so join-level plan inspection is required to observe the estimation error.
+
+Candidate planner costs were:
+
+- Native/default nested-loop plan: `2475.88`.
+- Forced hash-join plan: `13708.04`.
+- Forced index/scan alternatives: higher than the native estimate or structurally unchanged.
+
+### Experiment result
+
+With 30 repetitions and a 5-run warm-up, the native workload took `401.681 ms`. The heuristic arm spent `126.844 ms` on candidate viability/validation work, executed in `385.465 ms`, and had `-27.54%` end-to-end net speedup. No candidate was promoted.
+
+### Interpretation
+
+This is a genuine cardinality-misestimation benchmark and demonstrates why estimated cost alone is not enough to claim an optimization opportunity. The native plan has a large estimate/actual mismatch, but the tested alternatives are still worse on this environment. The defensible result is that AdaptiveDB detected and recorded a misestimation opportunity while avoiding promotion without measured benefit.
