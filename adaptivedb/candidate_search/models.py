@@ -41,7 +41,7 @@ class HintSet(BaseModel):
             if isinstance(value, bool):
                 cmds.append(f"SET {pg_param} = {'on' if value else 'off'};")
             elif field_name == "work_mem_kb":
-                cmds.append(f"SET {pg_param} = {value}kB;")
+                cmds.append(f"SET {pg_param} = '{value}kB';")
             else:
                 cmds.append(f"SET {pg_param} = {value};")
         return cmds

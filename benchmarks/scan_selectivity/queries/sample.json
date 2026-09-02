@@ -1,0 +1,14 @@
+[
+  {
+    "id": "scan_rare",
+    "sql": "SELECT count(*), sum(amount) FROM scan_orders WHERE status = 'RARE';"
+  },
+  {
+    "id": "scan_medium",
+    "sql": "SELECT count(*), sum(amount) FROM scan_orders WHERE status = 'MEDIUM';"
+  },
+  {
+    "id": "scan_common",
+    "sql": "SELECT count(*), sum(amount) FROM scan_orders WHERE status = 'COMMON';"
+  }
+]

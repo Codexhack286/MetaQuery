@@ -13,6 +13,6 @@ def test_hint_set_uses_postgres_parameter_names():
 
     assert commands == [
         "SET enable_hashjoin = off;",
-        "SET work_mem = 65536kB;",
+        "SET work_mem = '65536kB';",
         "SET random_page_cost = 1.1;",
     ]

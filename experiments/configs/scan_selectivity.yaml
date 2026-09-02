@@ -1,0 +1,46 @@
+name: scan-selectivity
+description: "Controlled scan-selectivity plan challenge"
+
+postgres:
+  dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5432/adaptivedb"
+  shadow_dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow"
+
+benchmark:
+  name: "scan_selectivity"
+  query_dir: "benchmarks/scan_selectivity/queries"
+  scale: 1
+
+controller:
+  warm_interval_sec: 10
+  deep_interval_sec: 30
+  gate_mode: "rule_based"
+  gate_frequency_threshold: 5.0
+  gate_latency_threshold_ms: 0.0
+  min_net_benefit_ratio: 0.01
+  min_expected_savings_ms: 10.0
+  shadow_timeout_sec: 30
+
+baselines:
+  - native_postgres
+  - static_threshold
+  - heuristic_adaptive
+
+workload:
+  runs_per_query: 100
+  warmup_runs: 5
+  drift_after_queries: 0
+
+output:
+  results_dir: "experiments/results/scan-selectivity"
+  mlflow_tracking_db: "mlruns/mlflow.db"
+  mlflow_experiment: "scan-selectivity"
+  save_plans: true
+
+metrics:
+  - end_to_end_runtime
+  - net_speedup
+  - optimization_overhead
+  - p95_latency
+  - p99_latency
+  - hit_rate
+  - regression_severity

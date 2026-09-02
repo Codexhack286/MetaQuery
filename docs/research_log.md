@@ -1,0 +1,329 @@
+# AdaptiveDB Research Log
+
+This document records implementation decisions, environments, experimental methodology, measured results, and limitations for future research-paper writing. It is intentionally chronological and evidence-oriented. Update it after each substantive experiment or architecture change.
+
+## 2026-09-02 to 2026-09-03: Initial Stabilization
+
+### Project objective
+
+AdaptiveDB is an external, asynchronous meta-optimizer for PostgreSQL. PostgreSQL remains the authority on the normal query fast path. AdaptiveDB observes workload behavior, decides whether optimization effort is worthwhile, searches bounded candidate settings, validates candidates on a shadow database, and promotes only safe candidates whose measured benefit justifies optimization cost.
+
+The central research question is not whether ML can replace a query optimizer. That question is crowded in the literature. The intended contribution is risk-aware meta-optimization: deciding when to spend resources searching for an optimization and accounting for search, validation, uncertainty, workload drift, and regression cost.
+
+### Initial implementation status
+
+The repository began as a Phase 1 prototype with these components:
+
+- Telemetry collection from `pg_stat_statements` and `psutil`.
+- Heuristic workload classification.
+- Sliding-window workload drift detection.
+- Frequency and latency opportunity gating.
+- Bounded PostgreSQL hint candidate generation.
+- Shadow execution and correctness checking.
+- Promotion and rollback models.
+- SQLite knowledge-base persistence.
+- Prometheus/Grafana monitoring scaffolding.
+- Native and static-threshold experiment scaffolding.
+
+### Stabilization fixes
+
+The following defects were fixed before experimentation:
+
+- Original executable SQL is retained separately from normalized query-pattern keys.
+- Query frequency is calculated from `pg_stat_statements` counter deltas and elapsed collection time.
+- PostgreSQL setting names are generated correctly, for example `enable_hashjoin` and `work_mem`.
+- CLI configuration files are routed through the settings system.
+- Candidate IDs are preserved through benefit estimation.
+- `psutil` is declared as a runtime dependency.
+- Windows selector event-loop compatibility was added for Psycopg async connections.
+- Integration-test database names and passwords were aligned with Docker Compose.
+- All deprecated `datetime.utcnow()` calls were replaced with timezone-aware UTC timestamps.
+
+### Validation status after stabilization
+
+- Full test suite: 25 tests passed before the experiment additions.
+- Full test suite after experiment additions: 30 tests passed.
+- Docker-backed integration tests passed for primary telemetry and shadow execution.
+- Deprecation-warning-as-error test run passed.
+- Changed experiment modules passed focused Ruff checks.
+
+## Environment
+
+### Host
+
+- Operating system: Windows.
+- Docker Desktop installed and running with WSL2 backend.
+- Python: 3.12.13.
+- Package/environment manager: `uv`.
+- Test runner: pytest 9.1.1.
+- Async test plugin: pytest-asyncio 1.4.0.
+
+### Containers
+
+Docker Compose services used during experiments:
+
+- PostgreSQL primary: PostgreSQL 17, host port `5432`.
+- PostgreSQL shadow: PostgreSQL 17, host port `5433`.
+- Prometheus: host port `9090`.
+- Grafana: host port `3000`.
+- PostgreSQL exporter: host port `9187`.
+
+Both PostgreSQL containers reported healthy during the experiments. The databases use the credentials configured in Docker Compose and the local test environment.
+
+### Reproducibility commands
+
+```powershell
+docker compose up -d
+docker compose ps
+uv sync --extra dev
+uv run pytest
+```
+
+The experiment tracking backend uses local SQLite at `mlruns/mlflow.db`. Experiment outputs under `experiments/results/` and MLflow runtime files are ignored by Git.
+
+## System design under test
+
+The implemented control flow is:
+
+```text
+Observe -> classify/drift-check -> opportunity gate -> candidate search
+        -> cheap planner-cost filter -> shadow validation
+        -> result-hash check -> measured benefit -> promote or reject
+        -> warm-loop regression monitoring -> rollback if necessary
+```
+
+### Heuristic gate
+
+A query is eligible for shadow validation when:
+
+- Its latency exceeds the configured threshold.
+- Its estimated frequency exceeds the configured threshold.
+- Expected recurring savings exceed the configured minimum validation budget.
+
+The expected-savings pre-check is intentionally conservative:
+
+```text
+native latency * repetitions * minimum benefit ratio
+```
+
+Candidates are not promoted from planner estimates alone. Promotion requires measured speedup, matching row counts, matching result hashes, and positive net benefit after validation cost.
+
+### Candidate search
+
+The current heuristic experiment evaluates a bounded set of PostgreSQL settings:
+
+- No settings/default behavior.
+- Hash joins enabled, nested loops and merge joins disabled.
+- Sequential scans disabled and index scans enabled.
+
+Before expensive shadow execution, PostgreSQL `EXPLAIN (FORMAT JSON)` estimated plan cost is used as a prefilter. Candidates that do not reduce estimated cost by at least 1 percent are skipped. Candidates that pass are still executed and validated on the shadow database.
+
+### Correctness
+
+Shadow validation records a SHA-256 hash of the returned rows. The correctness checker requires both row-count parity and result-hash equality. This is stronger than the original row-count-only check.
+
+Current limitation: result hashing executes the query after `EXPLAIN ANALYZE`, which is suitable for the current read-only benchmark queries but needs explicit read-only enforcement before general production use.
+
+## Experimental methodology
+
+Each experiment runs three arms when configured:
+
+1. Native PostgreSQL baseline.
+2. Static threshold baseline.
+3. Heuristic AdaptiveDB.
+
+Measured query runs exclude configured warm-up runs. The heuristic arm performs one native observation, applies the opportunity gate, optionally evaluates candidates on the shadow database, and then runs the measured repetitions on the primary database. Validation overhead is included in heuristic end-to-end time.
+
+Aggregate net speedup is calculated as:
+
+```text
+(baseline query time - system query time - optimization overhead)
+/ baseline query time
+```
+
+The current static baseline includes threshold-decision overhead. It does not yet model all possible operational costs of a production policy controller.
+
+The current workload is deterministic and synthetic. It is TPC-H-compatible in table naming and query shape, but it is not the official TPC-H generator or official scale factor data.
+
+## Experiments and results
+
+### Smoke experiment
+
+Configuration: `experiments/configs/smoke.yaml`.
+
+Purpose: verify the runner, MLflow tracking, primary connection, shadow connection, result writing, and summary generation without requiring benchmark data.
+
+Result:
+
+- Native and static arms completed.
+- Heuristic arm completed.
+- Both queries were too cheap for meaningful optimization.
+- No candidates were promoted.
+- The run is a plumbing validation, not a performance claim.
+
+### TPC-H-compatible scale 1
+
+Configuration: `experiments/configs/tpch.yaml`.
+
+Fixture contents:
+
+- 1,500 customers.
+- 3,000 orders.
+- 3,000 line items.
+- 1,000 suppliers.
+- 1,000 parts.
+
+Initial result before increasing line-item density:
+
+- Native total query time: `16.421 ms`.
+- Static query time: `15.280 ms`.
+- Heuristic query time: `16.437 ms`.
+- Heuristic validation overhead: `65.462 ms`.
+- Heuristic promotions: `0`.
+
+Interpretation: optimization cost dominated the tiny workload. No optimization benefit was claimed.
+
+### TPC-H-compatible scale 10, 20 repetitions
+
+Configuration: `experiments/configs/tpch_stress.yaml` before the repetition increase.
+
+Fixture contents at that point:
+
+- 15,000 customers.
+- 30,000 orders.
+- 30,000 line items.
+- 10,000 parts.
+- 1,000 suppliers.
+
+Result with one line item per order:
+
+- Native total query time: `8,046.119 ms`.
+- Static query time: `7,750.351 ms`.
+- Static decision overhead: `78.159 ms`.
+- Heuristic query time: `7,704.772 ms`.
+- Heuristic validation overhead: `649.931 ms`.
+- Heuristic end-to-end time: `8,354.703 ms`.
+- Heuristic net speedup: `-3.84%`.
+- Heuristic promotions: `0`.
+
+Interpretation: recurring workload was large enough to trigger the gate, but validation overhead still outweighed candidate benefit.
+
+### TPC-H-compatible scale 10, 100 repetitions and five line items per order
+
+The fixture was changed to generate five line items per order to increase join cardinality. The stress configuration was changed to 100 measured repetitions and 3 warm-up runs.
+
+Fixture contents:
+
+- 15,000 customers.
+- 30,000 orders.
+- 150,000 line items.
+- 10,000 parts.
+- 1,000 suppliers.
+
+Result before planner-cost filtering:
+
+- Native total query time: `8,046.119 ms` in one run.
+- Heuristic validation overhead: approximately `649.9 ms`.
+- Heuristic promotions: `0`.
+- Heuristic net speedup: `-3.84%`.
+
+Result after planner-cost filtering:
+
+- Native total query time: `7,872.256 ms`.
+- Static query time: `7,560.067 ms`.
+- Static decision overhead: `78.159 ms`.
+- Heuristic query time: `7,711.927 ms`.
+- Heuristic validation overhead: `34.194 ms`.
+- Heuristic end-to-end time: `7,746.121 ms`.
+- Heuristic net speedup: `+1.60%`.
+- Heuristic promotions: `0`.
+- Heuristic gated queries: `3`.
+
+Interpretation: planner-cost filtering reduced validation overhead by approximately 95 percent. The positive net speedup is not an optimization win because no candidate was promoted; it is consistent with run-to-run execution variance. The defensible result is the overhead reduction and conservative rejection behavior.
+
+## Current conclusions
+
+Supported by current evidence:
+
+- The end-to-end pipeline executes against real primary and shadow PostgreSQL containers.
+- Result-hash validation catches same-cardinality, different-content results.
+- A pre-validation expected-savings budget prevents unnecessary shadow work on cheap workloads.
+- PostgreSQL planner-cost filtering substantially reduces candidate-validation overhead on the current fixture.
+- The controller rejects candidates when measured benefit does not exceed safety and net-benefit thresholds.
+
+Not yet demonstrated:
+
+- A genuine promoted candidate with repeatable positive measured speedup.
+- Superiority over PostgreSQL native optimization on a realistic benchmark.
+- Superiority over a strong static policy after all overheads are included.
+- Generalization across official TPC-H, JOB, TPC-DS, unseen query templates, or multiple hardware settings.
+- Benefit from ML relative to the current heuristic.
+- Production-safe integration with arbitrary application connection pools.
+
+## Pending work
+
+### Highest priority before ML
+
+1. Add a workload/query that produces a repeatable plan difference under the candidate settings.
+2. Repeat each arm across multiple trials and report uncertainty.
+3. Add full static-policy overhead and warm-up accounting to all aggregate metrics.
+4. Enforce read-only queries for the result-hash validation path.
+5. Add policy application through an application connection pool or query wrapper.
+6. Improve rollback observation windows and require multiple bad observations before rollback.
+7. Use official benchmark data where possible, while retaining the synthetic fixture for fast CI.
+8. Add workload drift and failure-injection experiments.
+
+### ML phase
+
+Only after the heuristic baseline produces trustworthy traces:
+
+- Extract plan, workload, and resource features.
+- Train a lightweight relative-benefit model.
+- Calibrate uncertainty.
+- Compare learned ranking against planner-cost filtering and fixed heuristics.
+- Implement the ML opportunity gate as a decision about optimization effort, not merely plan quality.
+
+## Implementation history
+
+Important commits:
+
+- `8191c70`: initial integration and telemetry setup fixes.
+- `e9774cc`: heuristic validation and timestamp cleanup.
+- `3e7202c`: heuristic experiment validation workflow.
+- `fb2f0f1`: scalable TPC-H experiment workflow.
+- `c5e4f70`: heuristic validation budget gate.
+- `6a10843`: increased TPC-H workload realism.
+- `e983541`: fair experiment measurements.
+- `33e3de9`: planner-cost candidate filtering.
+
+The latest committed state before this log update is expected to be clean and synchronized with `origin/main`; subsequent log-only edits should follow the project preference to remain uncommitted unless explicitly requested.
+
+## 2026-09-03: Candidate Command and Planner Probe
+
+### Finding
+
+A live planner probe exposed that PostgreSQL memory settings require quoted values. The generated command `SET work_mem = 65536kB;` failed with a syntax error, while `SET work_mem = '65536kB';` executed successfully and reported `64MB`.
+
+The candidate model and regression test were corrected accordingly.
+
+### Planner-cost probe
+
+The current scale-10, five-line-items-per-order fixture was checked with the available heuristic candidates. Hash-join settings matched the native estimated plan cost, forced index scans were worse, and disabling hash joins was worse. This explains why the heuristic has not produced a promotion yet: the current workload and candidate space do not show a repeatable estimated improvement.
+
+### Interpretation
+
+The next optimization change should improve candidate quality or workload construction, not lower the promotion threshold. A candidate should be promoted only after estimated improvement, full result equivalence, measured speedup, and positive net benefit all agree.
+
+## 2026-09-03: Controlled Scan-Selectivity Challenge
+
+### Workload
+
+Added `benchmarks/scan_selectivity`, a deterministic 200,000-row table with an index on `status`. The generated distribution contains 200 `RARE` rows (0.1%), 9,800 `MEDIUM` rows (4.9%), 70,000 `COMMON` rows (35%), and 120,000 `OTHER` rows. The workload runs rare, medium, and common aggregation predicates.
+
+### Result
+
+The 100-repeat experiment completed successfully. Rare and medium queries were rejected by the expected-savings gate. The common query triggered candidate evaluation, but the available scan candidates produced the same plan signature or no lower estimated cost. No candidate was promoted.
+
+### Interpretation
+
+This challenge validated the new candidate-viability metadata and confirmed that the current scan knobs do not create plan divergence for this data distribution and PostgreSQL environment. The result is useful because it prevents claiming an optimization win from a candidate that never changed the plan. The next controlled workload should create deliberate cardinality misestimation or a join-strategy crossover, rather than weakening promotion thresholds.

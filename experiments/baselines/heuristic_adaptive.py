@@ -17,6 +17,8 @@ _HINT_TEMPLATES = (
     HintSet(),
     HintSet(enable_hashjoin=True, enable_nestloop=False, enable_mergejoin=False),
     HintSet(enable_seqscan=False, enable_indexscan=True),
+    HintSet(enable_seqscan=False, enable_indexscan=False, enable_bitmapscan=True),
+    HintSet(enable_seqscan=True, enable_indexscan=False, enable_bitmapscan=False),
 )
 _PLAN_COST_MARGIN = 0.99
 
@@ -47,13 +49,24 @@ def _result_hash(rows) -> str:
     ).hexdigest()
 
 
-def _estimate_plan_cost(conn, sql: str, hint_set: HintSet | None = None) -> float:
+def _estimate_plan(conn, sql: str, hint_set: HintSet | None = None) -> tuple[float, str]:
     commands = hint_set.to_set_commands() if hint_set else []
     with conn.transaction():
         for command in commands:
             conn.execute(command)
         plan = conn.execute(f"EXPLAIN (FORMAT JSON) {sql}").fetchone()[0]
-    return float(plan[0].get("Plan", {}).get("Total Cost", 0.0))
+    root = plan[0].get("Plan", {})
+    signature = {
+        key: root.get(key)
+        for key in ("Node Type", "Join Type", "Strategy", "Index Name")
+        if root.get(key) is not None
+    }
+    signature["Plans"] = [
+        child.get("Node Type") for child in root.get("Plans", [])
+    ]
+    return float(root.get("Total Cost", 0.0)), hashlib.sha256(
+        json.dumps(signature, sort_keys=True).encode()
+    ).hexdigest()[:16]
 
 
 def _run_query(conn, sql: str, hint_set: HintSet | None = None) -> tuple[float, int, str]:
@@ -103,23 +116,43 @@ def run_heuristic_adaptive(
                 min_expected_savings_ms,
             )
             best = None
+            candidate_evaluations = []
             validation_started = time.perf_counter()
 
             if gated:
-                baseline_plan_cost = _estimate_plan_cost(shadow, sql)
+                baseline_plan_cost, baseline_plan_hash = _estimate_plan(shadow, sql)
                 for hint_set in _HINT_TEMPLATES:
-                    candidate_plan_cost = _estimate_plan_cost(shadow, sql, hint_set)
+                    candidate_plan_cost, candidate_plan_hash = _estimate_plan(shadow, sql, hint_set)
+                    evaluation = {
+                        "hint_commands": hint_set.to_set_commands(),
+                        "plan_hash": candidate_plan_hash,
+                        "estimated_cost": candidate_plan_cost,
+                    }
+                    if candidate_plan_hash == baseline_plan_hash:
+                        evaluation["skip_reason"] = "same_plan"
+                        candidate_evaluations.append(evaluation)
+                        continue
                     if (
                         baseline_plan_cost > 0
                         and candidate_plan_cost >= baseline_plan_cost * _PLAN_COST_MARGIN
                     ):
+                        evaluation["skip_reason"] = "estimated_cost_not_lower"
+                        candidate_evaluations.append(evaluation)
                         continue
                     candidate_ms, candidate_rows, candidate_hash = _run_query(shadow, sql, hint_set)
                     if candidate_rows != native_rows or candidate_hash != native_hash:
+                        evaluation["skip_reason"] = "result_mismatch"
+                        candidate_evaluations.append(evaluation)
                         continue
                     speedup = (native_ms - candidate_ms) / max(native_ms, 1.0)
                     savings_ms = max(native_ms - candidate_ms, 0.0) * runs
                     net_benefit_ms = savings_ms - (time.perf_counter() - validation_started) * 1000.0
+                    evaluation.update({
+                        "measured_ms": candidate_ms,
+                        "speedup": speedup,
+                        "net_benefit_ms": net_benefit_ms,
+                    })
+                    candidate_evaluations.append(evaluation)
                     if best is None or net_benefit_ms > best["net_benefit_ms"]:
                         best = {
                             "hint_commands": hint_set.to_set_commands(),
@@ -158,6 +191,8 @@ def run_heuristic_adaptive(
                 "avg_ms": avg_ms,
                 "validation_overhead_ms": validation_overhead_ms,
                 "candidate": best,
+                "baseline_plan_hash": baseline_plan_hash if gated else None,
+                "candidate_evaluations": candidate_evaluations,
             })
             logger.info(
                 "Query %s: avg=%.3fms gated=%s promoted=%s overhead=%.1fms",
