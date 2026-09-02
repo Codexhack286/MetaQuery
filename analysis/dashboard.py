@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import altair as alt
@@ -128,7 +128,7 @@ def prom_query(url: str, query: str) -> float:
 def prom_range(url: str, query: str, minutes: int = 30) -> pd.DataFrame:
     """Query a Prometheus range metric and return a DataFrame."""
     try:
-        end = datetime.utcnow()
+        end = datetime.now(timezone.utc)
         start = end - timedelta(minutes=minutes)
         resp = requests.get(
             f"{url}/api/v1/query_range",

@@ -1,7 +1,7 @@
 """Workload & drift detection data models."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 
 from pydantic import BaseModel, Field
@@ -25,7 +25,7 @@ class WorkloadState(BaseModel):
     distinct_patterns: int = 0
     top_pattern_ids: list[str] = Field(default_factory=list)
     join_heavy_fraction: float = 0.0   # fraction of queries with many joins
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class DriftSignal(BaseModel):
@@ -35,4 +35,4 @@ class DriftSignal(BaseModel):
     new_regime: WorkloadRegime = WorkloadRegime.UNKNOWN
     severity: float = 0.0      # 0.0 – 1.0; 1.0 = maximal drift
     drifted_metrics: list[str] = Field(default_factory=list)
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

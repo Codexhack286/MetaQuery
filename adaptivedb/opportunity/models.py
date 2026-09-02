@@ -1,7 +1,7 @@
 """Optimization opportunity data models."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 
 from pydantic import BaseModel, Field
@@ -27,7 +27,7 @@ class Opportunity(BaseModel):
     estimated_optimization_cost_ms: float = 0.0
     expected_net_benefit: float = 0.0  # (savings − cost) / baseline
     confidence: float = 0.0            # 0–1
-    detected_at: datetime = Field(default_factory=datetime.utcnow)
+    detected_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class NetBenefitEstimate(BaseModel):
@@ -44,4 +44,4 @@ class NetBenefitEstimate(BaseModel):
     expected_net_benefit: float
     confidence_interval_low: float
     confidence_interval_high: float
-    estimated_at: datetime = Field(default_factory=datetime.utcnow)
+    estimated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

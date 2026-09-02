@@ -1,7 +1,7 @@
 """Controller (promotion/rollback) data models."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 
 from pydantic import BaseModel, Field
@@ -28,7 +28,7 @@ class PromotedPolicy(BaseModel):
     estimated_net_benefit: float
 
     status: PolicyStatus = PolicyStatus.ACTIVE
-    promoted_at: datetime = Field(default_factory=datetime.utcnow)
+    promoted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     rolled_back_at: datetime | None = None
     rollback_reason: str | None = None
 
@@ -40,4 +40,4 @@ class RollbackEvent(BaseModel):
     trigger: str   # e.g. "regression_detected", "drift_detected", "manual"
     observed_latency_ms: float
     expected_latency_ms: float
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

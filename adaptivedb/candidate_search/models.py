@@ -1,7 +1,7 @@
 """Candidate search data models."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 
@@ -56,4 +56,4 @@ class Candidate(BaseModel):
     config_overrides: dict[str, Any] = Field(default_factory=dict)
     description: str = ""
     search_iteration: int = 0
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

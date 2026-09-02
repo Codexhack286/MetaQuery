@@ -1,7 +1,7 @@
 """Shadow validation data models."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 
@@ -41,4 +41,4 @@ class ValidationResult(BaseModel):
     validation_overhead_ms: float = 0.0
 
     error_message: str | None = None
-    validated_at: datetime = Field(default_factory=datetime.utcnow)
+    validated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

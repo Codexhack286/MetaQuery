@@ -1,7 +1,7 @@
 """Cost/benefit model data models."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -40,4 +40,4 @@ class BenefitPrediction(BaseModel):
     confidence_interval_low: float
     confidence_interval_high: float
     model_version: str = "v0.1"
-    predicted_at: datetime = Field(default_factory=datetime.utcnow)
+    predicted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

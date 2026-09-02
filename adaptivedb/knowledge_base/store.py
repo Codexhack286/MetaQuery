@@ -92,7 +92,7 @@ class KnowledgeBaseStore:
 
     async def mark_stale(self, drift_signal: "DriftSignal") -> int:
         """Mark all active KB entries as stale after a drift event."""
-        from datetime import datetime
+        from datetime import datetime, timezone
 
         assert self._conn is not None
         cur = self._conn.execute(
@@ -100,7 +100,7 @@ class KnowledgeBaseStore:
             "WHERE is_stale = 0",
             (
                 f"drift: {drift_signal.previous_regime.value} → {drift_signal.new_regime.value}",
-                datetime.utcnow().isoformat(),
+                datetime.now(timezone.utc).isoformat(),
             ),
         )
         self._conn.commit()

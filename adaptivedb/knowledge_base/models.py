@@ -1,7 +1,7 @@
 """Knowledge base data models."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -24,6 +24,6 @@ class KBEntry(BaseModel):
     is_stale: bool = False
     stale_reason: str | None = None
 
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     last_applied_at: datetime | None = None
     invalidated_at: datetime | None = None

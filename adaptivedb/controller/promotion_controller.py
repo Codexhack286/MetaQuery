@@ -9,8 +9,8 @@ Reference: PRD §4 — Step 7: Promotion / Rollback Controller.
 from __future__ import annotations
 
 import logging
+import time
 import uuid
-from datetime import datetime
 from typing import TYPE_CHECKING
 
 import psycopg
@@ -35,7 +35,7 @@ class PromotionController:
     via PostgreSQL ALTER ROLE ... SET or pg_hint_plan (Phase 2).
     """
 
-    def __init__(self, settings: "Settings") -> None:
+    def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self._active_policies: dict[str, PromotedPolicy] = {}
 
@@ -45,9 +45,9 @@ class PromotionController:
 
     async def promote(
         self,
-        opportunity: "Opportunity",
-        candidate: "Candidate",
-        validation_result: "ValidationResult",
+        opportunity: Opportunity,
+        candidate: Candidate,
+        validation_result: ValidationResult,
     ) -> PromotedPolicy:
         """Promote a validated candidate to the active policy set."""
         hint_cmds = candidate.hint_set.to_set_commands() if candidate.hint_set else []
@@ -88,3 +88,15 @@ class PromotionController:
         if policy and policy.status == PolicyStatus.ACTIVE:
             return policy.hint_set_commands
         return []
+
+    async def execute_query(self, query: str, query_pattern_id: str) -> tuple[float, int]:
+        """Execute a query on primary PostgreSQL with its active policy applied."""
+        start = time.perf_counter()
+        async with await psycopg.AsyncConnection.connect(
+            self.settings.postgres.dsn, autocommit=True
+        ) as conn:
+            for command in self.get_hints_for_pattern(query_pattern_id):
+                await conn.execute(command)
+            cursor = await conn.execute(query)
+            rows = await cursor.fetchall()
+        return (time.perf_counter() - start) * 1000.0, len(rows)

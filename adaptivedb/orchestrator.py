@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -53,7 +53,7 @@ class Orchestrator:
       └───────────────────────────────────────────────────────┘
     """
 
-    def __init__(self, settings: "Settings") -> None:
+    def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.state = OrchestratorState()
         self._stop_event = asyncio.Event()
@@ -63,17 +63,17 @@ class Orchestrator:
 
     def _init_components(self) -> None:
         """Initialize all intelligence plane components."""
-        from adaptivedb.telemetry.collector import TelemetryCollector
-        from adaptivedb.detector.drift_detector import DriftDetector
-        from adaptivedb.detector.workload_classifier import WorkloadClassifier
-        from adaptivedb.opportunity.gate import OpportunityGate
-        from adaptivedb.cost_model.estimator import CostBenefitEstimator
         from adaptivedb.candidate_search.hint_searcher import HintSearcher
-        from adaptivedb.validator.shadow_executor import ShadowExecutor
-        from adaptivedb.validator.correctness_checker import CorrectnessChecker
         from adaptivedb.controller.promotion_controller import PromotionController
         from adaptivedb.controller.rollback_manager import RollbackManager
+        from adaptivedb.cost_model.estimator import CostBenefitEstimator
+        from adaptivedb.detector.drift_detector import DriftDetector
+        from adaptivedb.detector.workload_classifier import WorkloadClassifier
         from adaptivedb.knowledge_base.store import KnowledgeBaseStore
+        from adaptivedb.opportunity.gate import OpportunityGate
+        from adaptivedb.telemetry.collector import TelemetryCollector
+        from adaptivedb.validator.correctness_checker import CorrectnessChecker
+        from adaptivedb.validator.shadow_executor import ShadowExecutor
 
         self.telemetry = TelemetryCollector(self.settings)
         self.drift_detector = DriftDetector(self.settings)
@@ -124,7 +124,7 @@ class Orchestrator:
                     self._stop_event.wait(),
                     timeout=self.settings.controller.warm_interval_sec,
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass  # Normal — just means the stop event didn't fire
 
     async def _warm_step(self) -> None:
@@ -148,6 +148,28 @@ class Orchestrator:
             # Invalidate cached policies in the knowledge base
             await self.knowledge_base.mark_stale(drift_signal)
 
+        # Heuristic post-promotion safety check using observed pattern latency.
+        for stats in telemetry_snapshot.pattern_stats:
+            policy = next(
+                (
+                    active
+                    for active in self.promotion_controller.active_policies
+                    if active.query_pattern_id == stats.pattern_id
+                ),
+                None,
+            )
+            if policy is None:
+                continue
+            expected_latency = stats.avg_latency_ms * max(1.0 - policy.shadow_speedup, 0.01)
+            rolled_back = await self.rollback_manager.check_and_rollback(
+                self.promotion_controller,
+                stats.pattern_id,
+                stats.avg_latency_ms,
+                expected_latency,
+            )
+            if rolled_back:
+                self.state.total_rollbacks += 1
+
     # ── Deep Loop ─────────────────────────────────────────────────────────
 
     async def _deep_loop(self) -> None:
@@ -166,7 +188,7 @@ class Orchestrator:
                     self._stop_event.wait(),
                     timeout=self.settings.controller.deep_interval_sec,
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
 
     async def _deep_step(self) -> None:
@@ -194,8 +216,6 @@ class Orchestrator:
         Full optimization pipeline for a single opportunity:
           Candidate Search → Net Benefit Estimation → Shadow Validation → Promote / Reject
         """
-        from adaptivedb.opportunity.models import Opportunity
-
         logger.info("Processing opportunity: query_pattern=%s", opportunity.query_pattern_id)
 
         # 4. Search for candidate plans / configs

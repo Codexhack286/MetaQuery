@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
 from adaptivedb.controller.models import PolicyStatus, RollbackEvent
@@ -67,7 +67,7 @@ class RollbackManager:
         policy = promotion_controller._active_policies.get(query_pattern_id)
         if policy and policy.status == PolicyStatus.ACTIVE:
             policy.status = PolicyStatus.ROLLED_BACK
-            policy.rolled_back_at = datetime.utcnow()
+            policy.rolled_back_at = datetime.now(timezone.utc)
             policy.rollback_reason = f"regression_ratio={regression_ratio:.3f}"
             del promotion_controller._active_policies[query_pattern_id]
 
