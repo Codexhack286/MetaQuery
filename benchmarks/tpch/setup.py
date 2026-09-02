@@ -80,13 +80,14 @@ SELECT key, ((key - 1) %% %(customers)s) + 1,
 FROM generate_series(1, %(orders)s) AS key;
 
 INSERT INTO lineitem
-SELECT order_key, ((order_key * 7) %% %(parts)s) + 1,
-       ((order_key * 11) %% %(suppliers)s) + 1,
-       ((order_key %% 20) + 1)::numeric,
-       round((50 + order_key * 1.31)::numeric, 2),
-    ((order_key %% 10)::numeric / 100),
-    DATE '2020-01-01' + ((order_key * 3) %% 1461)
-FROM generate_series(1, %(orders)s) AS order_key;
+SELECT order_key, ((order_key * 5 + line_no - 1) %% %(parts)s) + 1,
+       ((order_key * 5 + line_no - 1) %% %(suppliers)s) + 1,
+       ((line_no %% 20) + 1)::numeric,
+       round((50 + order_key * 1.31 + line_no)::numeric, 2),
+       (((order_key + line_no) %% 10)::numeric / 100),
+       DATE '2020-01-01' + ((order_key * 3 + line_no) %% 1461)
+FROM generate_series(1, %(orders)s) AS order_row(order_key)
+CROSS JOIN generate_series(1, 5) AS line_row(line_no);
 
 CREATE INDEX idx_orders_customer ON orders (o_custkey);
 CREATE INDEX idx_orders_date ON orders (o_orderdate);
