@@ -1,0 +1,10 @@
+[
+  {
+    "id": "smoke_constant",
+    "sql": "SELECT 1 AS value;"
+  },
+  {
+    "id": "smoke_join",
+    "sql": "SELECT count(*) FROM (SELECT 1 AS value UNION ALL SELECT 2) a CROSS JOIN (SELECT 1 AS value UNION ALL SELECT 2) b CROSS JOIN (SELECT 1 AS value UNION ALL SELECT 2) c;"
+  }
+]

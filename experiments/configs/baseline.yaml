@@ -39,6 +39,7 @@ workload:
 # Output
 output:
   results_dir: "experiments/results"
+  mlflow_tracking_db: "mlruns/mlflow.db"
   mlflow_experiment: "baseline"
   save_plans: true
 

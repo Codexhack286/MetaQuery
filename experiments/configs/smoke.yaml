@@ -1,0 +1,42 @@
+name: smoke
+description: "Database-independent smoke experiment for native and static heuristic baselines"
+
+postgres:
+  dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5432/adaptivedb"
+  shadow_dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow"
+
+benchmark:
+  name: "smoke"
+  query_dir: "benchmarks/smoke/queries"
+  scale: 1
+
+controller:
+  warm_interval_sec: 10
+  deep_interval_sec: 30
+  gate_mode: "rule_based"
+  gate_frequency_threshold: 0.0
+  gate_latency_threshold_ms: 0.0
+  min_net_benefit_ratio: 0.05
+  shadow_timeout_sec: 30
+
+baselines:
+  - native_postgres
+  - static_threshold
+  - heuristic_adaptive
+
+workload:
+  runs_per_query: 5
+  warmup_runs: 1
+  drift_after_queries: 0
+
+output:
+  results_dir: "experiments/results/smoke"
+  mlflow_tracking_db: "mlruns/mlflow.db"
+  mlflow_experiment: "smoke"
+  save_plans: true
+
+metrics:
+  - end_to_end_runtime
+  - optimization_overhead
+  - p95_latency
+  - p99_latency

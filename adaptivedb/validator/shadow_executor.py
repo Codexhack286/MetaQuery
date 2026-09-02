@@ -9,6 +9,8 @@ Reference: PRD §6 — Shadow/Sandbox Validator.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import logging
 import time
 import uuid
@@ -36,11 +38,11 @@ class ShadowExecutor:
       - validation overhead (time taken for the shadow execution process)
     """
 
-    def __init__(self, settings: "Settings") -> None:
+    def __init__(self, settings: Settings) -> None:
         self.settings = settings
 
     async def validate(
-        self, opportunity: "Opportunity", candidate: "Candidate"
+        self, opportunity: Opportunity, candidate: Candidate
     ) -> ValidationResult:
         """Run baseline and candidate on shadow DB; return ValidationResult."""
         validation_id = str(uuid.uuid4())
@@ -55,18 +57,20 @@ class ShadowExecutor:
 
         try:
             async with asyncio.timeout(self.settings.shadow.timeout_sec):
-                baseline_ms, baseline_rows = await self._run_query(
+                baseline_ms, baseline_rows, baseline_hash = await self._run_query(
                     opportunity.normalized_query, hint_cmds=[]
                 )
                 hint_cmds = candidate.hint_set.to_set_commands() if candidate.hint_set else []
-                shadow_ms, shadow_rows = await self._run_query(
+                shadow_ms, shadow_rows, shadow_hash = await self._run_query(
                     opportunity.normalized_query, hint_cmds=hint_cmds
                 )
 
             result.baseline_latency_ms = baseline_ms
             result.baseline_rows = baseline_rows
+            result.baseline_result_hash = baseline_hash
             result.shadow_latency_ms = shadow_ms
             result.shadow_rows = shadow_rows
+            result.shadow_result_hash = shadow_hash
             result.measured_speedup = (
                 (baseline_ms - shadow_ms) / max(baseline_ms, 1.0)
             )
@@ -91,10 +95,10 @@ class ShadowExecutor:
         result.validation_overhead_ms = (time.perf_counter() - start_wall) * 1000.0
         return result
 
-    async def _run_query(self, query: str, hint_cmds: list[str]) -> tuple[float, int]:
+    async def _run_query(self, query: str, hint_cmds: list[str]) -> tuple[float, int, str]:
         """
         Run a query on the shadow DB with optional SET commands.
-        Returns (execution_time_ms, rows_returned).
+        Returns (execution_time_ms, rows_returned, result_hash).
         """
         dsn = self.settings.shadow_postgres.dsn
         async with await psycopg.AsyncConnection.connect(dsn, autocommit=False) as conn:
@@ -115,6 +119,11 @@ class ShadowExecutor:
                     if isinstance(plan, list) and plan:
                         exec_time = plan[0].get("Execution Time", elapsed_ms)
                         rows = plan[0].get("Plan", {}).get("Actual Rows", 0)
-                        return float(exec_time), int(rows)
+                        result_cursor = await conn.execute(query)
+                        result_rows = await result_cursor.fetchall()
+                        result_hash = hashlib.sha256(
+                            json.dumps(result_rows, default=str, separators=(",", ":")).encode()
+                        ).hexdigest()
+                        return float(exec_time), int(rows), result_hash
 
-                return elapsed_ms, 0
+                return elapsed_ms, 0, ""

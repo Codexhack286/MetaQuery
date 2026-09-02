@@ -26,7 +26,7 @@ class CorrectnessChecker:
     The PRD is explicit: correctness must never be bypassed.
     """
 
-    def __init__(self, settings: "Settings") -> None:
+    def __init__(self, settings: Settings) -> None:
         self.settings = settings
 
     async def check(self, result: ValidationResult) -> bool:
@@ -45,10 +45,13 @@ class CorrectnessChecker:
         shadow_rows = result.shadow_rows
 
         if baseline_rows == 0 and shadow_rows == 0:
-            # Both returned 0 rows — could be legitimate or an error
-            result.is_correct = True
-            result.correctness_notes = "Both returned 0 rows."
-            return True
+            if result.baseline_result_hash == result.shadow_result_hash:
+                result.is_correct = True
+                result.correctness_notes = "Both returned 0 rows with matching result hashes."
+                return True
+            result.is_correct = False
+            result.correctness_notes = "Both returned 0 rows but result hashes differ."
+            return False
 
         if baseline_rows == 0:
             result.is_correct = False
@@ -69,6 +72,15 @@ class CorrectnessChecker:
             logger.warning("Correctness check FAILED: %s", result.correctness_notes)
             return False
 
+        if result.baseline_result_hash != result.shadow_result_hash:
+            result.is_correct = False
+            result.correctness_notes = "Result hashes differ despite matching row counts."
+            logger.warning("Correctness check FAILED: %s", result.correctness_notes)
+            return False
+
         result.is_correct = True
-        result.correctness_notes = f"Row count check passed (baseline={baseline_rows}, shadow={shadow_rows})."
+        result.correctness_notes = (
+            f"Row count and result hash checks passed "
+            f"(baseline={baseline_rows}, shadow={shadow_rows})."
+        )
         return True

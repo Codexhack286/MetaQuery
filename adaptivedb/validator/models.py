@@ -1,9 +1,8 @@
 """Shadow validation data models."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -27,10 +26,12 @@ class ValidationResult(BaseModel):
     # Baseline (native optimizer)
     baseline_latency_ms: float = 0.0
     baseline_rows: int = 0
+    baseline_result_hash: str = ""
 
     # Shadow (candidate)
     shadow_latency_ms: float = 0.0
     shadow_rows: int = 0
+    shadow_result_hash: str = ""
 
     # Derived
     measured_speedup: float = 0.0   # (baseline − shadow) / baseline
@@ -41,4 +42,4 @@ class ValidationResult(BaseModel):
     validation_overhead_ms: float = 0.0
 
     error_message: str | None = None
-    validated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    validated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

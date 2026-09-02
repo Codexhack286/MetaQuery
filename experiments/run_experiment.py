@@ -2,9 +2,7 @@
 from __future__ import annotations
 
 import argparse
-import json
 import logging
-import time
 from pathlib import Path
 
 import mlflow
@@ -25,6 +23,9 @@ def run_experiment(config_path: Path) -> None:
     results_dir = Path(cfg["output"]["results_dir"])
     results_dir.mkdir(parents=True, exist_ok=True)
 
+    tracking_db = Path(cfg["output"].get("mlflow_tracking_db", "mlruns/mlflow.db")).resolve()
+    tracking_db.parent.mkdir(parents=True, exist_ok=True)
+    mlflow.set_tracking_uri(f"sqlite:///{tracking_db.as_posix()}")
     mlflow.set_experiment(cfg["output"].get("mlflow_experiment", exp_name))
 
     with mlflow.start_run(run_name=exp_name):
@@ -36,6 +37,7 @@ def run_experiment(config_path: Path) -> None:
         })
 
         # Run baselines
+        from experiments.baselines.heuristic_adaptive import run_heuristic_adaptive
         from experiments.baselines.native_postgres import run_native_baseline
         from experiments.baselines.static_threshold import run_static_threshold
 
@@ -61,6 +63,21 @@ def run_experiment(config_path: Path) -> None:
                 query_file=sample_file,
                 output_file=out,
                 runs=cfg["workload"]["runs_per_query"],
+            )
+            mlflow.log_artifact(str(out))
+
+        if "heuristic_adaptive" in cfg.get("baselines", []):
+            logger.info("Running heuristic AdaptiveDB experiment...")
+            out = results_dir / "heuristic_adaptive.json"
+            run_heuristic_adaptive(
+                dsn=cfg["postgres"]["dsn"],
+                shadow_dsn=cfg["postgres"]["shadow_dsn"],
+                query_file=sample_file,
+                output_file=out,
+                runs=cfg["workload"]["runs_per_query"],
+                latency_threshold_ms=cfg["controller"]["gate_latency_threshold_ms"],
+                frequency_threshold=cfg["controller"]["gate_frequency_threshold"],
+                min_net_benefit_ratio=cfg["controller"]["min_net_benefit_ratio"],
             )
             mlflow.log_artifact(str(out))
 
