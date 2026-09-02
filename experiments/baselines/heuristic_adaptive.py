@@ -68,6 +68,7 @@ def run_heuristic_adaptive(
     frequency_threshold: float = 5.0,
     min_net_benefit_ratio: float = 0.05,
     min_expected_savings_ms: float = 50.0,
+    warmup_runs: int = 0,
 ) -> None:
     """Evaluate and promote bounded hint candidates only when net benefit is positive."""
     queries = json.loads(query_file.read_text())
@@ -80,6 +81,8 @@ def run_heuristic_adaptive(
         for entry in queries:
             query_id = entry["id"]
             sql = entry["sql"]
+            for _ in range(warmup_runs):
+                _run_query(primary, sql)
             native_ms, native_rows, native_hash = _run_query(primary, sql)
             gated, gate_skip_reason = gate_for_validation(
                 native_ms,

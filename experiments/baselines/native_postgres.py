@@ -19,6 +19,7 @@ def run_native_baseline(
     query_file: Path,
     output_file: Path,
     runs: int = 3,
+    warmup_runs: int = 0,
 ) -> None:
     """Run each query in query_file against native PostgreSQL and record latencies."""
     queries = json.loads(query_file.read_text())
@@ -28,6 +29,8 @@ def run_native_baseline(
         for entry in queries:
             qid = entry["id"]
             sql = entry["sql"]
+            for _ in range(warmup_runs):
+                conn.execute(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {sql}").fetchone()
             latencies = []
             for _ in range(runs):
                 t0 = time.perf_counter()

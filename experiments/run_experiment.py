@@ -33,10 +33,11 @@ def summarize_results(results_dir: Path, runs: int) -> dict:
     if static_path.exists():
         static = json.loads(static_path.read_text())
         static_total = sum(sum(row["latencies_ms"]) for row in static)
+        static_overhead = sum(row.get("decision_overhead_ms", 0.0) for row in static)
         summary["static_threshold"] = {
             "total_query_time_ms": static_total,
-            "optimization_overhead_ms": 0.0,
-            "net_speedup": (native_total - static_total) / max(native_total, 1e-9),
+            "optimization_overhead_ms": static_overhead,
+            "net_speedup": (native_total - static_total - static_overhead) / max(native_total, 1e-9),
             "hinted_queries": sum(row["hint_applied"] for row in static),
         }
 
@@ -93,6 +94,7 @@ def run_experiment(config_path: Path) -> None:
                 query_file=sample_file,
                 output_file=out,
                 runs=cfg["workload"]["runs_per_query"],
+                warmup_runs=cfg["workload"].get("warmup_runs", 0),
             )
             mlflow.log_artifact(str(out))
 
@@ -104,6 +106,7 @@ def run_experiment(config_path: Path) -> None:
                 query_file=sample_file,
                 output_file=out,
                 runs=cfg["workload"]["runs_per_query"],
+                warmup_runs=cfg["workload"].get("warmup_runs", 0),
             )
             mlflow.log_artifact(str(out))
 
@@ -120,6 +123,7 @@ def run_experiment(config_path: Path) -> None:
                 frequency_threshold=cfg["controller"]["gate_frequency_threshold"],
                 min_net_benefit_ratio=cfg["controller"]["min_net_benefit_ratio"],
                 min_expected_savings_ms=cfg["controller"].get("min_expected_savings_ms", 50.0),
+                warmup_runs=cfg["workload"].get("warmup_runs", 0),
             )
             mlflow.log_artifact(str(out))
 

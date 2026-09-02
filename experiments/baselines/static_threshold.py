@@ -24,6 +24,7 @@ def run_static_threshold(
     query_file: Path,
     output_file: Path,
     runs: int = 3,
+    warmup_runs: int = 0,
 ) -> None:
     """
     Run queries with a static threshold policy:
@@ -34,12 +35,20 @@ def run_static_threshold(
     results = []
 
     with psycopg.connect(dsn, autocommit=True) as conn:
+        for entry in queries:
+            for _ in range(warmup_runs):
+                conn.execute(
+                    f"EXPLAIN (ANALYZE, FORMAT JSON) {entry['sql']}"
+                ).fetchone()
+
         # First pass: measure native latency to decide threshold
+        decision_started = time.perf_counter()
         native_latencies: dict[str, float] = {}
         for entry in queries:
             cur = conn.execute(f"EXPLAIN (ANALYZE, FORMAT JSON) {entry['sql']}")
             plan = cur.fetchone()[0]
             native_latencies[entry["id"]] = plan[0].get("Execution Time", 0.0)
+        decision_overhead_ms = (time.perf_counter() - decision_started) * 1000.0
 
         # Second pass: apply hints if above threshold
         for entry in queries:
@@ -66,6 +75,7 @@ def run_static_threshold(
                 "method": "static_threshold",
                 "hint_applied": use_hint,
                 "native_avg_ms": native_avg,
+                "decision_overhead_ms": decision_overhead_ms / max(len(queries), 1),
                 "latencies_ms": latencies,
                 "avg_ms": avg,
             })
