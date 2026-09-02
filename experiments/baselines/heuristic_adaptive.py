@@ -20,6 +20,26 @@ _HINT_TEMPLATES = (
 )
 
 
+def gate_for_validation(
+    native_ms: float,
+    runs: int,
+    latency_threshold_ms: float,
+    frequency_threshold: float,
+    min_net_benefit_ratio: float,
+    min_expected_savings_ms: float,
+) -> tuple[bool, str | None]:
+    """Decide whether expected future savings justify shadow validation."""
+    frequency_per_min = runs * 60.0
+    if native_ms < latency_threshold_ms:
+        return False, "latency_below_threshold"
+    if frequency_per_min < frequency_threshold:
+        return False, "frequency_below_threshold"
+    expected_savings = native_ms * runs * min_net_benefit_ratio
+    if expected_savings < min_expected_savings_ms:
+        return False, "expected_savings_below_validation_budget"
+    return True, None
+
+
 def _result_hash(rows) -> str:
     return hashlib.sha256(
         json.dumps(rows, default=str, separators=(",", ":")).encode()
@@ -47,6 +67,7 @@ def run_heuristic_adaptive(
     latency_threshold_ms: float = 500.0,
     frequency_threshold: float = 5.0,
     min_net_benefit_ratio: float = 0.05,
+    min_expected_savings_ms: float = 50.0,
 ) -> None:
     """Evaluate and promote bounded hint candidates only when net benefit is positive."""
     queries = json.loads(query_file.read_text())
@@ -60,8 +81,14 @@ def run_heuristic_adaptive(
             query_id = entry["id"]
             sql = entry["sql"]
             native_ms, native_rows, native_hash = _run_query(primary, sql)
-            frequency_per_min = runs * 60.0
-            gated = native_ms >= latency_threshold_ms and frequency_per_min >= frequency_threshold
+            gated, gate_skip_reason = gate_for_validation(
+                native_ms,
+                runs,
+                latency_threshold_ms,
+                frequency_threshold,
+                min_net_benefit_ratio,
+                min_expected_savings_ms,
+            )
             best = None
             validation_started = time.perf_counter()
 
@@ -103,6 +130,7 @@ def run_heuristic_adaptive(
                 "query_id": query_id,
                 "method": "heuristic_adaptive",
                 "gated": gated,
+                "gate_skip_reason": gate_skip_reason,
                 "promoted": promoted,
                 "native_avg_ms": native_ms,
                 "latencies_ms": latencies,

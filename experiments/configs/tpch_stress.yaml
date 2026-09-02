@@ -17,6 +17,7 @@ controller:
   gate_frequency_threshold: 5.0
   gate_latency_threshold_ms: 0.0
   min_net_benefit_ratio: 0.05
+  min_expected_savings_ms: 50.0
   shadow_timeout_sec: 30
 
 baselines:

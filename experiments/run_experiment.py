@@ -119,6 +119,7 @@ def run_experiment(config_path: Path) -> None:
                 latency_threshold_ms=cfg["controller"]["gate_latency_threshold_ms"],
                 frequency_threshold=cfg["controller"]["gate_frequency_threshold"],
                 min_net_benefit_ratio=cfg["controller"]["min_net_benefit_ratio"],
+                min_expected_savings_ms=cfg["controller"].get("min_expected_savings_ms", 50.0),
             )
             mlflow.log_artifact(str(out))
 
