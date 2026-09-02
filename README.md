@@ -1,0 +1,154 @@
+# AdaptiveDB 🧠⚡
+
+> **ML-Driven, Risk-Aware Meta-Optimizer for Distributed Data Infrastructure**
+
+AdaptiveDB is a research system that operates as an **asynchronous control loop** alongside a standard DBMS. It does **not** replace the native query optimizer. Instead, it learns *when* optimization is worth performing, *which* optimization layer to target, validates candidates in a shadow path, and promotes only changes whose net downstream benefit exceeds their optimization overhead.
+
+```
+Application SQL
+       │
+       ▼
+┌─────────────────────┐
+│  Native DBMS Path   │  ← Fast path: always runs natively
+│  (PostgreSQL 16/17) │
+└────────┬────────────┘
+         │ Telemetry
+         ▼
+┌────────────────────────────────────────────┐
+│        Adaptive Intelligence Plane         │
+│  1. Workload / Drift Detector              │
+│  2. Optimization Opportunity Gate          │  ← Core novelty
+│  3. Learned Cost / Benefit Estimator       │
+│  4. Candidate Search (hints / config)      │
+│  5. Constraint & Safety Checker            │
+│  6. Shadow / Sandbox Validator             │
+│  7. Promotion / Rollback Controller        │
+└────────────────────┬───────────────────────┘
+                     │ Validated policy changes
+                     ▼
+         Optimization Knowledge Base
+```
+
+---
+
+## Research Hypothesis
+
+**H1**: An adaptive meta-optimizer can achieve higher *net* end-to-end performance than a static or always-on learned optimizer by selecting only high-value optimization opportunities and accounting explicitly for optimization overhead, workload drift, and uncertainty.
+
+**Core decision chain**:
+```
+Optimize now? → Which layer? → What candidate? → Is it safe? → Net benefit positive? → Promote / Reject
+```
+
+---
+
+## Quick Start
+
+### Prerequisites
+- Docker & Docker Compose
+- Python 3.11+
+- `make`
+
+### 1. Clone and configure
+```bash
+cp .env.example .env
+# Edit .env for your settings
+```
+
+### 2. Start the infrastructure
+```bash
+make up
+```
+This brings up PostgreSQL (primary), PostgreSQL (shadow), Prometheus, and Grafana.
+
+### 3. Install Python dependencies
+```bash
+make install
+```
+
+### 4. Load a benchmark workload
+```bash
+make load-tpch       # TPC-H scale factor 1
+make load-job        # Join Order Benchmark (IMDB)
+```
+
+### 5. Run the AdaptiveDB controller
+```bash
+make run
+```
+
+### 6. Open the dashboard
+```bash
+make dashboard       # Streamlit on http://localhost:8501
+```
+
+### 7. Run experiments
+```bash
+make experiment CONFIG=experiments/configs/baseline.yaml
+```
+
+---
+
+## Project Structure
+
+```
+MetaQuery/
+├── adaptivedb/              # Core Python package
+│   ├── telemetry/           # Query + system telemetry collection
+│   ├── detector/            # Workload classification & drift detection
+│   ├── opportunity/         # Optimization opportunity gate
+│   ├── cost_model/          # Learned relative benefit estimator
+│   ├── candidate_search/    # Hint / config candidate search
+│   ├── validator/           # Shadow execution & correctness checks
+│   ├── controller/          # Promotion & rollback management
+│   ├── knowledge_base/      # Policy / condition store
+│   └── orchestrator.py      # Async main control loop
+├── benchmarks/              # JOB, TPC-H, TPC-DS, dynamic traces
+├── experiments/             # Reproducible experiment runner + baselines
+├── analysis/                # Metrics, plots, Streamlit dashboard
+├── scripts/                 # Setup & utility scripts
+├── tests/                   # Unit and integration tests
+└── docs/                    # Architecture, setup, experiments
+```
+
+---
+
+## Benchmarks Supported
+
+| Benchmark | Use |
+|---|---|
+| JOB / IMDB | Classic join-order benchmark |
+| JOB-Complex | Realistic SQL complexity (AIDB@VLDB 2025) |
+| TPC-H | Controlled analytical workloads |
+| TPC-DS | Broad decision-support workloads |
+| Dynamic traces | Custom workload drift & skew injection |
+
+---
+
+## Key Metrics
+
+- **Net speedup** — speedup *after* counting all optimization overhead
+- **Optimization overhead** — CPU/time used by controller, model, search, validation
+- **Optimization hit rate** — fraction of promoted changes yielding positive gain
+- **Regret** — gap between chosen action and best available action
+- **Adaptation time** — queries/time to recover after workload shift
+- **Regression severity** — worst-case slowdown from a bad decision
+
+---
+
+## References
+
+See [`prd.md`](prd.md) for the full project review, literature landscape, and publication strategy.
+
+---
+
+## SDG Alignment
+
+AdaptiveDB targets **SDG 9.4** — improving digital infrastructure to be more resource-efficient:
+*Same workload → lower CPU/memory/network → higher throughput per unit infrastructure*
+
+---
+
+## License
+
+MIT — see `LICENSE` for details.

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "job_1a",
+    "sql": "SELECT MIN(mc.note) AS production_note, MIN(t.title) AS movie_title, MIN(t.production_year) AS movie_year FROM company_name AS cn, company_type AS ct, movie_companies AS mc, title AS t WHERE cn.country_code = '[us]' AND ct.kind = 'production companies' AND mc.note NOT LIKE '%(as Metro-Goldwyn-Mayer Pictures)%' AND (mc.note LIKE '%(co-production)%' OR mc.note LIKE '%(presents)%') AND ct.id = mc.company_type_id AND t.id = mc.movie_id AND cn.id = mc.company_id;"
+  },
+  {
+    "id": "job_2a",
+    "sql": "SELECT MIN(t.title) AS movie_title FROM company_name AS cn, keyword AS k, movie_companies AS mc, movie_keyword AS mk, title AS t WHERE cn.country_code = '[de]' AND k.keyword = 'character-name-in-title' AND cn.id = mc.company_id AND mc.movie_id = t.id AND t.id = mk.movie_id AND mk.keyword_id = k.id AND mc.movie_id = mk.movie_id;"
+  },
+  {
+    "id": "job_3a",
+    "sql": "SELECT MIN(t.title) AS movie_title FROM keyword AS k, movie_info AS mi, movie_keyword AS mk, title AS t WHERE k.keyword LIKE '%sequel%' AND mi.info IN ('Sweden', 'Norway', 'Germany', 'Denmark', 'Swedish', 'Denish', 'Norwegian', 'German') AND t.production_year > 2005 AND t.id = mi.movie_id AND t.id = mk.movie_id AND mk.movie_id = mi.movie_id AND k.id = mk.keyword_id;"
+  },
+  {
+    "id": "sample_heavy_join",
+    "sql": "SELECT count(*) FROM (SELECT 1 AS val UNION ALL SELECT 2) a CROSS JOIN (SELECT 1 AS val UNION ALL SELECT 2) b CROSS JOIN (SELECT 1 AS val UNION ALL SELECT 2) c;"
+  }
+]

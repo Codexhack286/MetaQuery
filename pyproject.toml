@@ -1,0 +1,99 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adaptivedb"
+version = "0.1.0"
+description = "ML-Driven, Risk-Aware Meta-Optimizer for Distributed Data Infrastructure"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "AdaptiveDB Research Team" }
+]
+keywords = ["database", "query-optimization", "machine-learning", "distributed-systems"]
+
+dependencies = [
+    # Database
+    "psycopg[binary,pool]>=3.1",
+    "sqlparse>=0.5",
+
+    # Config & Validation
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-dotenv>=1.0",
+
+    # Telemetry & Metrics
+    "prometheus-client>=0.20",
+
+    # ML
+    "xgboost>=2.0",
+    "lightgbm>=4.3",
+    "scikit-learn>=1.5",
+    "numpy>=1.26",
+    "pandas>=2.2",
+
+    # Drift Detection
+    "river>=0.21",
+
+    # Async
+    "anyio>=4.4",
+
+    # Experiment Tracking
+    "mlflow>=2.14",
+
+    # Optimization / Search
+    "optuna>=3.6",
+
+    # Visualization & Dashboard
+    "streamlit>=1.36",
+    "plotly>=5.22",
+    "altair>=5.3",
+
+    # Utilities
+    "rich>=13.7",
+    "typer>=0.12",
+    "pyyaml>=6.0",
+    "toml>=0.10",
+    "python-json-logger>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "mypy>=1.10",
+    "ruff>=0.4",
+    "pre-commit>=3.7",
+]
+
+[project.scripts]
+adaptivedb = "adaptivedb.__main__:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["adaptivedb*", "benchmarks*", "experiments*", "analysis*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["adaptivedb"]
+omit = ["tests/*", "scripts/*"]

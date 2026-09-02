@@ -1,0 +1,54 @@
+name: baseline
+description: "Baseline experiment: native PostgreSQL vs static threshold vs AdaptiveDB"
+
+# Database connection
+postgres:
+  dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5432/adaptivedb"
+  shadow_dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow"
+
+# Benchmark to run
+benchmark:
+  name: "job"                              # job | tpch | tpcds | dynamic
+  query_dir: "benchmarks/job/queries"
+  scale: 1
+
+# AdaptiveDB controller settings
+controller:
+  warm_interval_sec: 10
+  deep_interval_sec: 30
+  gate_mode: "rule_based"
+  gate_frequency_threshold: 5.0
+  gate_latency_threshold_ms: 500.0
+  min_net_benefit_ratio: 0.05
+  shadow_timeout_sec: 30
+
+# Baselines to compare against
+baselines:
+  - native_postgres
+  - static_threshold
+
+# Experimental dimensions
+workload:
+  # Number of times each query is executed per run
+  runs_per_query: 3
+  # Warm-up runs (excluded from metrics)
+  warmup_runs: 1
+  # Inject a workload drift event after this many queries (0 = no drift)
+  drift_after_queries: 0
+
+# Output
+output:
+  results_dir: "experiments/results"
+  mlflow_experiment: "baseline"
+  save_plans: true
+
+# Metrics to compute (all from PRD §7.4)
+metrics:
+  - end_to_end_runtime
+  - net_speedup
+  - optimization_overhead
+  - p95_latency
+  - p99_latency
+  - hit_rate
+  - regression_severity
+  - win_loss_count

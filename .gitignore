@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+.Python
+
+# Environment
+.env
+
+# Data (large files - use DVC or document separately)
+data/
+benchmarks/job/imdb/
+benchmarks/tpch/data/
+benchmarks/tpcds/data/
+
+# Experiment results (raw)
+experiments/results/
+mlruns/
+
+# Logs
+logs/
+*.log
+
+# Knowledge base (runtime artifact)
+*.db
+*.sqlite
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+postgres_data/
+prometheus_data/
+grafana_data/
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Mypy
+.mypy_cache/
+
+# Distribution
+*.tar.gz
+*.zip

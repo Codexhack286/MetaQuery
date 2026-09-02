@@ -1,0 +1,120 @@
+"""
+Shadow Executor — Runs a candidate plan on the shadow PostgreSQL container.
+
+The shadow DB mirrors the primary's schema and data (or a recent snapshot).
+All candidate evaluations happen here, keeping the main execution path clean.
+
+Reference: PRD §6 — Shadow/Sandbox Validator.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+import uuid
+from typing import TYPE_CHECKING
+
+import psycopg
+
+from adaptivedb.validator.models import ValidationResult, ValidationStatus
+
+if TYPE_CHECKING:
+    from adaptivedb.candidate_search.models import Candidate
+    from adaptivedb.config import Settings
+    from adaptivedb.opportunity.models import Opportunity
+
+logger = logging.getLogger(__name__)
+
+
+class ShadowExecutor:
+    """
+    Executes query candidates on the shadow PostgreSQL instance.
+
+    Measures:
+      - baseline latency (native optimizer on shadow DB)
+      - candidate latency (with hint set applied as SET commands)
+      - validation overhead (time taken for the shadow execution process)
+    """
+
+    def __init__(self, settings: "Settings") -> None:
+        self.settings = settings
+
+    async def validate(
+        self, opportunity: "Opportunity", candidate: "Candidate"
+    ) -> ValidationResult:
+        """Run baseline and candidate on shadow DB; return ValidationResult."""
+        validation_id = str(uuid.uuid4())
+        start_wall = time.perf_counter()
+
+        result = ValidationResult(
+            validation_id=validation_id,
+            opportunity_id=opportunity.opportunity_id,
+            candidate_id=candidate.candidate_id,
+            status=ValidationStatus.RUNNING,
+        )
+
+        try:
+            async with asyncio.timeout(self.settings.shadow.timeout_sec):
+                baseline_ms, baseline_rows = await self._run_query(
+                    opportunity.normalized_query, hint_cmds=[]
+                )
+                hint_cmds = candidate.hint_set.to_set_commands() if candidate.hint_set else []
+                shadow_ms, shadow_rows = await self._run_query(
+                    opportunity.normalized_query, hint_cmds=hint_cmds
+                )
+
+            result.baseline_latency_ms = baseline_ms
+            result.baseline_rows = baseline_rows
+            result.shadow_latency_ms = shadow_ms
+            result.shadow_rows = shadow_rows
+            result.measured_speedup = (
+                (baseline_ms - shadow_ms) / max(baseline_ms, 1.0)
+            )
+            result.status = ValidationStatus.PASSED
+            logger.debug(
+                "Shadow validation %s: baseline=%.1fms shadow=%.1fms speedup=%.3f",
+                validation_id[:8],
+                baseline_ms,
+                shadow_ms,
+                result.measured_speedup,
+            )
+
+        except TimeoutError:
+            result.status = ValidationStatus.FAILED_TIMEOUT
+            result.error_message = f"Shadow execution exceeded {self.settings.shadow.timeout_sec}s"
+            logger.warning("Shadow validation timed out for %s", validation_id[:8])
+        except Exception as exc:
+            result.status = ValidationStatus.FAILED_ERROR
+            result.error_message = str(exc)
+            logger.exception("Shadow validation error for %s", validation_id[:8])
+
+        result.validation_overhead_ms = (time.perf_counter() - start_wall) * 1000.0
+        return result
+
+    async def _run_query(self, query: str, hint_cmds: list[str]) -> tuple[float, int]:
+        """
+        Run a query on the shadow DB with optional SET commands.
+        Returns (execution_time_ms, rows_returned).
+        """
+        dsn = self.settings.shadow_postgres.dsn
+        async with await psycopg.AsyncConnection.connect(dsn, autocommit=False) as conn:
+            # Apply hints within a transaction (auto-rolled back)
+            async with conn.transaction():
+                for cmd in hint_cmds:
+                    await conn.execute(cmd)
+
+                # Use EXPLAIN ANALYZE to get execution time without returning full result
+                explain_query = f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {query}"
+                t0 = time.perf_counter()
+                cur = await conn.execute(explain_query)
+                row = await cur.fetchone()
+                elapsed_ms = (time.perf_counter() - t0) * 1000.0
+
+                if row:
+                    plan = row[0]
+                    if isinstance(plan, list) and plan:
+                        exec_time = plan[0].get("Execution Time", elapsed_ms)
+                        rows = plan[0].get("Plan", {}).get("Actual Rows", 0)
+                        return float(exec_time), int(rows)
+
+                return elapsed_ms, 0

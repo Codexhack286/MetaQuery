@@ -1,0 +1,114 @@
+services:
+
+  # ─── Primary PostgreSQL ───────────────────────────────────────────────────
+  postgres:
+    image: postgres:17
+    container_name: adaptivedb_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-adaptivedb}
+      POSTGRES_USER: ${POSTGRES_USER:-adaptivedb}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-adaptivedb_secret}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/postgres_init.sql:/docker-entrypoint-initdb.d/01_init.sql
+    command: >
+      postgres
+        -c shared_preload_libraries=pg_stat_statements
+        -c pg_stat_statements.track=all
+        -c track_io_timing=on
+        -c log_min_duration_statement=0
+        -c log_duration=on
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-adaptivedb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - adaptivedb_net
+
+  # ─── Shadow / Sandbox PostgreSQL ─────────────────────────────────────────
+  postgres_shadow:
+    image: postgres:17
+    container_name: adaptivedb_shadow
+    environment:
+      POSTGRES_DB: ${SHADOW_POSTGRES_DB:-adaptivedb_shadow}
+      POSTGRES_USER: ${SHADOW_POSTGRES_USER:-adaptivedb}
+      POSTGRES_PASSWORD: ${SHADOW_POSTGRES_PASSWORD:-adaptivedb_secret}
+    ports:
+      - "${SHADOW_POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - shadow_postgres_data:/var/lib/postgresql/data
+      - ./scripts/postgres_init.sql:/docker-entrypoint-initdb.d/01_init.sql
+    command: >
+      postgres
+        -c shared_preload_libraries=pg_stat_statements
+        -c pg_stat_statements.track=all
+        -c track_io_timing=on
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SHADOW_POSTGRES_USER:-adaptivedb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - adaptivedb_net
+
+  # ─── Prometheus ──────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: adaptivedb_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    networks:
+      - adaptivedb_net
+
+  # ─── postgres_exporter (pg metrics → Prometheus) ─────────────────────────
+  postgres_exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    container_name: adaptivedb_pg_exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://${POSTGRES_USER:-adaptivedb}:${POSTGRES_PASSWORD:-adaptivedb_secret}@postgres:5432/${POSTGRES_DB:-adaptivedb}?sslmode=disable"
+    ports:
+      - "9187:9187"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - adaptivedb_net
+
+  # ─── Grafana ─────────────────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: adaptivedb_grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
+    networks:
+      - adaptivedb_net
+
+volumes:
+  postgres_data:
+  shadow_postgres_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  adaptivedb_net:
+    driver: bridge
