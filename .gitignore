@@ -60,3 +60,6 @@ htmlcov/
 # Distribution
 *.tar.gz
 *.zip
+
+# Graphify (generated knowledge graph - rebuild with /graphify)
+graphify-out/
