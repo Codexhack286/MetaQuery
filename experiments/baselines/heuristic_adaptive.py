@@ -131,6 +131,13 @@ def run_heuristic_adaptive(
                         "hint_commands": hint_set.to_set_commands(),
                         "plan_hash": candidate_plan_hash,
                         "estimated_cost": candidate_plan_cost,
+                        "plan_divergence": candidate_plan_hash != baseline_plan_hash,
+                        "estimated_improvement": (
+                            baseline_plan_cost > 0
+                            and candidate_plan_cost < baseline_plan_cost
+                        ),
+                        "measured_improvement": None,
+                        "net_improvement": None,
                     }
                     if candidate_plan_hash == baseline_plan_hash:
                         evaluation["skip_reason"] = "same_plan"
@@ -139,6 +146,7 @@ def run_heuristic_adaptive(
                     if (
                         baseline_plan_cost > 0
                         and candidate_plan_cost >= baseline_plan_cost * _PLAN_COST_MARGIN
+                        and candidate_plan_hash == baseline_plan_hash
                     ):
                         evaluation["skip_reason"] = "estimated_cost_not_lower"
                         candidate_evaluations.append(evaluation)
@@ -155,6 +163,9 @@ def run_heuristic_adaptive(
                         "measured_ms": candidate_ms,
                         "speedup": speedup,
                         "net_benefit_ms": net_benefit_ms,
+                        "measured_improvement": candidate_ms < native_ms,
+                        "net_improvement": net_benefit_ms > 0,
+                        "validated": True,
                     })
                     candidate_evaluations.append(evaluation)
                     if best is None or net_benefit_ms > best["net_benefit_ms"]:

@@ -1,0 +1,68 @@
+"""Sweep join selectivity and report native/candidate planner outcomes."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import psycopg
+
+from adaptivedb.candidate_search.models import HintSet
+from experiments.baselines.heuristic_adaptive import _estimate_plan, _run_query
+
+_CANDIDATES = {
+    "default": HintSet(),
+    "hash_only": HintSet(enable_hashjoin=True, enable_nestloop=False, enable_mergejoin=False),
+    "merge_only": HintSet(enable_hashjoin=False, enable_nestloop=False, enable_mergejoin=True),
+    "nested_only": HintSet(enable_hashjoin=False, enable_nestloop=True, enable_mergejoin=False),
+}
+
+
+def run_sweep(dsn: str, output_file: Path, selectivities: list[int]) -> None:
+    query_template = (
+        "SELECT count(*), sum(o.amount) FROM crossover_customers c "
+        "JOIN crossover_orders o ON o.customer_id = c.customer_id "
+        "WHERE c.customer_id % 100 < {percent};"
+    )
+    results = []
+    with psycopg.connect(dsn, autocommit=False) as connection:
+        for percent in selectivities:
+            query = query_template.format(percent=percent)
+            baseline_cost, baseline_hash = _estimate_plan(connection, query)
+            baseline_ms, baseline_rows, baseline_result_hash = _run_query(connection, query)
+            candidates = []
+            for name, hint_set in _CANDIDATES.items():
+                cost, plan_hash = _estimate_plan(connection, query, hint_set)
+                measured_ms, rows, result_hash = _run_query(connection, query, hint_set)
+                candidates.append({
+                    "candidate": name,
+                    "plan_hash": plan_hash,
+                    "plan_divergence": plan_hash != baseline_hash,
+                    "estimated_cost": cost,
+                    "estimated_improvement": cost < baseline_cost,
+                    "measured_ms": measured_ms,
+                    "measured_improvement": measured_ms < baseline_ms,
+                    "correct": rows == baseline_rows and result_hash == baseline_result_hash,
+                })
+            results.append({
+                "selectivity_percent": percent,
+                "baseline_plan_hash": baseline_hash,
+                "baseline_cost": baseline_cost,
+                "baseline_ms": baseline_ms,
+                "candidates": candidates,
+            })
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    output_file.write_text(json.dumps(results, indent=2))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dsn", default="postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow")
+    parser.add_argument("--output", type=Path, default=Path("experiments/results/join-sweep/results.json"))
+    parser.add_argument("--selectivities", type=int, nargs="+", default=[1, 5, 10, 25, 50, 75, 100])
+    args = parser.parse_args()
+    run_sweep(args.dsn, args.output, args.selectivities)
+
+
+if __name__ == "__main__":
+    main()

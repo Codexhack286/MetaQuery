@@ -352,6 +352,12 @@ With 30 repetitions and a 5-run warm-up, the native workload took `401.681 ms`. 
 
 This is a genuine cardinality-misestimation benchmark and demonstrates why estimated cost alone is not enough to claim an optimization opportunity. The native plan has a large estimate/actual mismatch, but the tested alternatives are still worse on this environment. The defensible result is that AdaptiveDB detected and recorded a misestimation opportunity while avoiding promotion without measured benefit.
 
+## 2026-09-03: Planner-Filter False-Negative Probe
+
+The join selectivity sweep exposed a planner-filter failure mode. At 1% selectivity, the native plan had estimated cost `14,764.05` and measured runtime `48.521 ms`, while a structurally different nested-loop candidate had higher estimated cost `24,584.80` but measured runtime `11.744 ms`, with matching results. Similar measured improvements appeared at 5%, 10%, and 25% selectivity.
+
+The heuristic filter was therefore changed to skip only candidates that are both structurally unchanged and not estimated cheaper. Structurally divergent candidates remain in the bounded exploration set even when their planner cost is higher. They still require result equivalence, measured improvement, and positive net benefit before promotion.
+
 ## 2026-09-03: Controlled Join-Crossover Challenge
 
 ### Workload
@@ -369,3 +375,40 @@ With 20 repetitions and 3 warm-up runs, the native workload took `2,985.580 ms`.
 ### Interpretation
 
 This workload now demonstrates genuine plan divergence and clean candidate isolation, but not a verified promotion. The measured positive query-time difference is not an optimization claim because no candidate was promoted and run-to-run variance remains material. The next workload should create a native mischoice, not merely a plan alternative, or use controlled planner statistics to make the alternative competitive.
+
+## 2026-09-03: First Repeatable Promotion
+
+The join-crossover selective query was rerun with the planner-cost filter changed to retain structurally divergent plans even when their estimated cost is higher. The nested-loop candidate was correctness-equivalent and repeatedly faster than the native plan.
+
+Three heuristic-only trials used the fixed 100,000-customer/1,000,000-order dataset, 3 warm-up runs, and 20 measured repetitions:
+
+| Trial | Native observation | Candidate observation | Validation overhead | Decision |
+|---|---:|---:|---:|---|
+| 1 | 36.695 ms | 7.745 ms | 312.1 ms | Promote |
+| 2 | 35.433 ms | 7.871 ms | 291.6 ms | Promote |
+| 3 | 34.742 ms | 8.190 ms | 286.6 ms | Promote |
+
+The candidate was `SET enable_hashjoin = off; SET enable_mergejoin = off; SET enable_nestloop = on;`. Its estimated cost was higher than native, but its measured runtime was substantially lower and its result hash matched the native result. Recurring savings across 20 repetitions exceeded validation cost, so the existing promotion criteria were satisfied without lowering the measured speedup threshold.
+
+This is the first genuine optimization result in the project. It supports the hypothesis that planner-cost-only filtering can miss valuable candidates and that bounded exploration of structurally divergent plans can recover them. The result is not yet a publication-quality generalization claim: it uses one fixed synthetic dataset and requires independent data sizes, workload variants, and repeated full-arm trials.
+
+## 2026-09-03: Candidate Audit and Selectivity Sweep
+
+### Candidate audit
+
+The bounded heuristic candidate space now contains default behavior, join-strategy alternatives (hash-only, merge-only, nested-loop-only), scan-strategy alternatives (index-oriented, bitmap-oriented, sequential), and memory candidates through the shared `HintSet` model. Candidate settings are applied transaction-locally during shadow evaluation so one candidate cannot contaminate another.
+
+The audit identified two important principles:
+
+- Candidates that produce the same plan and do not lower estimated cost should be skipped.
+- Structurally divergent candidates must remain eligible even when PostgreSQL estimates them as more expensive, because planner cost can produce false negatives.
+
+### Selectivity sweep
+
+`experiments/join_sweep.py` evaluates 1%, 5%, 10%, 25%, 50%, 75%, and 100% selectivity variants and records plan hash, estimated cost, measured runtime, measured improvement, and result correctness. At 1% selectivity, the nested-loop candidate had estimated cost `24,584.80` versus native `14,764.05`, but measured runtime `11.744 ms` versus native `48.521 ms`, with matching results. This is a confirmed planner-cost false negative.
+
+### Promotion evidence
+
+The selective join was subsequently evaluated by the full heuristic path and promoted the nested-loop candidate. Three independent trials on the fixed dataset all promoted it, with candidate runtimes between `7.745 ms` and `8.190 ms` versus native observations between `34.742 ms` and `36.695 ms`. Validation overhead ranged from `286.6 ms` to `312.1 ms`; 20 recurring executions provided enough savings to amortize that cost. The broad join was not promoted because its native hash plan was already favorable and alternative validation was expensive.
+
+This is the strongest result so far, but the evidence is still local to one synthetic workload and one environment. Required follow-up is independent data-size and distribution trials, full-arm repeated comparisons, and confidence intervals before making a general performance claim.
