@@ -1,0 +1,37 @@
+name: join-crossover
+description: "Controlled nested-loop, hash-join, and merge-join challenge"
+
+postgres:
+  dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5432/adaptivedb"
+  shadow_dsn: "postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow"
+
+benchmark:
+  name: "join_crossover"
+  query_dir: "benchmarks/join_crossover/queries"
+  scale: 1
+
+controller:
+  warm_interval_sec: 10
+  deep_interval_sec: 30
+  gate_mode: "rule_based"
+  gate_frequency_threshold: 5.0
+  gate_latency_threshold_ms: 0.0
+  min_net_benefit_ratio: 0.01
+  min_expected_savings_ms: 10.0
+  shadow_timeout_sec: 30
+
+baselines:
+  - native_postgres
+  - static_threshold
+  - heuristic_adaptive
+
+workload:
+  runs_per_query: 20
+  warmup_runs: 3
+  drift_after_queries: 0
+
+output:
+  results_dir: "experiments/results/join-crossover"
+  mlflow_tracking_db: "mlruns/mlflow.db"
+  mlflow_experiment: "join-crossover"
+  save_plans: true

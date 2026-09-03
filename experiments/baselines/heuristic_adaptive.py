@@ -16,6 +16,8 @@ logger = logging.getLogger(__name__)
 _HINT_TEMPLATES = (
     HintSet(),
     HintSet(enable_hashjoin=True, enable_nestloop=False, enable_mergejoin=False),
+    HintSet(enable_hashjoin=False, enable_nestloop=False, enable_mergejoin=True),
+    HintSet(enable_hashjoin=False, enable_nestloop=True, enable_mergejoin=False),
     HintSet(enable_seqscan=False, enable_indexscan=True),
     HintSet(enable_seqscan=False, enable_indexscan=False, enable_bitmapscan=True),
     HintSet(enable_seqscan=True, enable_indexscan=False, enable_bitmapscan=False),
@@ -50,27 +52,29 @@ def _result_hash(rows) -> str:
 
 
 def _estimate_plan(conn, sql: str, hint_set: HintSet | None = None) -> tuple[float, str]:
-    commands = hint_set.to_set_commands() if hint_set else []
+    commands = hint_set.to_local_set_commands() if hint_set else []
     with conn.transaction():
         for command in commands:
             conn.execute(command)
         plan = conn.execute(f"EXPLAIN (FORMAT JSON) {sql}").fetchone()[0]
     root = plan[0].get("Plan", {})
-    signature = {
-        key: root.get(key)
-        for key in ("Node Type", "Join Type", "Strategy", "Index Name")
-        if root.get(key) is not None
-    }
-    signature["Plans"] = [
-        child.get("Node Type") for child in root.get("Plans", [])
-    ]
+    def plan_signature(node: dict) -> dict:
+        signature = {
+            key: node.get(key)
+            for key in ("Node Type", "Join Type", "Strategy", "Index Name")
+            if node.get(key) is not None
+        }
+        signature["Plans"] = [plan_signature(child) for child in node.get("Plans", [])]
+        return signature
+
+    signature = plan_signature(root)
     return float(root.get("Total Cost", 0.0)), hashlib.sha256(
         json.dumps(signature, sort_keys=True).encode()
     ).hexdigest()[:16]
 
 
 def _run_query(conn, sql: str, hint_set: HintSet | None = None) -> tuple[float, int, str]:
-    commands = hint_set.to_set_commands() if hint_set else []
+    commands = hint_set.to_local_set_commands() if hint_set else []
     with conn.transaction():
         for command in commands:
             conn.execute(command)

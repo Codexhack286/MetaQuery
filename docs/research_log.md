@@ -351,3 +351,21 @@ With 30 repetitions and a 5-run warm-up, the native workload took `401.681 ms`. 
 ### Interpretation
 
 This is a genuine cardinality-misestimation benchmark and demonstrates why estimated cost alone is not enough to claim an optimization opportunity. The native plan has a large estimate/actual mismatch, but the tested alternatives are still worse on this environment. The defensible result is that AdaptiveDB detected and recorded a misestimation opportunity while avoiding promotion without measured benefit.
+
+## 2026-09-03: Controlled Join-Crossover Challenge
+
+### Workload
+
+Added `benchmarks/join_crossover`, with 100,000 customers and 1,000,000 orders. One query selects the 1% `TARGET` segment and another scans the broad `TARGET` plus `GENERAL` population. The workload includes indexes on customer segment and order customer ID and evaluates default, hash-only, merge-only, nested-loop-only, and scan candidates.
+
+### Methodological correction
+
+The first join probe exposed that reusable shadow connections were retaining candidate `SET` commands after transaction completion. This could contaminate later candidate estimates. Shadow and heuristic experiment evaluation now uses `SET LOCAL`, while primary promotion continues to use session-level `SET`. Plan signatures were also made recursive so nested join changes are not falsely reported as the same plan.
+
+### Result
+
+With 20 repetitions and 3 warm-up runs, the native workload took `2,985.580 ms`. The heuristic workload took `2,785.483 ms` of query time plus `44.754 ms` of validation overhead, for `-3.11%` end-to-end net speedup. No candidate was promoted. The broad query's native plan was already the low-cost hash plan (`16,757.07` estimated cost); merge and nested-loop alternatives had distinct plan hashes and higher estimated costs (`47,101.30` and `72,195.97`).
+
+### Interpretation
+
+This workload now demonstrates genuine plan divergence and clean candidate isolation, but not a verified promotion. The measured positive query-time difference is not an optimization claim because no candidate was promoted and run-to-run variance remains material. The next workload should create a native mischoice, not merely a plan alternative, or use controlled planner statistics to make the alternative competitive.

@@ -60,7 +60,9 @@ class ShadowExecutor:
                 baseline_ms, baseline_rows, baseline_hash = await self._run_query(
                     opportunity.normalized_query, hint_cmds=[]
                 )
-                hint_cmds = candidate.hint_set.to_set_commands() if candidate.hint_set else []
+                hint_cmds = (
+                    candidate.hint_set.to_local_set_commands() if candidate.hint_set else []
+                )
                 shadow_ms, shadow_rows, shadow_hash = await self._run_query(
                     opportunity.normalized_query, hint_cmds=hint_cmds
                 )

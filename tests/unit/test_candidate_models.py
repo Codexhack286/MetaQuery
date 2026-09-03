@@ -16,3 +16,9 @@ def test_hint_set_uses_postgres_parameter_names():
         "SET work_mem = '65536kB';",
         "SET random_page_cost = 1.1;",
     ]
+
+
+def test_hint_set_can_be_transaction_local():
+    assert HintSet(enable_hashjoin=True).to_local_set_commands() == [
+        "SET LOCAL enable_hashjoin = on;",
+    ]

@@ -46,6 +46,10 @@ class HintSet(BaseModel):
                 cmds.append(f"SET {pg_param} = {value};")
         return cmds
 
+    def to_local_set_commands(self) -> list[str]:
+        """Convert settings to transaction-local PostgreSQL commands."""
+        return [command.replace("SET ", "SET LOCAL ", 1) for command in self.to_set_commands()]
+
 
 class Candidate(BaseModel):
     """A candidate optimization to evaluate."""

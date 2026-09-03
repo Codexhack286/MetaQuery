@@ -1,0 +1,71 @@
+"""Load a controlled join-strategy crossover workload."""
+from __future__ import annotations
+
+import argparse
+import os
+
+import psycopg
+
+_SQL = """
+DROP TABLE IF EXISTS crossover_orders, crossover_customers;
+CREATE TABLE crossover_customers (
+    customer_id INTEGER PRIMARY KEY,
+    segment TEXT NOT NULL
+);
+CREATE TABLE crossover_orders (
+    order_id INTEGER PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES crossover_customers,
+    amount NUMERIC NOT NULL
+);
+INSERT INTO crossover_customers
+SELECT key,
+       CASE WHEN key %% 100 = 0 THEN 'TARGET' ELSE 'GENERAL' END
+FROM generate_series(1, %(customers)s) AS customer_row(key);
+INSERT INTO crossover_orders
+SELECT key,
+       ((key - 1) %% %(customers)s) + 1,
+       ((key %% 10000) + 1)::numeric
+FROM generate_series(1, %(orders)s) AS order_row(key);
+CREATE INDEX idx_crossover_customers_segment ON crossover_customers (segment);
+CREATE INDEX idx_crossover_orders_customer ON crossover_orders (customer_id);
+ANALYZE crossover_customers;
+ANALYZE crossover_orders;
+"""
+
+
+def load_fixture(dsn: str, customers: int, orders: int) -> None:
+    if customers < 1000 or orders < customers:
+        raise ValueError("customers must be >= 1000 and orders must be >= customers")
+    params = {"customers": customers, "orders": orders}
+    with psycopg.connect(dsn, autocommit=True) as connection:
+        for statement in _SQL.split(";"):
+            if statement.strip():
+                connection.execute(statement, params)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--customers", type=int, default=100_000)
+    parser.add_argument("--orders", type=int, default=2_000_000)
+    parser.add_argument(
+        "--dsn",
+        default=os.getenv(
+            "POSTGRES_DSN",
+            "postgresql://adaptivedb:adaptivedb_secret@localhost:5432/adaptivedb",
+        ),
+    )
+    parser.add_argument(
+        "--shadow-dsn",
+        default=os.getenv(
+            "SHADOW_POSTGRES_DSN",
+            "postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow",
+        ),
+    )
+    args = parser.parse_args()
+    load_fixture(args.dsn, args.customers, args.orders)
+    load_fixture(args.shadow_dsn, args.customers, args.orders)
+    print(f"Loaded join crossover fixture ({args.customers} customers, {args.orders} orders).")
+
+
+if __name__ == "__main__":
+    main()

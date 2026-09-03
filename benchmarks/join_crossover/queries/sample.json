@@ -1,0 +1,10 @@
+[
+  {
+    "id": "join_selective",
+    "sql": "SELECT count(*), sum(o.amount) FROM crossover_customers c JOIN crossover_orders o ON o.customer_id = c.customer_id WHERE c.segment = 'TARGET';"
+  },
+  {
+    "id": "join_broad",
+    "sql": "SELECT count(*), sum(o.amount) FROM crossover_customers c JOIN crossover_orders o ON o.customer_id = c.customer_id WHERE c.segment IN ('TARGET', 'GENERAL');"
+  }
+]
