@@ -18,7 +18,8 @@ _CANDIDATES = {
 }
 
 
-def run_sweep(dsn: str, output_file: Path, selectivities: list[int]) -> None:
+def run_sweep(dsn: str, output_file: Path, selectivities: list[int], trials: int = 1) -> None:
+    from experiments.proof_harness import summarize_trials
     query_template = (
         "SELECT count(*), sum(o.amount) FROM crossover_customers c "
         "JOIN crossover_orders o ON o.customer_id = c.customer_id "
@@ -33,15 +34,22 @@ def run_sweep(dsn: str, output_file: Path, selectivities: list[int]) -> None:
             candidates = []
             for name, hint_set in _CANDIDATES.items():
                 cost, plan_hash = _estimate_plan(connection, query, hint_set)
-                measured_ms, rows, result_hash = _run_query(connection, query, hint_set)
+                trial_ms: list[float] = []
+                rows, result_hash = baseline_rows, baseline_result_hash
+                for _ in range(max(1, trials)):
+                    m_ms, rows, result_hash = _run_query(connection, query, hint_set)
+                    trial_ms.append(m_ms)
+                stats = summarize_trials(trial_ms)
                 candidates.append({
                     "candidate": name,
                     "plan_hash": plan_hash,
                     "plan_divergence": plan_hash != baseline_hash,
                     "estimated_cost": cost,
                     "estimated_improvement": cost < baseline_cost,
-                    "measured_ms": measured_ms,
-                    "measured_improvement": measured_ms < baseline_ms,
+                    "measured_ms": stats["mean"],
+                    "measured_ms_trials": trial_ms,
+                    "measured_std": stats["std"],
+                    "measured_improvement": stats["mean"] < baseline_ms,
                     "correct": rows == baseline_rows and result_hash == baseline_result_hash,
                 })
             results.append({
@@ -60,8 +68,9 @@ def main() -> None:
     parser.add_argument("--dsn", default="postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow")
     parser.add_argument("--output", type=Path, default=Path("experiments/results/join-sweep/results.json"))
     parser.add_argument("--selectivities", type=int, nargs="+", default=[1, 5, 10, 25, 50, 75, 100])
+    parser.add_argument("--trials", type=int, default=1)
     args = parser.parse_args()
-    run_sweep(args.dsn, args.output, args.selectivities)
+    run_sweep(args.dsn, args.output, args.selectivities, trials=args.trials)
 
 
 if __name__ == "__main__":

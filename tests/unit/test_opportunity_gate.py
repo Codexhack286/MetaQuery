@@ -1,6 +1,9 @@
 """Unit tests for the Optimization Opportunity Gate."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from adaptivedb.opportunity.gate import OpportunityGate
@@ -99,3 +102,10 @@ def test_opportunity_keeps_executable_query_text(gate):
     opp = gate._rule_based_gate(snapshot)[0]
 
     assert opp.normalized_query == "SELECT * FROM accounts WHERE id = 42"
+
+
+def test_analytics_json_has_six_queries():
+    data = json.loads(Path("benchmarks/adaptiveshop/queries/analytics.json").read_text())
+    assert len(data) == 6
+    assert any("JOIN" in q["sql"].upper() for q in data)
+    assert any("GROUP BY" in q["sql"].upper() for q in data)

@@ -16,3 +16,13 @@ def test_gate_allows_expensive_recurring_query():
 
     assert should_validate is True
     assert reason is None
+
+
+def test_run_sweep_trials_param_exists(tmp_path):
+    import inspect
+
+    from experiments.join_sweep import run_sweep
+
+    sig = inspect.signature(run_sweep)
+    assert "trials" in sig.parameters
+    assert sig.parameters["trials"].default == 1

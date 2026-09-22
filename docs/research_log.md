@@ -412,3 +412,26 @@ The audit identified two important principles:
 The selective join was subsequently evaluated by the full heuristic path and promoted the nested-loop candidate. Three independent trials on the fixed dataset all promoted it, with candidate runtimes between `7.745 ms` and `8.190 ms` versus native observations between `34.742 ms` and `36.695 ms`. Validation overhead ranged from `286.6 ms` to `312.1 ms`; 20 recurring executions provided enough savings to amortize that cost. The broad join was not promoted because its native hash plan was already favorable and alternative validation was expensive.
 
 This is the strongest result so far, but the evidence is still local to one synthetic workload and one environment. Required follow-up is independent data-size and distribution trials, full-arm repeated comparisons, and confidence intervals before making a general performance claim.
+
+## 2026-09-22: Proof-harness hardening (no new live-DB claims)
+
+### What changed (branch `sdd/genuine-promotion-proof`, 8 commits)
+
+- `experiments/proof_harness.py` (new): `summarize_trials` (mean/std/n/95% CI) + `break_even_reps` (ceil). Verified: `summarize_trials([36.6, 35.4, 34.7])` → mean `35.57`, std `0.78`, CI `[34.68, 36.45]`; `break_even(300, 27) = 12`, `break_even(290, 26.5) = 11`.
+- `experiments/join_sweep.py`: added `trials` param (default 1, backward compatible) + `--trials` CLI; per-candidate `measured_ms_trials`, `measured_mean`, `measured_std`.
+- `benchmarks/join_crossover/setup.py`: seeded fixture (`(key * seed) % 100`, default seed 42) + `--preset small/medium/large` (10k/100k, 100k/1M, 200k/2M). After final review `--preset` defaults to `None` (opt-in) so explicit `--customers/--orders` are no longer clobbered; no-flag default restores 100k/2M effective behavior.
+- `benchmarks/adaptiveshop/schema.sql` + `setup.py` (new): 11-table normalized shop schema (customers, addresses, categories, suppliers, products with JSONB, warehouses, inventory, orders, order_items, payments, reviews) with UNIQUE/CHECK/FK constraints; idempotent `IF NOT EXISTS` + per-statement execute + repo-relative path.
+- `benchmarks/adaptiveshop/queries/analytics.json` (new): 6 analytics queries (revenue-by-category, top-products, customer-spending, sales-trend, inventory-turnover, review-avg).
+- `experiments/trace_builder.py` (new): `build_traces` (11-field JSONL: query_template, selectivity, plan_hash, est_cost, actual_ms, candidate, measured_ms, correct, promoted, validation_ms, net_benefit_ms) + `split_by_template` (Lehmann-safe held-out split) + `ml_ready` gate (ready iff promoted ≥ 10 and templates ≥ 3 and trials/cell ≥ 5). `promoted` prefers `net_improvement`, falls back to `measured_improvement`, requires correctness (`correct` or `validated` fallback), requires `net_benefit > 0` when the key exists. No model training.
+
+### Live verification status
+
+- Unit suite: `uv run pytest tests/unit -q` → 40 passed (fresh, pre-push). Ruff clean on touched files (pre-existing I001 pattern only).
+- `git diff <merge-base>..HEAD -- adaptivedb/` is empty: promotion criteria, `SET LOCAL` isolation, and correctness checks untouched. No sklearn/xgboost/lightgbm imports, no `fit()`/`train()`.
+- Trace builder on saved fixtures (no live DB in this session): join-sweep `results.json` → 28 rows / 8 promoted; `join-crossover/heuristic_adaptive.json` → 14 rows / 3 promoted.
+- `ml_ready` verdict on current saved fixtures: NOT READY (single template family, saved sweep trials = 1). This is the honest gate: do not train the ML opportunity model until ≥ 10 promotions across ≥ 3 templates with ≥ 5 trials per cell.
+- Docker generalization runs (small/medium/large × seeds × `--trials 5`) were NOT executed in this session (no live Postgres). The harness supports them; results must be recorded here before any generalization claim.
+
+### Interpretation
+
+The promotion evidence itself is unchanged from 2026-09-03 (selective nested-loop win, broad correctly rejected). What this session adds is the machinery to make the next claim trustworthy: variance, break-even, seeded sizes, negative-control discipline, a realistic shop workload, and a trace dataset with an explicit ML-readiness gate that currently reads NOT READY.
