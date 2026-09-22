@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %} - Products{% endblock %}
+{% block content %}
+<h1>Products</h1>
+<form method="get" action="/products">
+<input type="text" name="q" placeholder="Search products" value="{{ q }}">
+<select name="category">
+<option value="">All categories</option>
+{% for c in cats %}
+<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+{% endfor %}
+</select>
+<button type="submit" class="btn">Search</button>
+</form>
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr>
+<td>{{ r[0] }}</td>
+<td><a href="/products/{{ r[0] }}">{{ r[2] }}</a></td>
+<td>{{ r[3] }}</td>
+<td>{{ r[1] }}</td>
+<td>{{ r[4] }}</td>
+</tr>
+{% else %}
+<tr><td colspan="5">No products found.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}
