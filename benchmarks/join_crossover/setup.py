@@ -43,13 +43,18 @@ def load_fixture(dsn: str, customers: int, orders: int, seed: int = 42) -> None:
                 connection.execute(statement, params)
 
 
-def main() -> None:
+def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--customers", type=int, default=100_000)
     parser.add_argument("--orders", type=int, default=2_000_000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
-        "--preset", type=str, default="medium", choices=["small", "medium", "large"]
+        "--preset",
+        type=str,
+        default=None,
+        choices=["small", "medium", "large"],
+        help="Optional size preset (small: 10k/100k, medium: 100k/1M, large: 200k/2M). "
+        "When given, overrides --customers/--orders; when omitted, --customers/--orders are used as-is.",
     )
     parser.add_argument(
         "--dsn",
@@ -65,14 +70,18 @@ def main() -> None:
             "postgresql://adaptivedb:adaptivedb_secret@localhost:5433/adaptivedb_shadow",
         ),
     )
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> None:
+    args = create_parser().parse_args()
     # small: 10k/100k, medium: 100k/1M, large: 200k/2M — override customers/orders if preset given
     presets = {
         "small": (10_000, 100_000),
         "medium": (100_000, 1_000_000),
         "large": (200_000, 2_000_000),
     }
-    if args.preset in presets:
+    if args.preset is not None and args.preset in presets:
         args.customers, args.orders = presets[args.preset]
     load_fixture(args.dsn, args.customers, args.orders, seed=args.seed)
     load_fixture(args.shadow_dsn, args.customers, args.orders, seed=args.seed)
