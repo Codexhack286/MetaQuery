@@ -9,9 +9,11 @@ import psycopg
 
 
 def load_schema(dsn: str) -> None:
-    ddl = Path("benchmarks/adaptiveshop/schema.sql").read_text()
+    ddl = (Path(__file__).parent / "schema.sql").read_text()
     with psycopg.connect(dsn, autocommit=True) as conn:
-        conn.execute(ddl)
+        for statement in ddl.split(";"):
+            if statement.strip():
+                conn.execute(statement)
 
 
 def main() -> None:

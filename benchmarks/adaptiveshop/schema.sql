@@ -2,30 +2,30 @@
 -- 11 tables: customers, addresses, categories, suppliers, products,
 -- warehouses, inventory, orders, order_items, payments, reviews.
 
-CREATE TABLE customers (
+CREATE TABLE IF NOT EXISTS customers (
     customer_id SERIAL PRIMARY KEY,
     email TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL
 );
 
-CREATE TABLE addresses (
+CREATE TABLE IF NOT EXISTS addresses (
     address_id SERIAL PRIMARY KEY,
     customer_id INT NOT NULL,
     city TEXT NOT NULL,
     FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
 );
 
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
     category_id SERIAL PRIMARY KEY,
     name TEXT NOT NULL
 );
 
-CREATE TABLE suppliers (
+CREATE TABLE IF NOT EXISTS suppliers (
     supplier_id SERIAL PRIMARY KEY,
     name TEXT NOT NULL
 );
 
-CREATE TABLE products (
+CREATE TABLE IF NOT EXISTS products (
     product_id SERIAL PRIMARY KEY,
     category_id INT NOT NULL,
     supplier_id INT NOT NULL,
@@ -35,12 +35,12 @@ CREATE TABLE products (
     FOREIGN KEY (supplier_id) REFERENCES suppliers (supplier_id)
 );
 
-CREATE TABLE warehouses (
+CREATE TABLE IF NOT EXISTS warehouses (
     warehouse_id SERIAL PRIMARY KEY,
     location TEXT NOT NULL
 );
 
-CREATE TABLE inventory (
+CREATE TABLE IF NOT EXISTS inventory (
     warehouse_id INT NOT NULL,
     product_id INT NOT NULL,
     stock_quantity INT NOT NULL CHECK (stock_quantity >= 0),
@@ -49,7 +49,7 @@ CREATE TABLE inventory (
     FOREIGN KEY (product_id) REFERENCES products (product_id)
 );
 
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
     order_id SERIAL PRIMARY KEY,
     customer_id INT NOT NULL,
     shipping_address_id INT REFERENCES addresses (address_id),
@@ -58,7 +58,7 @@ CREATE TABLE orders (
     FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
 );
 
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
     order_id INT NOT NULL,
     product_id INT NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
@@ -67,14 +67,14 @@ CREATE TABLE order_items (
     FOREIGN KEY (product_id) REFERENCES products (product_id)
 );
 
-CREATE TABLE payments (
+CREATE TABLE IF NOT EXISTS payments (
     payment_id SERIAL PRIMARY KEY,
     order_id INT NOT NULL,
     amount NUMERIC NOT NULL,
     FOREIGN KEY (order_id) REFERENCES orders (order_id)
 );
 
-CREATE TABLE reviews (
+CREATE TABLE IF NOT EXISTS reviews (
     review_id SERIAL PRIMARY KEY,
     customer_id INT NOT NULL,
     product_id INT NOT NULL,
