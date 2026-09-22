@@ -435,3 +435,36 @@ This is the strongest result so far, but the evidence is still local to one synt
 ### Interpretation
 
 The promotion evidence itself is unchanged from 2026-09-03 (selective nested-loop win, broad correctly rejected). What this session adds is the machinery to make the next claim trustworthy: variance, break-even, seeded sizes, negative-control discipline, a realistic shop workload, and a trace dataset with an explicit ML-readiness gate that currently reads NOT READY.
+
+## 2026-09-22: Generalization matrix + three-arm repeats
+
+### Sweep matrix (15/15 false-negative replication)
+
+`experiments/join_sweep.py --trials 5` (large: trials 3) across sizes/seeds, all on shadow DB. In every cell the nested-loop candidate is measured-faster with matching results yet estimated-worse, so estimate-gated promotion would never fire:
+
+| Fixture | sel 1% | sel 5% | sel 10% | sel 25% |
+|---|---|---|---|---|
+| small seed 42 (base cost 2216.94) | 9.2x (7.94→0.87ms) | 4.2x | 2.3x | 1.3x |
+| medium seed 42 (base 14818.8) | 3.1x (39.8→12.9ms) | 2.2x | 1.9x | 1.3x |
+| medium seed 43 (distribution variant) | 3.1x (40.1→12.9ms) | 2.2x | 2.1x | 2.1x* |
+| large seed 42, trials 3 (base 27057.9) | 2.8x (65.6→23.2ms) | — | 1.8x | 1.3x |
+
+\* medium-seed43 sel 25% baseline single measurement spiked (81.5ms vs ~58ms rerun mean); nested win stands regardless. Baseline is n=1 per cell, so narrow-margin cells are noisier — recorded as a limitation, not averaged away. Speedup shrinks with selectivity everywhere (nested-loop advantage fades with row count) but stays > 1 at 25% in all fixtures. Seed 43 vs 42 nested means agree to < 0.5% — tight replication. `merge_only` always diverges and is always slower (true negative); `hash_only` never diverges (no signal). Raw files: `experiments/results/join-sweep/{small,medium-seed42,medium-seed43,large-seed42}.json`.
+
+### Three full-arm trials (medium, seed 42, 20 reps + 3 warmup, fixture reloaded per trial)
+
+| Trial | Native total | Heuristic query | Validation ovh | End-to-end net | Promotions |
+|---|---|---|---|---|---|
+| 1 | 3024.5ms | 2539.5ms | 2302.4ms | −0.601 | 1 (selective) |
+| 2 | 3086.9ms | 2415.6ms | 2174.3ms | −0.487 | 1 (selective) |
+| 3 | 3175.3ms | 2497.9ms | 2165.9ms | −0.469 | 1 (selective) |
+
+Cross-trial: net_speedup mean −0.519 ± 0.059 (95% CI [−0.585, −0.453]); join_selective saving mean 23.27 ± 1.55 ms/rep; selective validation overhead mean 355.06 ± 3.80 ms → `break_even_reps(355.06, 23.27) = 16` (workload ran 20 reps). join_broad never promoted; its ~1.8s of rejected-candidate validation dominates the negative end-to-end net — ROI requires execution past break-even, not a wider window. Static baseline hinted nothing (net −0.096/−0.009/+0.026). Caveat: T1/T2 per-query avgs come from console logs (JSONs overwritten per run design; ±0.05ms rounding); T3 is exact.
+
+### Negative controls (specificity)
+
+Scan-selectivity (300 queries): 1 gated, 0 promoted, net −0.068. Misestimation (30 queries): 1 gated, 0 promoted, net −1.725 (537ms validation vs 356ms query time — same amortization caveat). Gate fires, validation rejects everything: no false promotions. Historical results backed up under `.superpowers/runs/` before running.
+
+### Trace freeze + ML gate verdict
+
+`.superpowers/runs/traces-2026-09-23.jsonl`: 102 rows / 41 promoted across 23 selectivity-cells (~3 workload families). `ml_ready(promoted=41, templates=23, trials_per_cell=3)` → **NOT READY**: trials-per-cell floor is 3 (large sweep + full-arm repeats), below the required 5. To flip the gate: rerun large sweep with `--trials 5` and add 2 more full-arm trials (with per-trial per-query JSON archiving, fixing the T1/T2 overwrite gap), then re-freeze. No model training until then.
