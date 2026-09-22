@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -9,16 +10,26 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from shop.routers import storefront
+from shop.routers import orders, storefront
 
 BASE = Path(__file__).parent
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    from shop.db import close_pool, open_pool
+
+    await open_pool(app)
+    yield
+    await close_pool(app)
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="AdaptiveShop")
+    app = FastAPI(title="AdaptiveShop", lifespan=lifespan)
     app.add_middleware(SessionMiddleware, secret_key=os.getenv("SHOP_SECRET", "dev-only-insecure-secret"))
     app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
     app.include_router(storefront.router)
+    app.include_router(orders.router)
 
     @app.get("/healthz")
     async def healthz():

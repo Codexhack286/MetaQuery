@@ -18,21 +18,21 @@ def seeded():
 
 @pytest.mark.integration
 def test_product_grid():
-    client = TestClient(create_app())
-    r = client.get("/products")
-    assert r.status_code == 200
-    assert "Nova" in r.text or "Aero" in r.text
+    with TestClient(create_app()) as client:
+        r = client.get("/products")
+        assert r.status_code == 200
+        assert "Nova" in r.text or "Aero" in r.text
 
 
 @pytest.mark.integration
 def test_product_search_filters():
-    client = TestClient(create_app())
-    r = client.get("/products", params={"q": "ZZZ_NO_SUCH_PRODUCT"})
-    assert r.status_code == 200
-    assert "Nova" not in r.text
+    with TestClient(create_app()) as client:
+        r = client.get("/products", params={"q": "ZZZ_NO_SUCH_PRODUCT"})
+        assert r.status_code == 200
+        assert "Nova" not in r.text
 
 
 @pytest.mark.integration
 def test_product_detail_404():
-    client = TestClient(create_app())
-    assert client.get("/products/99999").status_code == 404
+    with TestClient(create_app()) as client:
+        assert client.get("/products/99999").status_code == 404

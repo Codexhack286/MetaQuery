@@ -1,25 +1,30 @@
-"""AdaptiveShop DB layer — pooled async connections to primary Postgres."""
+"""AdaptiveShop DB layer — pooled async connections to primary Postgres.
+
+The pool lives on ``app.state`` (opened/closed by the app lifespan) so each
+TestClient/app instance gets a pool bound to its own event loop. A
+process-global singleton binds to the first loop and hangs later loops.
+"""
 from __future__ import annotations
 
 from collections.abc import AsyncGenerator
 
+from fastapi import Request
 from psycopg_pool import AsyncConnectionPool
 
 from adaptivedb.config import PostgresSettings
 
-_pool: AsyncConnectionPool | None = None
+
+async def open_pool(app) -> None:
+    pool = AsyncConnectionPool(PostgresSettings().dsn, open=False)
+    await pool.open()
+    app.state.pool = pool
 
 
-def get_pool(dsn: str | None = None) -> AsyncConnectionPool:
-    global _pool
-    if _pool is None:
-        _pool = AsyncConnectionPool(dsn or PostgresSettings().dsn, open=False)
-    return _pool
+async def close_pool(app) -> None:
+    await app.state.pool.close()
 
 
-async def get_conn() -> AsyncGenerator:
-    pool = get_pool()
-    if not pool._opened:
-        await pool.open()
+async def get_conn(request: Request) -> AsyncGenerator:
+    pool: AsyncConnectionPool = request.app.state.pool
     async with pool.connection() as conn:
         yield conn

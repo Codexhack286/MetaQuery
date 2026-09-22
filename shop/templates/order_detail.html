@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %} - Order {{ order[0] }}{% endblock %}
+{% block content %}
+<h1>Order {{ order[0] }}</h1>
+<p>Customer: {{ order[1] }}</p>
+<p>Total: {{ order[2] }}</p>
+<table>
+<thead><tr><th>Product ID</th><th>Name</th><th>Qty</th></tr></thead>
+<tbody>
+{% for i in items %}
+<tr>
+<td>{{ i[0] }}</td>
+<td><a href="/products/{{ i[0] }}">{{ i[1] }}</a></td>
+<td>{{ i[2] }}</td>
+</tr>
+{% else %}
+<tr><td colspan="3">No items.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}
