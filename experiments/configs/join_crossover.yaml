@@ -9,6 +9,8 @@ benchmark:
   name: "join_crossover"
   query_dir: "benchmarks/join_crossover/queries"
   scale: 1
+  # Generalization presets (benchmarks/join_crossover/setup.py --preset):
+  # small: 10k customers / 100k orders, medium: 100k / 1M, large: 200k / 2M; --seed default 42.
 
 controller:
   warm_interval_sec: 10

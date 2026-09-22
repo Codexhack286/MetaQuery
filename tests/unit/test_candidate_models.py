@@ -4,6 +4,15 @@ from __future__ import annotations
 from adaptivedb.candidate_search.models import HintSet
 
 
+def test_load_fixture_has_seed():
+    import inspect
+
+    from benchmarks.join_crossover.setup import load_fixture
+
+    sig = inspect.signature(load_fixture)
+    assert "seed" in sig.parameters
+
+
 def test_hint_set_uses_postgres_parameter_names():
     commands = HintSet(
         enable_hashjoin=False,
