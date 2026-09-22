@@ -468,3 +468,22 @@ Scan-selectivity (300 queries): 1 gated, 0 promoted, net −0.068. Misestimation
 ### Trace freeze + ML gate verdict
 
 `.superpowers/runs/traces-2026-09-23.jsonl`: 102 rows / 41 promoted across 23 selectivity-cells (~3 workload families). `ml_ready(promoted=41, templates=23, trials_per_cell=3)` → **NOT READY**: trials-per-cell floor is 3 (large sweep + full-arm repeats), below the required 5. To flip the gate: rerun large sweep with `--trials 5` and add 2 more full-arm trials (with per-trial per-query JSON archiving, fixing the T1/T2 overwrite gap), then re-freeze. No model training until then.
+
+## 2026-09-22: Gate-flip runs — large re-sweep + trials 4–5
+
+### Large sweep at 5 trials (large preset, seed 42)
+
+Overwrote `experiments/results/join-sweep/large-seed42.json` (verified 4 candidates × 5-trial lists per selectivity). Nested-only vs baseline: 1% 3.09x (68.77→22.27ms), 10% 1.96x (89.13→45.49ms), 25% 1.45x (109.69→75.40ms), all correct, all estimated-worse. Merge-only loses everywhere. The 25% margin widened vs the trials-3 run (1.3x → 1.45x) — consistent with baseline n=1 noise, not a regime change.
+
+### Full-arm trials 4–5 (medium, seed 42, fixture reloaded per trial, full JSONs archived)
+
+| Trial | Native total | Heuristic query | Validation ovh | End-to-end net | Promotions |
+|---|---|---|---|---|---|
+| 4 | 3046.3ms | 2472.4ms | 2181.9ms | −0.528 | 1 (selective) |
+| 5 | 3000.1ms | 2411.3ms | 2163.6ms | −0.525 | 1 (selective) |
+
+Promotion confirmed from archived per-query JSONs (`.superpowers/runs/matrix-trial-{4,5}-heuristic.json`), not console logs — the T1/T2 overwrite gap is fixed going forward. join_broad not promoted either trial; static hinted nothing. Five-trial net_speedup: [−0.601, −0.487, −0.469, −0.528, −0.525], still negative every trial for the documented reason (~2.2s one-shot overhead vs 20-rep window).
+
+### Trace re-freeze + ML gate verdict
+
+`.superpowers/runs/traces-2026-09-23-v2.jsonl` (4 sweeps at 5 trials + old results + T3/T4/T5 heuristic files): 130 rows / 52 promoted / 25 selectivity-cells. `ml_ready(52, 25, 5)` → **READY**. Caveats carried forward, not erased: T1/T2 full per-query JSONs remain unrecoverable (summaries only); sweep baselines are n=1; end-to-end net stays negative (amortization thesis, not one-shot-win thesis). The gate opening permits ML opportunity-ranking work scoped to "worth validating or not" — it does not bless direct plan prediction, and any model still needs the held-out template split per the research context.
