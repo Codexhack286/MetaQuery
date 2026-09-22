@@ -1,0 +1,8 @@
+[
+  {"query_id": "revenue_by_category", "sql": "SELECT c.name, SUM(oi.quantity * p.price) FROM categories c JOIN products p ON p.category_id = c.category_id JOIN order_items oi ON oi.product_id = p.product_id GROUP BY c.name;"},
+  {"query_id": "top_products", "sql": "SELECT p.product_id, SUM(oi.quantity) AS sold FROM products p JOIN order_items oi ON oi.product_id = p.product_id GROUP BY p.product_id ORDER BY sold DESC LIMIT 10;"},
+  {"query_id": "customer_spending", "sql": "SELECT cu.customer_id, SUM(o.total_amount) FROM customers cu JOIN orders o ON o.customer_id = cu.customer_id GROUP BY cu.customer_id;"},
+  {"query_id": "sales_trend", "sql": "SELECT date_trunc('month', o.created_at), SUM(o.total_amount) FROM orders o GROUP BY 1 ORDER BY 1;"},
+  {"query_id": "inventory_turnover", "sql": "SELECT i.product_id, SUM(oi.quantity), MAX(i.stock_quantity) FROM inventory i LEFT JOIN order_items oi ON oi.product_id = i.product_id GROUP BY i.product_id;"},
+  {"query_id": "review_avg", "sql": "SELECT p.product_id, AVG(r.rating) FROM products p JOIN reviews r ON r.product_id = p.product_id GROUP BY p.product_id;"}
+]
