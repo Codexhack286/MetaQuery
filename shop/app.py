@@ -1,6 +1,12 @@
 """AdaptiveShop FastAPI application factory."""
 from __future__ import annotations
 
+import asyncio as _asyncio
+import sys as _sys
+
+if _sys.platform == "win32" and hasattr(_asyncio, "WindowsSelectorEventLoopPolicy"):
+    _asyncio.set_event_loop_policy(_asyncio.WindowsSelectorEventLoopPolicy())
+
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
