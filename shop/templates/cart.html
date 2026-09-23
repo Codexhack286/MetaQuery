@@ -1,31 +1,77 @@
 {% extends "base.html" %}
 {% block title %} - Cart{% endblock %}
+
 {% block content %}
-<h1>Cart</h1>
+<div class="panel-header">
+  <div>
+    <h1>Shopping Cart</h1>
+    <p>Items currently staged for atomic checkout.</p>
+  </div>
+</div>
+
 {% if error %}
-<p class="error">{{ error }}</p>
+<div class="error">{{ error }}</div>
 {% endif %}
-<table>
-<thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead>
-<tbody>
-{% for l in lines %}
-<tr>
-<td>{{ l.product_id }}</td>
-<td><a href="/products/{{ l.product_id }}">{{ l.name }}</a></td>
-<td>{{ l.price }}</td>
-<td>{{ l.qty }}</td>
-<td>{{ l.line_total }}</td>
-</tr>
-{% else %}
-<tr><td colspan="5">Your cart is empty.</td></tr>
-{% endfor %}
-</tbody>
-</table>
-<p><strong>Total: {{ total }}</strong></p>
-<h2>Checkout</h2>
-<form method="post" action="/checkout">
-<label>Customer ID <input type="number" name="customer_id" value="1" min="1" required></label>
-<label>Address ID <input type="number" name="address_id" value="1" min="1" required></label>
-<button type="submit" class="btn">Place order</button>
-</form>
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Product</th>
+        <th>Unit Price</th>
+        <th>Qty</th>
+        <th>Line Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in lines %}
+      <tr>
+        <td style="font-family: var(--font-mono); color: var(--text-dim);">#{{ l.product_id }}</td>
+        <td><strong><a href="/products/{{ l.product_id }}">{{ l.name }}</a></strong></td>
+        <td>${{ "%.2f" | format(l.price | float) if l.price is number or (l.price | string | float) else l.price }}</td>
+        <td><span class="tag">{{ l.qty }}</span></td>
+        <td style="font-family: var(--font-mono); font-weight: 700; color: #fff;">${{ "%.2f" | format(l.line_total | float) if l.line_total is number or (l.line_total | string | float) else l.line_total }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+          Your cart is empty.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="checkout-summary">
+  <div>
+    <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim);">Total Amount</div>
+    <div class="grand-total">${{ "%.2f" | format(total | float) if total is number or (total | string | float) else total }}</div>
+  </div>
+  <div>
+    <a href="/products" class="btn btn-secondary">Continue Shopping</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+  <h2>Checkout</h2>
+  <p>Place order executes a 5-write atomic PostgreSQL transaction across orders, line items, payments, customer balances, and warehouse inventory.</p>
+
+  <form method="post" action="/checkout">
+    <div class="form-grid">
+      <label>
+        Customer ID
+        <input type="number" name="customer_id" value="1" min="1" required>
+      </label>
+      <label>
+        Address ID
+        <input type="number" name="address_id" value="1" min="1" required>
+      </label>
+    </div>
+    <div style="margin-top: 1rem; width: 100%;">
+      <button type="submit" class="btn">Place order</button>
+    </div>
+  </form>
+</div>
 {% endblock %}

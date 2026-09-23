@@ -1,36 +1,81 @@
 {% extends "base.html" %}
 {% block title %} - Optimize{% endblock %}
+
 {% block content %}
-<h1>Optimize</h1>
+<div class="panel-header">
+  <div>
+    <h1>Autonomous Optimizer Lab</h1>
+    <p>AdaptiveDB candidate plan evaluation running in an isolated shadow database.</p>
+  </div>
+</div>
+
 <p class="banner">Sandbox: Shadow DB only — production untouched. Verdicts are display-only; no policy is persisted.</p>
-<form method="post" action="/optimize/run">
-<label for="query_id">Query</label>
-<select id="query_id" name="query_id">
-{% for q in queries %}
-<option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }}</option>
-{% endfor %}
-</select>
-<button class="btn" type="submit">Run shadow validation</button>
-</form>
+
+<div class="card">
+  <h2>Select Query Workload</h2>
+  <p>Evaluate optimizer SET candidates and correctness validation against shadow PostgreSQL replica.</p>
+
+  <form method="post" action="/optimize/run" style="margin-top: 1rem;">
+    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+      <label for="query_id" style="margin: 0; min-width: 120px;">
+        Query ID:
+      </label>
+      <select id="query_id" name="query_id" style="min-width: 240px;">
+        {% for q in queries %}
+        <option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn" type="submit">Run shadow validation</button>
+    </div>
+  </form>
+</div>
+
 {% if result %}
-<h2>Verdict</h2>
-<div class="verdict">{{ result.verdict }}</div>
-<h2>Candidates — {{ result.query_id }}</h2>
-<table>
-<thead><tr><th>Candidate</th><th>SET commands</th><th>Latency (ms)</th><th>Rows</th><th>Correct</th><th>Speedup</th><th>Overhead (ms)</th></tr></thead>
-<tbody>
-{% for e in result.evaluated %}
-<tr>
-<td>{{ e.name }}</td>
-<td>{{ e.cost_cmds | join("; ") }}</td>
-<td>{{ "%.2f" | format(e.latency) if e.latency is not none else "n/a" }}</td>
-<td>{{ e.rows }}</td>
-<td>{{ e.correct }}</td>
-<td>{{ "%.3f" | format(e.speedup) if e.speedup is not none else "n/a" }}</td>
-<td>{{ "%.1f" | format(e.overhead) if e.overhead is not none else "n/a" }}</td>
-</tr>
-{% endfor %}
-</tbody>
-</table>
+<div class="card" style="margin-top: 2rem;">
+  <h2>Verdict</h2>
+  <div class="verdict {% if 'PROMOTE' in result.verdict %}verdict-promote{% else %}verdict-reject{% endif %}">
+    {{ result.verdict }}
+  </div>
+
+  <h2>Candidates — {{ result.query_id }}</h2>
+  <p>Safe plan exploration output from ShadowExecutor &amp; CorrectnessChecker:</p>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>SET commands</th>
+          <th>Latency (ms)</th>
+          <th>Rows</th>
+          <th>Correct</th>
+          <th>Speedup</th>
+          <th>Overhead (ms)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in result.evaluated %}
+        <tr>
+          <td><strong>{{ e.name }}</strong></td>
+          <td><code style="font-family: var(--font-mono); font-size: 0.8rem; color: #a5b4fc;">{{ e.cost_cmds | join("; ") }}</code></td>
+          <td style="font-family: var(--font-mono);">{{ "%.2f" | format(e.latency) if e.latency is not none else "n/a" }}</td>
+          <td>{{ e.rows }}</td>
+          <td>
+            {% if e.correct %}
+            <span class="tag badge-stock badge-stock-in">✓ Yes</span>
+            {% else %}
+            <span class="tag badge-stock badge-stock-out">✗ No</span>
+            {% endif %}
+          </td>
+          <td style="font-family: var(--font-mono); font-weight: 700; color: {% if e.speedup and e.speedup > 1.0 %}var(--success){% else %}var(--text-muted){% endif %};">
+            {{ "%.3f" | format(e.speedup) if e.speedup is not none else "n/a" }}x
+          </td>
+          <td style="font-family: var(--font-mono);">{{ "%.1f" | format(e.overhead) if e.overhead is not none else "n/a" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endif %}
 {% endblock %}

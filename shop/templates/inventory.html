@@ -1,25 +1,79 @@
 {% extends "base.html" %}
 {% block title %} - Inventory{% endblock %}
+
 {% block content %}
-<h1>Inventory</h1>
+<div class="panel-header">
+  <div>
+    <h1>Inventory Management</h1>
+    <p>Real-time warehouse stock tracking across distribution centers.</p>
+  </div>
+</div>
+
 {% if error %}
-<p class="error">{{ error }}</p>
+<div class="error">{{ error }}</div>
 {% endif %}
-<table>
-<thead><tr><th>Warehouse</th><th>Location</th><th>Product</th><th>Name</th><th>Stock</th></tr></thead>
-<tbody>
-{% for r in rows %}
-<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}</td></tr>
-{% else %}
-<tr><td colspan="5">No inventory rows.</td></tr>
-{% endfor %}
-</tbody>
-</table>
-<h2>Adjust stock</h2>
-<form method="post" action="/inventory/adjust">
-<label>Warehouse ID <input type="number" name="warehouse_id" min="1" required></label>
-<label>Product ID <input type="number" name="product_id" min="1" required></label>
-<label>Delta <input type="number" name="delta" required></label>
-<button type="submit" class="btn">Adjust</button>
-</form>
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Warehouse</th>
+        <th>Location</th>
+        <th>Product ID</th>
+        <th>Product Name</th>
+        <th>Stock Level</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td style="font-family: var(--font-mono); color: var(--text-dim);">#{{ r[0] }}</td>
+        <td><strong>{{ r[1] }}</strong></td>
+        <td style="font-family: var(--font-mono);">#{{ r[2] }}</td>
+        <td><a href="/products/{{ r[2] }}">{{ r[3] }}</a></td>
+        <td>
+          {% if r[4]|int > 50 %}
+          <span class="tag badge-stock badge-stock-in">{{ r[4] }} units</span>
+          {% elif r[4]|int > 10 %}
+          <span class="tag badge-stock badge-stock-low">{{ r[4] }} units</span>
+          {% else %}
+          <span class="tag badge-stock badge-stock-out">{{ r[4] }} units</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 2rem 1rem; color: var(--text-muted);">
+          No inventory rows.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+  <h2>Adjust stock</h2>
+  <p>Update inventory quantities by applying a signed delta (+/-) at a designated warehouse.</p>
+
+  <form method="post" action="/inventory/adjust">
+    <div class="form-grid">
+      <label>
+        Warehouse ID
+        <input type="number" name="warehouse_id" min="1" placeholder="e.g. 1" required>
+      </label>
+      <label>
+        Product ID
+        <input type="number" name="product_id" min="1" placeholder="e.g. 1" required>
+      </label>
+      <label>
+        Delta
+        <input type="number" name="delta" placeholder="e.g. 50 or -10" required>
+      </label>
+    </div>
+    <div style="margin-top: 1rem; width: 100%;">
+      <button type="submit" class="btn">Adjust</button>
+    </div>
+  </form>
+</div>
 {% endblock %}

@@ -1,24 +1,53 @@
 {% extends "base.html" %}
 {% block title %} - Analytics{% endblock %}
-{% block content %}
-<h1>Analytics</h1>
+
+{% block head %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="panel-header">
+  <div>
+    <h1>Workload Analytics</h1>
+    <p>Live analytic workloads running against the AdaptiveShop schema to benchmark query plans.</p>
+  </div>
+</div>
+
 {% for s in sections %}
-<section id="{{ s.id }}">
-<h2>{{ s.id }}</h2>
-<table>
-<thead><tr>{% for c in s.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
-<tbody>
-{% for r in s.rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
-</tbody>
-</table>
-<canvas id="chart-{{ s.id }}" width="600" height="300"></canvas>
-<script class="chart-data" type="application/json" data-chart="chart-{{ s.id }}">{{ s.chart_json | safe }}</script>
+<section id="{{ s.id }}" class="card" style="margin-bottom: 2.5rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+    <h2>{{ s.id }}</h2>
+    <span class="tag">Benchmark Query</span>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>{% for c in s.cols %}<th>{{ c }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for r in s.rows %}
+        <tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-box">
+    <canvas id="chart-{{ s.id }}" width="600" height="300"></canvas>
+  </div>
+  <script class="chart-data" type="application/json" data-chart="chart-{{ s.id }}">{{ s.chart_json | safe }}</script>
 </section>
 {% endfor %}
+
 <script>
 (function () {
   if (window.Chart) {
+    // Global dark theme defaults for Chart.js
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.08)';
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+
     document.querySelectorAll("script.chart-data").forEach(function (el) {
       var canvas = document.getElementById(el.getAttribute("data-chart"));
       if (!canvas) return;
@@ -28,13 +57,44 @@
       } catch (e) {
         return;
       }
-      if (!data.length) return;
+      if (!data || !data.length) return;
       var labels = data.map(function (r) { return r[0]; });
       var values = data.map(function (r) { return parseFloat(r[1]) || 0; });
+
+      var ctx = canvas.getContext("2d");
+      var gradient = ctx.createLinearGradient(0, 0, 0, 300);
+      gradient.addColorStop(0, "rgba(99, 102, 241, 0.85)");
+      gradient.addColorStop(1, "rgba(168, 85, 247, 0.3)");
+
       new window.Chart(canvas, {
         type: "bar",
-        data: { labels: labels, datasets: [{ data: values }] },
-        options: { responsive: false },
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Value",
+            data: values,
+            backgroundColor: gradient,
+            borderColor: "#818cf8",
+            borderWidth: 1.5,
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94a3b8' }
+            },
+            y: {
+              grid: { color: 'rgba(255, 255, 255, 0.06)' },
+              ticks: { color: '#94a3b8' }
+            }
+          }
+        },
       });
     });
   }

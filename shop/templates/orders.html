@@ -1,19 +1,46 @@
 {% extends "base.html" %}
 {% block title %} - Orders{% endblock %}
+
 {% block content %}
-<h1>Orders</h1>
-<table>
-<thead><tr><th>Order ID</th><th>Customer</th><th>Total</th></tr></thead>
-<tbody>
-{% for r in rows %}
-<tr>
-<td><a href="/orders/{{ r[0] }}">{{ r[0] }}</a></td>
-<td>{{ r[1] }}</td>
-<td>{{ r[2] }}</td>
-</tr>
-{% else %}
-<tr><td colspan="3">No orders yet.</td></tr>
-{% endfor %}
-</tbody>
-</table>
+<div class="panel-header">
+  <div>
+    <h1>Orders</h1>
+    <p>Complete history of orders recorded in PostgreSQL.</p>
+  </div>
+</div>
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Total Amount</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td style="font-family: var(--font-mono); font-weight: 700;">
+          <a href="/orders/{{ r[0] }}">#{{ r[0] }}</a>
+        </td>
+        <td>{{ r[1] }}</td>
+        <td style="font-family: var(--font-mono); font-weight: 600; color: #fff;">
+          ${{ "%.2f" | format(r[2] | float) if r[2] is number or (r[2] | string | float) else r[2] }}
+        </td>
+        <td>
+          <a href="/orders/{{ r[0] }}" class="btn btn-secondary btn-sm">View Details &rarr;</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+          No orders yet.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}
