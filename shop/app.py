@@ -17,7 +17,16 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from shop.routers import analytics, customers, inventory, orders, products, reviews, storefront
+from shop.routers import (
+    analytics,
+    customers,
+    inventory,
+    optimize,
+    orders,
+    products,
+    reviews,
+    storefront,
+)
 
 BASE = Path(__file__).parent
 
@@ -44,6 +53,7 @@ def create_app() -> FastAPI:
     app.include_router(inventory.router)
     app.include_router(reviews.router)
     app.include_router(analytics.router)
+    app.include_router(optimize.router)
 
     @app.get("/healthz")
     async def healthz():

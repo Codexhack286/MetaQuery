@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %} - Optimize{% endblock %}
+{% block content %}
+<h1>Optimize</h1>
+<p class="banner">Sandbox: Shadow DB only — production untouched. Verdicts are display-only; no policy is persisted.</p>
+<form method="post" action="/optimize/run">
+<label for="query_id">Query</label>
+<select id="query_id" name="query_id">
+{% for q in queries %}
+<option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }}</option>
+{% endfor %}
+</select>
+<button class="btn" type="submit">Run shadow validation</button>
+</form>
+{% if result %}
+<h2>Verdict</h2>
+<div class="verdict">{{ result.verdict }}</div>
+<h2>Candidates — {{ result.query_id }}</h2>
+<table>
+<thead><tr><th>Candidate</th><th>SET commands</th><th>Latency (ms)</th><th>Rows</th><th>Correct</th><th>Speedup</th><th>Overhead (ms)</th></tr></thead>
+<tbody>
+{% for e in result.evaluated %}
+<tr>
+<td>{{ e.name }}</td>
+<td>{{ e.cost_cmds | join("; ") }}</td>
+<td>{{ "%.2f" | format(e.latency) if e.latency is not none else "n/a" }}</td>
+<td>{{ e.rows }}</td>
+<td>{{ e.correct }}</td>
+<td>{{ "%.3f" | format(e.speedup) if e.speedup is not none else "n/a" }}</td>
+<td>{{ "%.1f" | format(e.overhead) if e.overhead is not none else "n/a" }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% endblock %}
