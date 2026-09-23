@@ -104,6 +104,8 @@ Pages: `/products` catalog with search + category filter, `/products/{id}` detai
 
 The `/optimize` page is display-only: it runs candidate hint sets through `ShadowExecutor`/`CorrectnessChecker` on the shadow DB with `SET LOCAL` and renders a PROMOTE/REJECT verdict without writing to primary or persisting any policy.
 
+`/metrics` exposes Prometheus counters (`shop_orders_placed_total`, `shop_checkout_failures_total`, `shop_optimize_runs_total`, request counts/latency) — the existing `monitoring/prometheus.yml` job already scrapes `:8000/metrics`.
+
 ---
 
 ## Project Structure

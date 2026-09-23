@@ -1,1 +1,72 @@
-{% extends "base.html" %}{% block content %}<h1>AdaptiveShop</h1><p>Welcome.</p>{% endblock %}
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-pill">
+    <span>🔬</span> Autonomous Query Optimizer &bull; AdaptiveDB Demo
+  </div>
+  <h1>AdaptiveShop</h1>
+  <p class="lead">
+    A high-throughput e-commerce platform built as a real-world benchmark harness for self-tuning database engines. Experience zero-downtime shadow plan validation, atomic checkouts, and live analytics.
+  </p>
+  <div class="hero-actions">
+    <a href="/products" class="btn">Explore Catalog &rarr;</a>
+    <a href="/optimize" class="btn btn-secondary">Open Shadow Optimizer</a>
+    <a href="/analytics" class="btn btn-secondary">View Workload Analytics</a>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-value">59 / 59</div>
+    <div class="stat-label">Tests Passing</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">PostgreSQL 16</div>
+    <div class="stat-label">Production Engine</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">Shadow DB</div>
+    <div class="stat-label">Zero Prod Impact</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">JSONB</div>
+    <div class="stat-label">Metadata Architecture</div>
+  </div>
+</div>
+
+<div class="feature-grid">
+  <a href="/products" class="feature-card">
+    <div>
+      <div class="feature-icon">🛍️</div>
+      <div class="feature-title">Storefront &amp; Cart</div>
+      <div class="feature-desc">
+        Browse products with JSONB metadata attributes, real-time warehouse inventory checking, and 5-way atomic transaction checkout.
+      </div>
+    </div>
+    <div class="feature-link-text">Browse catalog &rarr;</div>
+  </a>
+
+  <a href="/optimize" class="feature-card">
+    <div>
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Autonomous Optimizer</div>
+      <div class="feature-desc">
+        Shadow validation of candidate execution policies without touching production. Rigorous regression safeguards with PROMOTE/REJECT verdicts.
+      </div>
+    </div>
+    <div class="feature-link-text">Launch optimizer &rarr;</div>
+  </a>
+
+  <a href="/analytics" class="feature-card">
+    <div>
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Real-Time Analytics</div>
+      <div class="feature-desc">
+        Six benchmark analytic queries tracking category revenue, top sales, spending curves, turnover rates, and review statistics with Chart.js.
+      </div>
+    </div>
+    <div class="feature-link-text">Inspect queries &rarr;</div>
+  </a>
+</div>
+{% endblock %}

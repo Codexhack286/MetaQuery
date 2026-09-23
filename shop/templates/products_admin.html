@@ -1,39 +1,89 @@
 {% extends "base.html" %}
 {% block title %} - Manage Products{% endblock %}
+
 {% block content %}
-<h1>Manage Products</h1>
+<div class="panel-header">
+  <div>
+    <h1>Manage Products</h1>
+    <p>Administrative product catalog and supplier SKU definitions.</p>
+  </div>
+</div>
+
 {% if error %}
-<p class="error">{{ error }}</p>
+<div class="error">{{ error }}</div>
 {% endif %}
-<table>
-<thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Supplier</th></tr></thead>
-<tbody>
-{% for r in rows %}
-<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}</td></tr>
-{% else %}
-<tr><td colspan="5">No products yet.</td></tr>
-{% endfor %}
-</tbody>
-</table>
-<h2>Add product</h2>
-<form method="post" action="/admin/products">
-<label>Name <input type="text" name="name" required></label>
-<label>SKU <input type="text" name="sku" required></label>
-<label>Price <input type="number" name="price" step="0.01" min="0" required></label>
-<label>Category
-<select name="category_id" required>
-{% for c in cats %}
-<option value="{{ c[0] }}">{{ c[1] }}</option>
-{% endfor %}
-</select>
-</label>
-<label>Supplier
-<select name="supplier_id" required>
-{% for s in sups %}
-<option value="{{ s[0] }}">{{ s[1] }}</option>
-{% endfor %}
-</select>
-</label>
-<button type="submit" class="btn">Create</button>
-</form>
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Product Name</th>
+        <th>Price</th>
+        <th>Category</th>
+        <th>Supplier</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td style="font-family: var(--font-mono); color: var(--text-dim);">#{{ r[0] }}</td>
+        <td><strong><a href="/products/{{ r[0] }}">{{ r[1] }}</a></strong></td>
+        <td style="font-family: var(--font-mono); font-weight: 600; color: #fff;">
+          ${{ "%.2f" | format(r[2] | float) if r[2] is number or (r[2] | string | float) else r[2] }}
+        </td>
+        <td><span class="tag">{{ r[3] }}</span></td>
+        <td>{{ r[4] }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 2rem 1rem; color: var(--text-muted);">
+          No products yet.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+  <h2>Add product</h2>
+  <p>Create a new product SKU with category mapping and supplier attribution.</p>
+
+  <form method="post" action="/admin/products">
+    <div class="form-grid">
+      <label>
+        Name
+        <input type="text" name="name" placeholder="Product name" required>
+      </label>
+      <label>
+        SKU
+        <input type="text" name="sku" placeholder="SKU-XXXX" required>
+      </label>
+      <label>
+        Price
+        <input type="number" name="price" step="0.01" min="0" placeholder="29.99" required>
+      </label>
+      <label>
+        Category
+        <select name="category_id" required>
+          {% for c in cats %}
+          <option value="{{ c[0] }}">{{ c[1] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        Supplier
+        <select name="supplier_id" required>
+          {% for s in sups %}
+          <option value="{{ s[0] }}">{{ s[1] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div style="margin-top: 1.25rem; width: 100%;">
+      <button type="submit" class="btn">Create</button>
+    </div>
+  </form>
+</div>
 {% endblock %}

@@ -1,9 +1,11 @@
+import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from shop import metrics as shop_metrics
 from shop.db import get_conn
 from shop.services.order_service import InsufficientStockError, place_order
 
@@ -68,13 +70,23 @@ async def checkout(request: Request, conn=Depends(get_conn)):  # noqa: B008
     form = await request.form()
     cart = _get_cart(request)
     items = [(int(pid), int(qty)) for pid, qty in cart.items()]
+    started = time.perf_counter()
     try:
         order_id = await place_order(conn, int(form["customer_id"]), int(form["address_id"]), items)
-    except (InsufficientStockError, ValueError) as e:
+    except InsufficientStockError as e:
+        shop_metrics.checkout_failures_total.labels("insufficient_stock").inc()
         lines, total = await _resolve_cart(conn, cart)
         return templates.TemplateResponse(
             request, "cart.html", {"lines": lines, "total": total, "error": str(e)}, status_code=400
         )
+    except ValueError as e:
+        shop_metrics.checkout_failures_total.labels("bad_request").inc()
+        lines, total = await _resolve_cart(conn, cart)
+        return templates.TemplateResponse(
+            request, "cart.html", {"lines": lines, "total": total, "error": str(e)}, status_code=400
+        )
+    shop_metrics.checkout_duration_seconds.observe(time.perf_counter() - started)
+    shop_metrics.orders_placed_total.inc()
     request.session["cart"] = {}
     cur = await conn.execute(
         "SELECT order_id, customer_id, total_amount FROM orders WHERE order_id = %s", (order_id,)

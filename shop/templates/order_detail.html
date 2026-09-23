@@ -1,21 +1,65 @@
 {% extends "base.html" %}
 {% block title %} - Order {{ order[0] }}{% endblock %}
+
 {% block content %}
-<h1>Order {{ order[0] }}</h1>
-<p>Customer: {{ order[1] }}</p>
-<p>Total: {{ order[2] }}</p>
-<table>
-<thead><tr><th>Product ID</th><th>Name</th><th>Qty</th></tr></thead>
-<tbody>
-{% for i in items %}
-<tr>
-<td>{{ i[0] }}</td>
-<td><a href="/products/{{ i[0] }}">{{ i[1] }}</a></td>
-<td>{{ i[2] }}</td>
-</tr>
-{% else %}
-<tr><td colspan="3">No items.</td></tr>
-{% endfor %}
-</tbody>
-</table>
+<div class="breadcrumb">
+  <a href="/">Home</a> &rsaquo;
+  <a href="/orders">Orders</a> &rsaquo;
+  <span>Order #{{ order[0] }}</span>
+</div>
+
+<div class="panel-header">
+  <div>
+    <h1>Order #{{ order[0] }}</h1>
+    <p>Transaction confirmed and recorded across inventory and ledger.</p>
+  </div>
+  <a href="/orders" class="btn btn-secondary">&larr; Back to Orders</a>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+  <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+    <div>
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Customer</div>
+      <div style="font-size: 1.1rem; color: #fff; font-weight: 600; margin-top: 0.25rem;">{{ order[1] }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Total Paid</div>
+      <div style="font-size: 1.1rem; color: var(--success); font-family: var(--font-mono); font-weight: 700; margin-top: 0.25rem;">
+        ${{ "%.2f" | format(order[2] | float) if order[2] is number or (order[2] | string | float) else order[2] }}
+      </div>
+    </div>
+    <div>
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Transaction Status</div>
+      <div style="margin-top: 0.25rem;"><span class="tag badge-stock badge-stock-in">Committed (ACID)</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>Order Items</h2>
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Product ID</th>
+        <th>Product Name</th>
+        <th>Quantity</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for i in items %}
+      <tr>
+        <td style="font-family: var(--font-mono); color: var(--text-dim);">#{{ i[0] }}</td>
+        <td><strong><a href="/products/{{ i[0] }}">{{ i[1] }}</a></strong></td>
+        <td><span class="tag">{{ i[2] }}</span></td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="3" style="text-align: center; padding: 2rem 1rem; color: var(--text-muted);">
+          No items.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

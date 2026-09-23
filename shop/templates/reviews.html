@@ -1,25 +1,76 @@
 {% extends "base.html" %}
 {% block title %} - Reviews{% endblock %}
+
 {% block content %}
-<h1>Reviews</h1>
+<div class="panel-header">
+  <div>
+    <h1>Customer Reviews</h1>
+    <p>Ratings and feedback submitted across the product catalog.</p>
+  </div>
+</div>
+
 {% if error %}
-<p class="error">{{ error }}</p>
+<div class="error">{{ error }}</div>
 {% endif %}
-<table>
-<thead><tr><th>ID</th><th>Customer</th><th>Product</th><th>Rating</th></tr></thead>
-<tbody>
-{% for r in rows %}
-<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>
-{% else %}
-<tr><td colspan="4">No reviews yet.</td></tr>
-{% endfor %}
-</tbody>
-</table>
-<h2>Add review</h2>
-<form method="post" action="/reviews">
-<label>Customer ID <input type="number" name="customer_id" min="1" required></label>
-<label>Product ID <input type="number" name="product_id" min="1" required></label>
-<label>Rating (1-5) <input type="number" name="rating" min="1" max="5" required></label>
-<button type="submit" class="btn">Create</button>
-</form>
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Product</th>
+        <th>Rating</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td style="font-family: var(--font-mono); color: var(--text-dim);">#{{ r[0] }}</td>
+        <td>{{ r[1] }}</td>
+        <td><strong>{{ r[2] }}</strong></td>
+        <td>
+          <div class="rating-bar">
+            <span class="stars">
+              {% for i in range(r[3]|int) %}★{% endfor %}{% for i in range(5 - r[3]|int) %}☆{% endfor %}
+            </span>
+            <span style="font-weight: 600; font-size: 0.85rem; margin-left: 0.35rem;">({{ r[3] }}/5)</span>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4" style="text-align: center; padding: 2rem 1rem; color: var(--text-muted);">
+          No reviews yet.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+  <h2>Add review</h2>
+  <p>Record a verified product rating.</p>
+
+  <form method="post" action="/reviews">
+    <div class="form-grid">
+      <label>
+        Customer ID
+        <input type="number" name="customer_id" min="1" placeholder="e.g. 1" required>
+      </label>
+      <label>
+        Product ID
+        <input type="number" name="product_id" min="1" placeholder="e.g. 1" required>
+      </label>
+      <label>
+        Rating (1-5)
+        <input type="number" name="rating" min="1" max="5" placeholder="5" required>
+      </label>
+    </div>
+    <div style="margin-top: 1rem; width: 100%;">
+      <button type="submit" class="btn">Create</button>
+    </div>
+  </form>
+</div>
 {% endblock %}

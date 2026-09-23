@@ -1,31 +1,66 @@
 {% extends "base.html" %}
 {% block title %} - Products{% endblock %}
+
 {% block content %}
-<h1>Products</h1>
-<form method="get" action="/products">
-<input type="text" name="q" placeholder="Search products" value="{{ q }}">
-<select name="category">
-<option value="">All categories</option>
-{% for c in cats %}
-<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
-{% endfor %}
-</select>
-<button type="submit" class="btn">Search</button>
-</form>
-<table>
-<thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead>
-<tbody>
-{% for r in rows %}
-<tr>
-<td>{{ r[0] }}</td>
-<td><a href="/products/{{ r[0] }}">{{ r[2] }}</a></td>
-<td>{{ r[3] }}</td>
-<td>{{ r[1] }}</td>
-<td>{{ r[4] }}</td>
-</tr>
-{% else %}
-<tr><td colspan="5">No products found.</td></tr>
-{% endfor %}
-</tbody>
-</table>
+<div class="panel-header">
+  <div>
+    <h1>Product Catalog</h1>
+    <p>All product attributes powered by PostgreSQL JSONB metadata.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" action="/products" style="margin: 0;">
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; width: 100%; align-items: center;">
+      <input type="text" name="q" placeholder="Search products..." value="{{ q }}" style="flex: 1; min-width: 200px;">
+      <select name="category">
+        <option value="">All categories</option>
+        {% for c in cats %}
+        <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn">Search</button>
+      {% if q or category %}
+      <a href="/products" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="product-grid">
+  {% for r in rows %}
+  <div class="product-card">
+    <div class="product-thumb">📦</div>
+    <div class="product-card-body">
+      <div class="product-meta">
+        <span class="tag">{{ r[3] }}</span>
+        <span class="product-id-badge">#{{ r[0] }}</span>
+      </div>
+      <div class="product-title">
+        <a href="/products/{{ r[0] }}">{{ r[2] }}</a>
+      </div>
+    </div>
+    <div class="product-footer">
+      <div>
+        <div class="product-price">${{ "%.2f" | format(r[1] | float) if r[1] is number or (r[1] | string | float) else r[1] }}</div>
+        <div style="margin-top: 0.25rem;">
+          {% if r[4]|int > 10 %}
+          <span class="tag badge-stock badge-stock-in">{{ r[4] }} in stock</span>
+          {% elif r[4]|int > 0 %}
+          <span class="tag badge-stock badge-stock-low">{{ r[4] }} remaining</span>
+          {% else %}
+          <span class="tag badge-stock badge-stock-out">Out of stock</span>
+          {% endif %}
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="addToCart({{ r[0] }}, 1)">Add to cart</button>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;">
+    <p style="font-size: 1.1rem; color: var(--text-muted);">No products found.</p>
+    <a href="/products" class="btn btn-secondary" style="margin-top: 1rem;">Reset search</a>
+  </div>
+  {% endfor %}
+</div>
 {% endblock %}

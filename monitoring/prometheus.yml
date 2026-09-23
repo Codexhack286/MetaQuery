@@ -12,7 +12,10 @@ scrape_configs:
       - targets: ["postgres_exporter:9187"]
     metrics_path: /metrics
 
-  - job_name: "adaptivedb_controller"
+  # NOTE: the AdaptiveDB controller exporter also defaults to :8000
+  # (adaptivedb/telemetry/prometheus_exporter.py). Only one of the
+  # controller exporter and AdaptiveShop may occupy :8000 at a time.
+  - job_name: "adaptiveshop"
     static_configs:
       - targets: ["host.docker.internal:8000"]
     metrics_path: /metrics

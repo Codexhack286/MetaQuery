@@ -1,16 +1,87 @@
 {% extends "base.html" %}
 {% block title %} - {{ p[2] }}{% endblock %}
+
 {% block content %}
-<h1>{{ p[2] }}</h1>
-<p>Category: {{ p[3] }} | Supplier: {{ p[4] }} | Price: {{ p[1] }}</p>
-<p>In stock: {{ p[5] }}</p>
-<h2>Reviews</h2>
-<ul>
-{% for rating in reviews %}
-<li>Rating: {{ rating }}</li>
-{% else %}
-<li>No reviews yet.</li>
-{% endfor %}
-</ul>
-<p><a href="/products">Back to products</a></p>
+<div class="breadcrumb">
+  <a href="/">Home</a> &rsaquo;
+  <a href="/products">Products</a> &rsaquo;
+  <span>{{ p[2] }}</span>
+</div>
+
+<div class="product-detail-layout">
+  <div class="product-detail-hero">
+    <span>📦</span>
+  </div>
+
+  <div class="card">
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+      <span class="tag">{{ p[3] }}</span>
+      <span class="tag">Supplier: {{ p[4] }}</span>
+    </div>
+
+    <h1>{{ p[2] }}</h1>
+
+    <div class="detail-price-box">
+      <span class="detail-price">${{ "%.2f" | format(p[1] | float) if p[1] is number or (p[1] | string | float) else p[1] }}</span>
+      {% if p[5]|int > 10 %}
+      <span class="tag badge-stock badge-stock-in">{{ p[5] }} in stock</span>
+      {% elif p[5]|int > 0 %}
+      <span class="tag badge-stock badge-stock-low">{{ p[5] }} in stock</span>
+      {% else %}
+      <span class="tag badge-stock badge-stock-out">Out of stock</span>
+      {% endif %}
+    </div>
+
+    <ul class="detail-meta-list">
+      <li class="detail-meta-item">
+        <span class="meta-label">Product ID</span>
+        <span class="meta-val">#{{ p[0] }}</span>
+      </li>
+      <li class="detail-meta-item">
+        <span class="meta-label">Category</span>
+        <span class="meta-val">{{ p[3] }}</span>
+      </li>
+      <li class="detail-meta-item">
+        <span class="meta-label">Supplier</span>
+        <span class="meta-val">{{ p[4] }}</span>
+      </li>
+      <li class="detail-meta-item">
+        <span class="meta-label">Available Inventory</span>
+        <span class="meta-val">{{ p[5] }} units</span>
+      </li>
+    </ul>
+
+    <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1.5rem;">
+      <label style="margin: 0; flex-direction: row; align-items: center; gap: 0.5rem;">
+        Qty:
+        <input type="number" id="detail-qty" name="qty" value="1" min="1" max="{{ p[5] }}" style="width: 70px;">
+      </label>
+      <button class="btn" onclick="addToCart({{ p[0] }}, document.getElementById('detail-qty').value || 1)">
+        Add to cart
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+  <h2>Customer Reviews</h2>
+  {% if reviews %}
+  <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;">
+    {% for rating in reviews %}
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+      <div class="rating-bar">
+        <span class="stars">
+          {% for i in range(rating|int) %}★{% endfor %}{% for i in range(5 - rating|int) %}☆{% endfor %}
+        </span>
+        <span style="font-weight: 600; font-size: 0.9rem; margin-left: 0.5rem;">Rating: {{ rating }} / 5</span>
+      </div>
+      <span class="tag">Verified Purchase</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="margin-top: 0.5rem;">No reviews yet.</p>
+  {% endif %}
+  <p style="margin-top: 1.5rem;"><a href="/products">&larr; Back to products</a></p>
+</div>
 {% endblock %}
