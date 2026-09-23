@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %} - Inventory{% endblock %}
+{% block content %}
+<h1>Inventory</h1>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<table>
+<thead><tr><th>Warehouse</th><th>Location</th><th>Product</th><th>Name</th><th>Stock</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}</td></tr>
+{% else %}
+<tr><td colspan="5">No inventory rows.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<h2>Adjust stock</h2>
+<form method="post" action="/inventory/adjust">
+<label>Warehouse ID <input type="number" name="warehouse_id" min="1" required></label>
+<label>Product ID <input type="number" name="product_id" min="1" required></label>
+<label>Delta <input type="number" name="delta" required></label>
+<button type="submit" class="btn">Adjust</button>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %} - Reviews{% endblock %}
+{% block content %}
+<h1>Reviews</h1>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<table>
+<thead><tr><th>ID</th><th>Customer</th><th>Product</th><th>Rating</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>
+{% else %}
+<tr><td colspan="4">No reviews yet.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<h2>Add review</h2>
+<form method="post" action="/reviews">
+<label>Customer ID <input type="number" name="customer_id" min="1" required></label>
+<label>Product ID <input type="number" name="product_id" min="1" required></label>
+<label>Rating (1-5) <input type="number" name="rating" min="1" max="5" required></label>
+<button type="submit" class="btn">Create</button>
+</form>
+{% endblock %}
