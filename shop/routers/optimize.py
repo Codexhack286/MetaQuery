@@ -14,6 +14,7 @@ from adaptivedb.config import Settings, get_settings
 from adaptivedb.opportunity.models import Opportunity
 from adaptivedb.validator.correctness_checker import CorrectnessChecker
 from adaptivedb.validator.shadow_executor import ShadowExecutor
+from shop import metrics as shop_metrics
 from shop.db import get_conn
 from shop.routers.analytics import QUERIES
 
@@ -75,6 +76,9 @@ async def optimize_run(request: Request, conn=Depends(get_conn)):  # noqa: B008
         if contenders
         else "REJECT — no measured, correct improvement"
     )
+    shop_metrics.optimize_runs_total.labels(
+        "promote" if contenders else "reject"
+    ).inc()
     return templates.TemplateResponse(
         request,
         "optimize.html",

@@ -15,12 +15,15 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
+from shop import metrics as shop_metrics
 from shop.routers import (
     analytics,
     customers,
     inventory,
+    metrics,
     optimize,
     orders,
     products,
@@ -29,6 +32,19 @@ from shop.routers import (
 )
 
 BASE = Path(__file__).parent
+
+
+class MetricsMiddleware(BaseHTTPMiddleware):
+    """Count every request for GET /metrics."""
+
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        route = request.scope.get("route")
+        template = getattr(route, "path", request.url.path) if route else request.url.path
+        shop_metrics.http_requests_total.labels(
+            request.method, template, response.status_code
+        ).inc()
+        return response
 
 
 @asynccontextmanager
@@ -45,6 +61,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         SessionMiddleware, secret_key=os.getenv("SHOP_SECRET", "dev-only-insecure-secret")
     )
+    app.add_middleware(MetricsMiddleware)
     app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
     app.include_router(storefront.router)
     app.include_router(orders.router)
@@ -54,6 +71,7 @@ def create_app() -> FastAPI:
     app.include_router(reviews.router)
     app.include_router(analytics.router)
     app.include_router(optimize.router)
+    app.include_router(metrics.router)
 
     @app.get("/healthz")
     async def healthz():
