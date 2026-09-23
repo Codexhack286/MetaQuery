@@ -86,6 +86,20 @@ make dashboard
 
 Open http://localhost:8501
 
+## Step 9: Run AdaptiveShop (optional demo app)
+
+```bash
+make shop-seed    # Deterministic demo data into primary + shadow (12 categories, 120 products, 200 customers, ~1300 orders)
+make shop-run     # Web app on http://localhost:8000
+make test-shop    # Shop test suite (requires Docker services)
+```
+
+Pages: `/products` catalog, product detail, `/cart` + checkout, `/orders`, admin CRUD (`/customers`, `/admin/products`, `/inventory`, `/reviews`), `/analytics` charts, `/optimize` shadow-only optimization demo.
+
+Notes:
+- Seeding truncate-and-loads the 11 shop tables on both databases; re-run it for a clean demo (placed demo orders are wiped). It displaces a TPC-H `orders` table if one is loaded — reload TPC-H afterwards if needed.
+- Product display names live in the `metadata` JSONB column (`products` has no name column).
+
 ---
 
 ## Troubleshooting
@@ -96,6 +110,9 @@ Check `docker compose logs postgres`.
 
 ### Shadow DB connection refused
 Shadow DB runs on port 5433. Check `.env` for `SHADOW_POSTGRES_PORT`.
+
+### Shop pages return 500 on Windows
+`psycopg` async requires `SelectorEventLoop`; Windows defaults to `ProactorEventLoop`. Always start the shop via `make shop-run` (passes `--loop "asyncio:SelectorEventLoop"`). The symptom in server logs is `Psycopg cannot use the 'ProactorEventLoop'` followed by `PoolTimeout`.
 
 ### No opportunities detected
 The rule-based gate requires queries above `GATE_LATENCY_THRESHOLD_MS` (default 500ms)

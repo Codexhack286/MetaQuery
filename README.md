@@ -100,7 +100,7 @@ make shop-run    # Run the web app on http://localhost:8000
 
 (On Windows the run target forces `asyncio:SelectorEventLoop` via `--loop`, which psycopg async requires; without it startup hangs.)
 
-Pages: `/products` catalog with search + category filter, `/products/{id}` detail with stock and reviews, `/cart` + transactional checkout, `/customers` / `/products` (admin) / `/inventory` / `/reviews` admin CRUD, `/analytics` (6 analytics queries with Chart.js charts), `/optimize` full-loop demo.
+Pages: `/products` catalog with search + category filter, `/products/{id}` detail with stock and reviews, `/cart` + transactional checkout, `/orders` history, `/customers` / `/admin/products` / `/inventory` / `/reviews` admin CRUD, `/analytics` (6 analytics queries with Chart.js charts), `/optimize` full-loop demo.
 
 The `/optimize` page is display-only: it runs candidate hint sets through `ShadowExecutor`/`CorrectnessChecker` on the shadow DB with `SET LOCAL` and renders a PROMOTE/REJECT verdict without writing to primary or persisting any policy.
 
@@ -120,11 +120,12 @@ MetaQuery/
 │   ├── controller/          # Promotion & rollback management
 │   ├── knowledge_base/      # Policy / condition store
 │   └── orchestrator.py      # Async main control loop
-├── benchmarks/              # JOB, TPC-H, TPC-DS, dynamic traces
+├── benchmarks/              # JOB, TPC-H, TPC-DS, dynamic traces (+ adaptiveshop schema/queries)
 ├── experiments/             # Reproducible experiment runner + baselines
 ├── analysis/                # Metrics, plots, Streamlit dashboard
 ├── scripts/                 # Setup & utility scripts
-├── tests/                   # Unit and integration tests
+├── shop/                    # AdaptiveShop FastAPI app (routers, services, templates, seed)
+├── tests/                   # Unit, integration, and shop tests
 └── docs/                    # Architecture, setup, experiments
 ```
 
