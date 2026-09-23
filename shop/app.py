@@ -1,4 +1,5 @@
 """AdaptiveShop FastAPI application factory."""
+
 from __future__ import annotations
 
 import asyncio as _asyncio
@@ -16,7 +17,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from shop.routers import customers, inventory, orders, products, reviews, storefront
+from shop.routers import analytics, customers, inventory, orders, products, reviews, storefront
 
 BASE = Path(__file__).parent
 
@@ -32,7 +33,9 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(title="AdaptiveShop", lifespan=lifespan)
-    app.add_middleware(SessionMiddleware, secret_key=os.getenv("SHOP_SECRET", "dev-only-insecure-secret"))
+    app.add_middleware(
+        SessionMiddleware, secret_key=os.getenv("SHOP_SECRET", "dev-only-insecure-secret")
+    )
     app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
     app.include_router(storefront.router)
     app.include_router(orders.router)
@@ -40,6 +43,7 @@ def create_app() -> FastAPI:
     app.include_router(products.router)
     app.include_router(inventory.router)
     app.include_router(reviews.router)
+    app.include_router(analytics.router)
 
     @app.get("/healthz")
     async def healthz():

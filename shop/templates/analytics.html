@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %} - Analytics{% endblock %}
+{% block content %}
+<h1>Analytics</h1>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% for s in sections %}
+<section id="{{ s.id }}">
+<h2>{{ s.id }}</h2>
+<table>
+<thead><tr>{% for c in s.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for r in s.rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</tbody>
+</table>
+<canvas id="chart-{{ s.id }}" width="600" height="300"></canvas>
+<script class="chart-data" type="application/json" data-chart="chart-{{ s.id }}">{{ s.chart_json | safe }}</script>
+</section>
+{% endfor %}
+<script>
+(function () {
+  if (window.Chart) {
+    document.querySelectorAll("script.chart-data").forEach(function (el) {
+      var canvas = document.getElementById(el.getAttribute("data-chart"));
+      if (!canvas) return;
+      var data;
+      try {
+        data = JSON.parse(el.textContent);
+      } catch (e) {
+        return;
+      }
+      if (!data.length) return;
+      var labels = data.map(function (r) { return r[0]; });
+      var values = data.map(function (r) { return parseFloat(r[1]) || 0; });
+      new window.Chart(canvas, {
+        type: "bar",
+        data: { labels: labels, datasets: [{ data: values }] },
+        options: { responsive: false },
+      });
+    });
+  }
+})();
+</script>
+{% endblock %}
