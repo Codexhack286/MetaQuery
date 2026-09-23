@@ -487,3 +487,30 @@ Promotion confirmed from archived per-query JSONs (`.superpowers/runs/matrix-tri
 ### Trace re-freeze + ML gate verdict
 
 `.superpowers/runs/traces-2026-09-23-v2.jsonl` (4 sweeps at 5 trials + old results + T3/T4/T5 heuristic files): 130 rows / 52 promoted / 25 selectivity-cells. `ml_ready(52, 25, 5)` → **READY**. Caveats carried forward, not erased: T1/T2 full per-query JSONs remain unrecoverable (summaries only); sweep baselines are n=1; end-to-end net stays negative (amortization thesis, not one-shot-win thesis). The gate opening permits ML opportunity-ranking work scoped to "worth validating or not" — it does not bless direct plan prediction, and any model still needs the held-out template split per the research context.
+
+## 2026-09-23: AdaptiveShop application
+
+### What was built
+
+AdaptiveShop (`shop/` package, branch `sdd/adaptiveshop`) is a FastAPI + Jinja2 e-commerce app on the primary Postgres plus a shadow-only full-loop optimization demo page. Per `docs/superpowers/specs/2026-09-23-adaptiveshop-design.md`:
+
+- Storefront: `/products` grid with name search + category filter, `/products/{id}` detail with total stock and recent reviews. Product display names live in `metadata` JSONB (`metadata->>'name'`); the `products` table has no name column.
+- Cart + checkout: session cart, `place_order` in `shop/services/order_service.py` runs one transaction (INSERT orders → INSERT order_items → decrement inventory with abort on insufficient stock → UPDATE orders total → INSERT payments); any failure rolls back all five. Insufficient stock returns 400 with row counts unchanged (test-verified).
+- Admin CRUD: customers (duplicate email → 400 "Email already registered"), products admin (name into metadata JSONB), inventory adjust (floor at 0 → 400), reviews (Python-side 1–5 validation → 400).
+- Analytics: `GET /analytics` runs the 6 queries in `benchmarks/adaptiveshop/queries/analytics.json` verbatim and renders tables + Chart.js charts.
+- Optimize demo (`/optimize`): runs 4 distinct hint sets (default, hash-only, merge-only, nested-only) through `ShadowExecutor` + `CorrectnessChecker` on the shadow DB with `to_local_set_commands()` (`SET LOCAL`), renders per-candidate latency/rows/correctness and a PROMOTE/REJECT verdict. Display-only: never writes primary, persists no policy. `adaptivedb/` untouched (import only).
+- Seed: `shop.seed.seed_db(dsn, rng_seed=42)` truncate-and-loads primary + shadow deterministically (12 categories, 120 products, 200 customers/addresses, 120 inventory rows, ~1300 orders, ~380 reviews).
+
+### Verification (this session)
+
+- `docker compose up -d`: primary 5432 + shadow 5433 healthy.
+- `uv run python -m shop.seed` (underlying command of `make shop-seed`; `make` is unavailable on this Windows box — Git Bash absent): seeded both DBs, counts above.
+- `uv run pytest tests/unit -q`: 40 passed (no Docker needed).
+- `uv run pytest tests/shop -q`: 17 passed in ~211s (all `@pytest.mark.integration` except the DB-free health test).
+- Server smoke with `uv run uvicorn shop.app:create_app --factory --port 8000 --loop "asyncio:SelectorEventLoop"`: `/healthz` → `{"status":"ok"}`, `/products` → 200 with seeded names ("Halcyon Lamp 1", "Pulse Keyboard 2"); server stopped, port 8000 closed after.
+- `uv run ruff check shop/ tests/shop/`: clean.
+- Run targets added to Makefile (`shop-seed`, `shop-run` with the `--loop` flag required on Windows, `test-shop`); `lint`/`format` paths extended with `shop/`.
+
+### Interpretation
+
+AdaptiveShop gives the project a realistic application workload (normalized 11-table shop schema + analytics queries) and a user-visible full-loop demo that exercises shadow validation without risking production data. No performance claims are made here; the optimize page reports measured shadow verdicts only.

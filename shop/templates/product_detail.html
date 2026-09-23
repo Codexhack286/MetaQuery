@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %} - {{ p[2] }}{% endblock %}
+{% block content %}
+<h1>{{ p[2] }}</h1>
+<p>Category: {{ p[3] }} | Supplier: {{ p[4] }} | Price: {{ p[1] }}</p>
+<p>In stock: {{ p[5] }}</p>
+<h2>Reviews</h2>
+<ul>
+{% for rating in reviews %}
+<li>Rating: {{ rating }}</li>
+{% else %}
+<li>No reviews yet.</li>
+{% endfor %}
+</ul>
+<p><a href="/products">Back to products</a></p>
+{% endblock %}

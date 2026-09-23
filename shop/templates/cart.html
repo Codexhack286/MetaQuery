@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %} - Cart{% endblock %}
+{% block content %}
+<h1>Cart</h1>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead>
+<tbody>
+{% for l in lines %}
+<tr>
+<td>{{ l.product_id }}</td>
+<td><a href="/products/{{ l.product_id }}">{{ l.name }}</a></td>
+<td>{{ l.price }}</td>
+<td>{{ l.qty }}</td>
+<td>{{ l.line_total }}</td>
+</tr>
+{% else %}
+<tr><td colspan="5">Your cart is empty.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<p><strong>Total: {{ total }}</strong></p>
+<h2>Checkout</h2>
+<form method="post" action="/checkout">
+<label>Customer ID <input type="number" name="customer_id" value="1" min="1" required></label>
+<label>Address ID <input type="number" name="address_id" value="1" min="1" required></label>
+<button type="submit" class="btn">Place order</button>
+</form>
+{% endblock %}

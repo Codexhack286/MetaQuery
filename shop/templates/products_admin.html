@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %} - Manage Products{% endblock %}
+{% block content %}
+<h1>Manage Products</h1>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Supplier</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}</td></tr>
+{% else %}
+<tr><td colspan="5">No products yet.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<h2>Add product</h2>
+<form method="post" action="/admin/products">
+<label>Name <input type="text" name="name" required></label>
+<label>SKU <input type="text" name="sku" required></label>
+<label>Price <input type="number" name="price" step="0.01" min="0" required></label>
+<label>Category
+<select name="category_id" required>
+{% for c in cats %}
+<option value="{{ c[0] }}">{{ c[1] }}</option>
+{% endfor %}
+</select>
+</label>
+<label>Supplier
+<select name="supplier_id" required>
+{% for s in sups %}
+<option value="{{ s[0] }}">{{ s[1] }}</option>
+{% endfor %}
+</select>
+</label>
+<button type="submit" class="btn">Create</button>
+</form>
+{% endblock %}
