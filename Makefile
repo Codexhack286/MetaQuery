@@ -119,12 +119,12 @@ cov: ## Run tests with coverage report
 ## ── Code Quality ─────────────────────────────────────────────
 .PHONY: lint
 lint: ## Lint and format check
-	uv run ruff check adaptivedb/ tests/ experiments/ analysis/
+	uv run ruff check adaptivedb/ shop/ tests/ experiments/ analysis/
 
 .PHONY: format
 format: ## Auto-format code
-	uv run ruff check --fix adaptivedb/ tests/ experiments/ analysis/
-	uv run ruff format adaptivedb/ tests/ experiments/ analysis/
+	uv run ruff check --fix adaptivedb/ shop/ tests/ experiments/ analysis/
+	uv run ruff format adaptivedb/ shop/ tests/ experiments/ analysis/
 
 .PHONY: typecheck
 typecheck: ## Run mypy type checks
@@ -135,6 +135,20 @@ typecheck: ## Run mypy type checks
 init-dirs: ## Create runtime data directories
 	mkdir -p data logs experiments/results mlruns
 	@echo "$(GREEN)✓ Directories created$(RESET)"
+
+## ── AdaptiveShop ────────────────────────────────────────────
+.PHONY: shop-seed
+shop-seed: ## Seed AdaptiveShop demo data into primary + shadow
+	$(PYTHON) -m shop.seed
+	@echo "$(GREEN)✓ Shop seeded$(RESET)"
+
+.PHONY: shop-run
+shop-run: ## Run the AdaptiveShop web app (http://localhost:8000)
+	uv run uvicorn shop.app:create_app --factory --port 8000 --loop "asyncio:SelectorEventLoop"
+
+.PHONY: test-shop
+test-shop: ## Run AdaptiveShop tests (requires docker services)
+	uv run pytest tests/shop -q
 
 ## ── Cleanup ──────────────────────────────────────────────────
 .PHONY: clean
