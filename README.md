@@ -102,7 +102,7 @@ make shop-run    # Run the web app on http://localhost:8000
 
 Pages: `/products` catalog with search + category filter, `/products/{id}` detail with stock and reviews, `/cart` + transactional checkout, `/orders` history, `/customers` / `/admin/products` / `/inventory` / `/reviews` admin CRUD, `/analytics` (6 analytics queries with Chart.js charts), `/optimize` full-loop demo.
 
-The `/optimize` page is display-only: it runs candidate hint sets through `ShadowExecutor`/`CorrectnessChecker` on the shadow DB with `SET LOCAL` and renders a PROMOTE/REJECT verdict without writing to primary or persisting any policy.
+The `/optimize` page is display-only: it runs candidate hint sets through `ShadowExecutor`/`CorrectnessChecker` on the shadow DB with `SET LOCAL` and renders a PROMOTE/REJECT verdict without writing to primary or persisting any policy. Besides the shop queries it also offers the `join_selective`/`join_broad` research-fixture queries (load them with `python benchmarks/join_crossover/setup.py --preset medium --seed 42` on both DBs) — the selective one promotes live.
 
 `/metrics` exposes Prometheus counters (`shop_orders_placed_total`, `shop_checkout_failures_total`, `shop_optimize_runs_total`, request counts/latency) — the existing `monitoring/prometheus.yml` job already scrapes `:8000/metrics`.
 

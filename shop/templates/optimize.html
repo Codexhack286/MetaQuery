@@ -21,11 +21,24 @@
         Query ID:
       </label>
       <select id="query_id" name="query_id" style="min-width: 240px;">
+        <optgroup label="Shop workload (live store data)">
         {% for q in queries %}
         <option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }}</option>
         {% endfor %}
+        </optgroup>
+        {% if research_queries %}
+        <optgroup label="Research fixture (synthetic join data)">
+        {% for q in research_queries %}
+        <option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }} — {{ q.fixture }}</option>
+        {% endfor %}
+        </optgroup>
+        {% endif %}
       </select>
-      <button class="btn" type="submit">Run shadow validation</button>
+      <button class="btn" type="submit" id="optimize-run-btn">Run shadow validation</button>
+      <span id="optimize-status" role="status" style="margin-left: 0.75rem;"></span>
+      {% if research_queries %}
+      <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">Research-fixture queries need the join-crossover tables on the shadow DB: <code>python benchmarks/join_crossover/setup.py --preset medium --seed 42</code></p>
+      {% endif %}
     </div>
   </form>
 </div>
@@ -65,6 +78,7 @@
             <span class="tag badge-stock badge-stock-in">✓ Yes</span>
             {% else %}
             <span class="tag badge-stock badge-stock-out">✗ No</span>
+            {% if e.error %}<div style="font-size: 0.75rem; color: var(--text-muted);">{{ e.status }}: {{ e.error }}</div>{% endif %}
             {% endif %}
           </td>
           <td style="font-family: var(--font-mono); font-weight: 700; color: {% if e.speedup and e.speedup > 1.0 %}var(--success){% else %}var(--text-muted){% endif %};">

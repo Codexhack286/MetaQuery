@@ -56,7 +56,7 @@
 
 <div class="card" style="margin-top: 2rem;">
   <h2>Checkout</h2>
-  <p>Place order executes a 5-write atomic PostgreSQL transaction across orders, line items, payments, customer balances, and warehouse inventory.</p>
+  <p>Place order executes one atomic PostgreSQL transaction across orders, order items, inventory, totals, and payments — all writes commit or roll back together.</p>
 
   <form method="post" action="/checkout">
     <div class="form-grid">
