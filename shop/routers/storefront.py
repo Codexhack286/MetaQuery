@@ -9,6 +9,22 @@ from shop.db import get_conn
 router = APIRouter()
 templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates")
 
+CATEGORY_EMOJI = {
+    "Electronics": "🔌",
+    "Home": "🛋️",
+    "Kitchen": "🍳",
+    "Books": "📚",
+    "Sports": "⚽",
+    "Toys": "🧸",
+    "Garden": "🌱",
+    "Clothing": "👕",
+    "Beauty": "💄",
+    "Grocery": "🛒",
+    "Office": "📎",
+    "Pets": "🐾",
+}
+DEFAULT_EMOJI = "📦"
+
 
 @router.get("/products", response_class=HTMLResponse)
 async def product_grid(request: Request, q: str = "", category: str = "", conn=Depends(get_conn)):  # noqa: B008
@@ -26,7 +42,14 @@ async def product_grid(request: Request, q: str = "", category: str = "", conn=D
     return templates.TemplateResponse(
         request,
         "products.html",
-        {"rows": rows, "q": q, "category": category, "cats": [c[0] for c in cats]},
+        {
+            "rows": rows,
+            "q": q,
+            "category": category,
+            "cats": [c[0] for c in cats],
+            "emoji": CATEGORY_EMOJI,
+            "default_emoji": DEFAULT_EMOJI,
+        },
     )
 
 
@@ -48,5 +71,11 @@ async def product_detail(request: Request, product_id: int, conn=Depends(get_con
         )
     ).fetchall()
     return templates.TemplateResponse(
-        request, "product_detail.html", {"p": row, "reviews": [r[0] for r in revs]}
+        request,
+        "product_detail.html",
+        {
+            "p": row,
+            "reviews": [r[0] for r in revs],
+            "emoji": CATEGORY_EMOJI.get(row[3], DEFAULT_EMOJI),
+        },
     )

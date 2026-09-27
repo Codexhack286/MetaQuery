@@ -20,6 +20,20 @@ def _get_cart(request: Request) -> dict[str, int]:
     return {str(k): int(v) for k, v in cart.items()}
 
 
+async def _checkout_form_context(conn):
+    customers = await (
+        await conn.execute("SELECT customer_id, name FROM customers ORDER BY customer_id LIMIT 200")
+    ).fetchall()
+    addresses = await (
+        await conn.execute(
+            "SELECT a.address_id, a.city, c.name FROM addresses a "
+            "JOIN customers c ON c.customer_id = a.customer_id "
+            "ORDER BY a.address_id LIMIT 200"
+        )
+    ).fetchall()
+    return customers, addresses
+
+
 async def _resolve_cart(conn, cart: dict[str, int]):
     if not cart:
         return [], 0.0
@@ -56,12 +70,38 @@ async def cart_add(request: Request):
     return RedirectResponse(url="/cart", status_code=303)
 
 
+@router.post("/cart/update")
+async def cart_update(request: Request):
+    form = await request.form()
+    product_id = str(int(form["product_id"]))
+    qty = int(form.get("qty", 1))
+    cart = _get_cart(request)
+    if qty <= 0:
+        cart.pop(product_id, None)
+    else:
+        cart[product_id] = qty
+    request.session["cart"] = cart
+    return RedirectResponse(url="/cart", status_code=303)
+
+
+@router.post("/cart/remove")
+async def cart_remove(request: Request):
+    form = await request.form()
+    cart = _get_cart(request)
+    cart.pop(str(int(form["product_id"])), None)
+    request.session["cart"] = cart
+    return RedirectResponse(url="/cart", status_code=303)
+
+
 @router.get("/cart", response_class=HTMLResponse)
 async def cart_view(request: Request, conn=Depends(get_conn)):  # noqa: B008
     cart = _get_cart(request)
     lines, total = await _resolve_cart(conn, cart)
+    customers, addresses = await _checkout_form_context(conn)
     return templates.TemplateResponse(
-        request, "cart.html", {"lines": lines, "total": total, "error": None}
+        request,
+        "cart.html",
+        {"lines": lines, "total": total, "error": None, "customers": customers, "addresses": addresses},
     )
 
 
@@ -76,14 +116,22 @@ async def checkout(request: Request, conn=Depends(get_conn)):  # noqa: B008
     except InsufficientStockError as e:
         shop_metrics.checkout_failures_total.labels("insufficient_stock").inc()
         lines, total = await _resolve_cart(conn, cart)
+        customers, addresses = await _checkout_form_context(conn)
         return templates.TemplateResponse(
-            request, "cart.html", {"lines": lines, "total": total, "error": str(e)}, status_code=400
+            request,
+            "cart.html",
+            {"lines": lines, "total": total, "error": str(e), "customers": customers, "addresses": addresses},
+            status_code=400,
         )
     except ValueError as e:
         shop_metrics.checkout_failures_total.labels("bad_request").inc()
         lines, total = await _resolve_cart(conn, cart)
+        customers, addresses = await _checkout_form_context(conn)
         return templates.TemplateResponse(
-            request, "cart.html", {"lines": lines, "total": total, "error": str(e)}, status_code=400
+            request,
+            "cart.html",
+            {"lines": lines, "total": total, "error": str(e), "customers": customers, "addresses": addresses},
+            status_code=400,
         )
     shop_metrics.checkout_duration_seconds.observe(time.perf_counter() - started)
     shop_metrics.orders_placed_total.inc()

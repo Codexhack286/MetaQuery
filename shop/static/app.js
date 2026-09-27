@@ -44,6 +44,60 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Live catalog search (progressive enhancement over the plain form submit)
+  const searchInput = document.getElementById("live-search");
+  if (searchInput && document.querySelector(".product-grid")) {
+    let timer = null;
+    let seq = 0;
+    searchInput.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        const mySeq = ++seq;
+        const params = new URLSearchParams(window.location.search);
+        params.set("q", searchInput.value);
+        if (!searchInput.value) params.delete("q");
+        try {
+          const res = await fetch("/products?" + params.toString());
+          if (!res.ok) return;
+          const html = await res.text();
+          if (mySeq !== seq) return;
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const fresh = doc.querySelector(".product-grid");
+          const current = document.querySelector(".product-grid");
+          if (fresh && current) current.replaceWith(fresh);
+          window.history.replaceState(null, "", "/products?" + params.toString());
+        } catch (err) {
+          console.error("Live search error:", err);
+        }
+      }, 300);
+    });
+  }
+
+  // Optimize run progress (multi-second shadow validation)
+  const optimizeForm = document.querySelector('form[action="/optimize/run"]');
+  if (optimizeForm) {
+    optimizeForm.addEventListener("submit", () => {
+      const btn = document.getElementById("optimize-run-btn");
+      const status = document.getElementById("optimize-status");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Validating…";
+      }
+      if (status) {
+        const started = Date.now();
+        status.textContent = "Running candidates on shadow DB…";
+        const tick = setInterval(() => {
+          if (!document.body.contains(status)) {
+            clearInterval(tick);
+            return;
+          }
+          status.textContent =
+            "Running candidates on shadow DB… " + Math.round((Date.now() - started) / 1000) + "s";
+        }, 1000);
+      }
+    });
+  }
+
   // Quantity Stepper support
   document.querySelectorAll(".qty-stepper").forEach((stepper) => {
     const input = stepper.querySelector("input[name='qty']");

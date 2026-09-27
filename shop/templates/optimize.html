@@ -25,7 +25,8 @@
         <option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }}</option>
         {% endfor %}
       </select>
-      <button class="btn" type="submit">Run shadow validation</button>
+      <button class="btn" type="submit" id="optimize-run-btn">Run shadow validation</button>
+      <span id="optimize-status" role="status" style="margin-left: 0.75rem;"></span>
     </div>
   </form>
 </div>

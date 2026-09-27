@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Request
@@ -27,4 +28,11 @@ async def analytics(request: Request, conn=Depends(get_conn)):  # noqa: B008
                 "chart_json": json.dumps([[str(c) for c in r] for r in rows][:20], default=str),
             }
         )
-    return templates.TemplateResponse(request, "analytics.html", {"sections": sections})
+    return templates.TemplateResponse(
+        request,
+        "analytics.html",
+        {
+            "sections": sections,
+            "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        },
+    )
