@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "adaptivedb"
 version = "0.1.0"
-description = "ML-Driven, Risk-Aware Meta-Optimizer for Distributed Data Infrastructure"
+description = "MetaQuery: risk-aware autonomous optimization of data infrastructure (AdaptiveDB research module + AdaptiveShop demo application)"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

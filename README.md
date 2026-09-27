@@ -1,8 +1,11 @@
-# AdaptiveDB 🧠⚡
+# MetaQuery 🧠⚡
 
-> **ML-Driven, Risk-Aware Meta-Optimizer for Distributed Data Infrastructure**
+> **Risk-aware autonomous optimization of data infrastructure, demonstrated on a live store**
 
-AdaptiveDB is a research system that operates as an **asynchronous control loop** alongside a standard DBMS. It does **not** replace the native query optimizer. Instead, it learns *when* optimization is worth performing, *which* optimization layer to target, validates candidates in a shadow path, and promotes only changes whose net downstream benefit exceeds their optimization overhead.
+MetaQuery has two layers:
+
+- **AdaptiveDB** (research module, `adaptivedb/`) — an ML-driven, risk-aware meta-optimizer that operates as an **asynchronous control loop** alongside a standard DBMS. It does **not** replace the native query optimizer. Instead, it learns *when* optimization is worth performing, *which* optimization layer to target, validates candidates in a shadow path, and promotes only changes whose net downstream benefit exceeds their optimization overhead.
+- **AdaptiveShop** (application layer, `shop/`) — a full-featured e-commerce web app on normalized PostgreSQL that gives the optimizer realistic transactional and analytical workloads to observe (see [AdaptiveShop](#adaptiveshop)).
 
 ```
 Application SQL
@@ -10,7 +13,7 @@ Application SQL
        ▼
 ┌─────────────────────┐
 │  Native DBMS Path   │  ← Fast path: always runs natively
-│  (PostgreSQL 16/17) │
+│  (PostgreSQL 17)   │
 └────────┬────────────┘
          │ Telemetry
          ▼
