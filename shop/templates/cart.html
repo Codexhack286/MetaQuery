@@ -15,27 +15,40 @@
 
 <div class="table-container">
   <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Product</th>
-        <th>Unit Price</th>
-        <th>Qty</th>
-        <th>Line Total</th>
-      </tr>
-    </thead>
-    <tbody>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product</th>
+          <th>Unit Price</th>
+          <th>Qty</th>
+          <th>Line Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
       {% for l in lines %}
       <tr>
         <td style="font-family: var(--font-mono); color: var(--text-dim);">#{{ l.product_id }}</td>
         <td><strong><a href="/products/{{ l.product_id }}">{{ l.name }}</a></strong></td>
         <td>${{ "%.2f" | format(l.price | float) if l.price is number or (l.price | string | float) else l.price }}</td>
-        <td><span class="tag">{{ l.qty }}</span></td>
+        <td>
+          <form method="post" action="/cart/update" style="display: flex; gap: 0.4rem; align-items: center; margin: 0;">
+            <input type="hidden" name="product_id" value="{{ l.product_id }}">
+            <input type="number" name="qty" value="{{ l.qty }}" min="0" style="width: 64px;">
+            <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+          </form>
+        </td>
         <td style="font-family: var(--font-mono); font-weight: 700; color: #fff;">${{ "%.2f" | format(l.line_total | float) if l.line_total is number or (l.line_total | string | float) else l.line_total }}</td>
+        <td>
+          <form method="post" action="/cart/remove" style="margin: 0;">
+            <input type="hidden" name="product_id" value="{{ l.product_id }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Remove</button>
+          </form>
+        </td>
       </tr>
       {% else %}
       <tr>
-        <td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+        <td colspan="6" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
           Your cart is empty.
         </td>
       </tr>
@@ -61,12 +74,20 @@
   <form method="post" action="/checkout">
     <div class="form-grid">
       <label>
-        Customer ID
-        <input type="number" name="customer_id" value="1" min="1" required>
+        Customer
+        <select name="customer_id" required>
+          {% for c in customers %}
+          <option value="{{ c[0] }}">#{{ c[0] }} — {{ c[1] }}</option>
+          {% endfor %}
+        </select>
       </label>
       <label>
-        Address ID
-        <input type="number" name="address_id" value="1" min="1" required>
+        Shipping address
+        <select name="address_id" required>
+          {% for a in addresses %}
+          <option value="{{ a[0] }}">#{{ a[0] }} — {{ a[1] }} ({{ a[2] }})</option>
+          {% endfor %}
+        </select>
       </label>
     </div>
     <div style="margin-top: 1rem; width: 100%;">

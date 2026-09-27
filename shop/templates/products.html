@@ -12,7 +12,7 @@
 <div class="card">
   <form method="get" action="/products" style="margin: 0;">
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; width: 100%; align-items: center;">
-      <input type="text" name="q" placeholder="Search products..." value="{{ q }}" style="flex: 1; min-width: 200px;">
+      <input type="text" id="live-search" name="q" placeholder="Search products..." value="{{ q }}" style="flex: 1; min-width: 200px;" autocomplete="off">
       <select name="category">
         <option value="">All categories</option>
         {% for c in cats %}
@@ -30,7 +30,7 @@
 <div class="product-grid">
   {% for r in rows %}
   <div class="product-card">
-    <div class="product-thumb">📦</div>
+    <div class="product-thumb">{{ emoji.get(r[3], default_emoji) }}</div>
     <div class="product-card-body">
       <div class="product-meta">
         <span class="tag">{{ r[3] }}</span>
