@@ -553,6 +553,19 @@ All 9 join sweeps + shop sweep re-ran fresh: 262 rows / 96 promoted (down from 1
 
 Enrichment requirement satisfied: baseline-relative + plan-shape features now exist in rows with a clean leakage story (all pre-validation). Cleared for Phase 3 offline bake-off on v4. Shop/scan/mis heuristic rows without plans remain valid with null enrichment fields.
 
+## 2026-10-04: Paper/demo figures (`experiments/make_figures.py`)
+
+Six self-contained HTML figures in `experiments/results/figures/` (gitignored; regenerate with `uv run python experiments/make_figures.py`), all from saved results, no Docker:
+
+1. Speedup-vs-selectivity (9 seed lines, 3 sizes) — replication + fade-with-rows trend.
+2. Estimate-vs-measured scatter (est_cost_ratio vs measured speedup, promoted/rejected) — FN quadrant populated.
+3. Amortization curves (5 measured trials, break-even marker ≈16 reps).
+4. Overhead donut (saved vs selective-validation vs sunk broad-validation).
+5. Gate funnel per workload (incl. 0-promotion controls).
+6. Feature-signal MI bars from the v4 analysis.
+
+T4/T5 per-rep savings in figure 3 use exact archived values (23.903, 21.867 ms/rep); T1–T3 from console logs as previously recorded. No invented numbers: every plotted point traces to a saved file.
+
 ## 2026-10-04: Phase 2 gate formalism (`docs/gate_decision_formalism.md`)
 
 Decision rule frozen in writing (no code changes): `EV(search) = max_c
