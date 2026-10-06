@@ -528,6 +528,19 @@ Template IDs collided across same-stem files: scan/misestimation/T3 heuristic ru
 
 Signal exists but is coarse: est-cost inversion + candidate-kind + selectivity/template identity. Missing and needed before modeling: **baseline-relative features** (candidate est vs native est — requires baseline fields in trace rows, currently absent) and **plan-shape features** (join depth, scan types via `PlanFeatureExtractor` on saved EXPLAIN JSON, currently unsaved). Recommendation: one enrichment pass (extend builder rows + re-run sweeps capturing EXPLAIN JSON) before Phase 3 — estimated +1–2 days Docker work. Do NOT train on v3-as-is beyond bandit baselines that need only these coarse features.
 
+## 2026-10-04: Phase 2 gate formalism (`docs/gate_decision_formalism.md`)
+
+Decision rule frozen in writing (no code changes): `EV(search) = max_c
+[P(improve) × E[savings] × E[reps] − E[validation]] − risk`, SEARCH iff EV
+> margin. Recurrence estimated as frequency × regime lifetime (drift-fed;
+  configured horizon until Phase 4). Each validation framed as purchased
+information with a stopping rule; worked example reproduces the measured
+break-even of 16. Phase 3 label frozen as realized-net-positive with
+pre-validation-only features; comparison metric is total realized net
+benefit on held-out templates vs static/planner-cost policies. Open
+parameters (margin, risk weights, lifetime estimator) explicitly deferred
+to Phase 3 calibration — tuning them here would be leakage.
+
 ## 2026-09-23: AdaptiveShop application
 
 ### What was built
