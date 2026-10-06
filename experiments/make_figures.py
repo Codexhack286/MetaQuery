@@ -190,16 +190,55 @@ FIGURES = {
 }
 
 
+DASHBOARD_TITLE = "MetaQuery — evidence figures (all generated, all from saved results)"
+
+SECTION_NOTES = {
+    "1-speedup-vs-selectivity": "Nested-loop speedup vs native per fixture size/seed. Advantage fades with row count; stays above parity at 25%.",
+    "2-estimate-vs-measured": "Each point is one traced candidate. Promoted points in the planner-says-worse half are the false-negative phenomenon.",
+    "3-amortization": "Cumulative net benefit per measured trial (selective join). Break-even ≈16 reps; short windows stay negative.",
+    "4-overhead-breakdown": "Mean 20-rep window: query time saved vs validation that pays off vs sunk rejected-candidate validation.",
+    "5-gate-funnel": "Selectivity in action: most observed queries never reach validation; controls promote nothing.",
+    "6-feature-signal": "Mutual information vs promoted. Estimated cost is anti-predictive (see research log Phase 1).",
+}
+
+
+def write_dashboard(figs: dict[str, object], path: Path) -> None:
+    from plotly.io import to_html
+
+    parts = [
+        "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+        f"<title>{DASHBOARD_TITLE}</title>"
+        "<style>body{font-family:Inter,sans-serif;max-width:1100px;margin:auto;padding:24px;}"
+        "section{margin-bottom:48px;}h2{margin-bottom:4px;}p.note{color:#555;}</style>"
+        "</head><body>",
+        f"<h1>{DASHBOARD_TITLE}</h1>",
+        "<p>Regenerate with <code>uv run python experiments/make_figures.py</code>. "
+        "Every point traces to a saved result file; see research log for provenance.</p>",
+    ]
+    for name in FIGURES:
+        fig = figs[name]
+        parts.append(f"<section><h2>{name}</h2><p class='note'>{SECTION_NOTES[name]}</p>")
+        parts.append(to_html(fig, include_plotlyjs="cdn", full_html=False))
+        parts.append("</section>")
+    parts.append("</body></html>")
+    path.write_text("\n".join(parts), encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--outdir", type=Path, default=RESULTS / "figures")
     args = parser.parse_args()
     args.outdir.mkdir(parents=True, exist_ok=True)
+    figs = {}
     for name, fn in FIGURES.items():
         fig = fn()
+        figs[name] = fig
         path = args.outdir / f"{name}.html"
         fig.write_html(str(path), include_plotlyjs="cdn")
         print(f"wrote {path} ({len(fig.data)} traces)")
+    dashboard = args.outdir / "index.html"
+    write_dashboard(figs, dashboard)
+    print(f"wrote {dashboard} ({len(figs)} figures combined)")
 
 
 if __name__ == "__main__":
