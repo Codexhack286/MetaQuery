@@ -25,6 +25,7 @@ benchmarks/tpcds/data/
 # Experiment results (raw)
 experiments/results/
 mlruns/
+.superpowers/runs/
 
 # Logs
 logs/
