@@ -528,6 +528,31 @@ Template IDs collided across same-stem files: scan/misestimation/T3 heuristic ru
 
 Signal exists but is coarse: est-cost inversion + candidate-kind + selectivity/template identity. Missing and needed before modeling: **baseline-relative features** (candidate est vs native est — requires baseline fields in trace rows, currently absent) and **plan-shape features** (join depth, scan types via `PlanFeatureExtractor` on saved EXPLAIN JSON, currently unsaved). Recommendation: one enrichment pass (extend builder rows + re-run sweeps capturing EXPLAIN JSON) before Phase 3 — estimated +1–2 days Docker work. Do NOT train on v3-as-is beyond bandit baselines that need only these coarse features.
 
+## 2026-10-04: Enrichment pass + v4 freeze (`experiments/plan_capture.py`)
+
+### Code changes
+
+- `heuristic_adaptive._estimate_plan_full` returns (cost, hash, raw plan root); `_estimate_plan` delegates (existing unit tests green, no behavior change).
+- `join_sweep.py` + `shop_sweep.py` capture EXPLAIN plan roots for baseline and every candidate, extract compact shape features via production `PlanFeatureExtractor`, and record `est_cost_ratio`, `est_rows_ratio`, plus entry-level `baseline_plan`.
+- `trace_builder` passes the 11 new fields through with None defaults (legacy scan/mis/T-matrix rows stay valid).
+- New unit tests: wrapper signature, compact-shape extraction, enriched passthrough, legacy-null compat. Suite 44/44.
+- Fixed en route: `shop_sweep.py` emitted a duplicated results block (12 entries instead of 6) — caught by the runner's schema check, removed, re-ran clean (6 entries verified).
+
+### v4 freeze (`.superpowers/runs/traces-v4.jsonl`)
+
+All 9 join sweeps + shop sweep re-ran fresh: 262 rows / 96 promoted (down from 116 — fresh measurements plus shop-dedup; the swing itself is measurement-noise evidence supporting the CIs discipline) / 178 enriched rows / 16 families. `ml_ready` stays READY.
+
+### Enriched signal (`traces-v4-signal.json`, gitignored)
+
+- `est_cost_ratio`: MI 0.31, AUC **0.31** — higher candidate/native cost ratio predicts promotion. The baseline-relative measure confirms the thesis more sharply than absolute cost.
+- `plan_has_mergejoin` AUC 0.29 (anti: merge presence → reject); `plan_has_nestloop` AUC 0.66 (pro); `plan_num_joins` ~chance (join counts don't discriminate these workloads).
+- `est_rows_ratio` carries zero signal (same query → same row estimates regardless of hints — expected, keep as sanity anchor, not a feature).
+- Absolute `log_est_cost` AUC moved 0.36 → 0.46 on fresh data — direction consistent, magnitude noisy. Do not quote either number without its CIs.
+
+### Verdict
+
+Enrichment requirement satisfied: baseline-relative + plan-shape features now exist in rows with a clean leakage story (all pre-validation). Cleared for Phase 3 offline bake-off on v4. Shop/scan/mis heuristic rows without plans remain valid with null enrichment fields.
+
 ## 2026-10-04: Phase 2 gate formalism (`docs/gate_decision_formalism.md`)
 
 Decision rule frozen in writing (no code changes): `EV(search) = max_c

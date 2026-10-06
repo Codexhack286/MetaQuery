@@ -29,6 +29,9 @@ def build_traces(result_files: list[Path], out_path: Path) -> dict:
                     measured = cand.get("measured_ms", 0.0)
                     measured_val = measured if measured is not None else 0.0
                     benefit_raw = cand.get("net_benefit_ms", 0.0)
+                    # Baseline-relative + plan-shape enrichment (may be absent
+                    # in older files — None preserves backward compat).
+                    plan = cand.get("plan", {}) or {}
                     row = {
                         # Namespace by parent dir: same-stem files in different
                         # result dirs (e.g. scan vs misestimation heuristic
@@ -46,6 +49,17 @@ def build_traces(result_files: list[Path], out_path: Path) -> dict:
                         "promoted": is_promoted,
                         "validation_ms": entry.get("validation_overhead_ms", 0.0),
                         "net_benefit_ms": benefit_raw if benefit_raw is not None else 0.0,
+                        "baseline_cost": entry.get("baseline_cost"),
+                        "baseline_ms": entry.get("baseline_ms"),
+                        "est_cost_ratio": cand.get("est_cost_ratio"),
+                        "est_rows_ratio": cand.get("est_rows_ratio"),
+                        "plan_num_joins": plan.get("plan_num_joins"),
+                        "plan_has_hashjoin": plan.get("plan_has_hashjoin"),
+                        "plan_has_mergejoin": plan.get("plan_has_mergejoin"),
+                        "plan_has_nestloop": plan.get("plan_has_nestloop"),
+                        "plan_num_aggs": plan.get("plan_num_aggs"),
+                        "plan_num_sorts": plan.get("plan_num_sorts"),
+                        "plan_est_rows": plan.get("plan_est_rows"),
                     }
                     f.write(json.dumps(row) + "\n")
                     rows += 1

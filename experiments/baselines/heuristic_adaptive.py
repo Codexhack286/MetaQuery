@@ -51,7 +51,10 @@ def _result_hash(rows) -> str:
     ).hexdigest()
 
 
-def _estimate_plan(conn, sql: str, hint_set: HintSet | None = None) -> tuple[float, str]:
+def _estimate_plan_full(
+    conn, sql: str, hint_set: HintSet | None = None
+) -> tuple[float, str, dict]:
+    """Estimated cost, plan hash, and raw root plan dict (for feature extraction)."""
     commands = hint_set.to_local_set_commands() if hint_set else []
     with conn.transaction():
         for command in commands:
@@ -68,9 +71,16 @@ def _estimate_plan(conn, sql: str, hint_set: HintSet | None = None) -> tuple[flo
         return signature
 
     signature = plan_signature(root)
-    return float(root.get("Total Cost", 0.0)), hashlib.sha256(
-        json.dumps(signature, sort_keys=True).encode()
-    ).hexdigest()[:16]
+    return (
+        float(root.get("Total Cost", 0.0)),
+        hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()[:16],
+        root,
+    )
+
+
+def _estimate_plan(conn, sql: str, hint_set: HintSet | None = None) -> tuple[float, str]:
+    cost, plan_hash, _ = _estimate_plan_full(conn, sql, hint_set)
+    return cost, plan_hash
 
 
 def _run_query(conn, sql: str, hint_set: HintSet | None = None) -> tuple[float, int, str]:

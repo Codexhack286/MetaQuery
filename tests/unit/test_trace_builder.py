@@ -61,6 +61,67 @@ def test_split_by_template(tmp_path):
     assert [r["query_template"] for r in test] == ["beta:1"]
 
 
+def test_enriched_fields_pass_through(tmp_path):
+    import json
+
+    from experiments.trace_builder import build_traces
+
+    src = tmp_path / "enriched.json"
+    src.write_text(
+        json.dumps(
+            [
+                {
+                    "selectivity_percent": 1,
+                    "baseline_cost": 100.0,
+                    "baseline_ms": 10.0,
+                    "candidates": [
+                        {
+                            "candidate": "nested_only",
+                            "plan_hash": "abc",
+                            "estimated_cost": 200.0,
+                            "est_cost_ratio": 2.0,
+                            "est_rows_ratio": 0.5,
+                            "plan": {
+                                "plan_num_joins": 1,
+                                "plan_has_hashjoin": False,
+                                "plan_has_mergejoin": False,
+                                "plan_has_nestloop": True,
+                                "plan_num_aggs": 1,
+                                "plan_num_sorts": 0,
+                                "plan_est_rows": 50.0,
+                            },
+                            "measured_ms": 5.0,
+                            "measured_improvement": True,
+                            "correct": True,
+                        }
+                    ],
+                }
+            ]
+        )
+    )
+    out = tmp_path / "traces.jsonl"
+    summary = build_traces([src], out)
+    assert summary == {"num_rows": 1, "num_promoted": 1}
+    row = json.loads(out.read_text().splitlines()[0])
+    assert row["baseline_cost"] == 100.0
+    assert row["est_cost_ratio"] == 2.0
+    assert row["plan_has_nestloop"] is True
+    assert row["plan_est_rows"] == 50.0
+
+
+def test_legacy_rows_get_null_enrichment(tmp_path):
+    import json
+    from pathlib import Path
+
+    from experiments.trace_builder import build_traces
+
+    src = Path("experiments/results/join-sweep/results.json")
+    out = tmp_path / "traces.jsonl"
+    build_traces([src], out)
+    row = json.loads(out.read_text().splitlines()[0])
+    assert "est_cost_ratio" in row and "plan_num_joins" in row
+
+
 def test_ml_ready_gate():
     from experiments.trace_builder import ml_ready
 

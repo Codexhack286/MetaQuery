@@ -24,6 +24,8 @@ from sklearn.metrics import roc_auc_score
 JOIN_CANDIDATES = {"hash_only", "merge_only", "nested_only"}
 SCAN_CANDIDATES = {"index_only", "bitmap_only", "seq_only"}
 
+pd.set_option("future.no_silent_downcasting", True)
+
 
 def load_rows(traces: Path) -> pd.DataFrame:
     rows = [json.loads(line) for line in traces.read_text().splitlines() if line.strip()]
@@ -40,11 +42,35 @@ def load_rows(traces: Path) -> pd.DataFrame:
     df["is_default"] = (df["candidate"] == "default").astype(int)
     df["correct_int"] = df["correct"].astype(int)
     df["promoted_int"] = df["promoted"].astype(int)
+    for col in ("plan_has_hashjoin", "plan_has_mergejoin", "plan_has_nestloop"):
+        if col in df.columns:
+            df[col] = df[col].fillna(False).astype(bool)
+    if "plan_est_rows" in df.columns:
+        df["log_plan_est_rows"] = np.log10(
+            pd.to_numeric(df["plan_est_rows"], errors="coerce").fillna(1.0).clip(lower=1.0)
+        )
+    for col in ("est_cost_ratio", "est_rows_ratio", "plan_num_joins", "plan_num_aggs", "plan_num_sorts"):
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
     return df
 
 
 PRE_FEATURES = ["log_est_cost", "is_nested", "is_default", "correct_int"]
 CONTEXT_SPLITS = ["candidate_kind", "family"]
+
+# Enriched (sweep v4+) pre-validation features. Baseline-relative ratios and
+# plan-shape flags. Only defined on rows whose source captured EXPLAIN plans.
+ENRICHED_FEATURES = [
+    "est_cost_ratio",
+    "est_rows_ratio",
+    "plan_num_joins",
+    "plan_has_hashjoin",
+    "plan_has_mergejoin",
+    "plan_has_nestloop",
+    "plan_num_aggs",
+    "plan_num_sorts",
+    "log_plan_est_rows",
+]
 
 
 def auc_safe(y: pd.Series, s: pd.Series) -> float | None:
@@ -98,6 +124,33 @@ def analyze(df: pd.DataFrame) -> dict:
         "mean_log_est_promoted": round(float(est[y == 1].mean()), 3),
         "mean_log_est_rejected": round(float(est[y == 0].mean()), 3),
     }
+    # enriched subset: rows whose source captured EXPLAIN plans
+    enriched = df[df["plan_num_joins"].notna()].copy() if "plan_num_joins" in df.columns else df.iloc[0:0]
+    report["enriched"] = {
+        "n_rows": int(len(enriched)),
+        "n_promoted": int(enriched["promoted_int"].sum()) if len(enriched) else 0,
+        "features": {},
+    }
+    if len(enriched) and enriched["promoted_int"].nunique() == 2:
+        cols = [c for c in ENRICHED_FEATURES if c in enriched.columns]
+        mat = enriched[cols].copy()
+        for c in cols:
+            if mat[c].dtype == bool:
+                mat[c] = mat[c].astype(float)
+            mat[c] = mat[c].fillna(mat[c].median() if mat[c].notna().any() else 0.0)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            mi = mutual_info_classif(
+                mat.to_numpy(dtype=float),
+                enriched["promoted_int"].to_numpy(),
+                discrete_features=False,
+                random_state=42,
+            )
+        for name, score in zip(cols, mi, strict=True):
+            report["enriched"]["features"][name] = {
+                "mutual_info": round(float(score), 4),
+                "auc": auc_safe(enriched["promoted_int"], mat[name]),
+            }
     return report
 
 
