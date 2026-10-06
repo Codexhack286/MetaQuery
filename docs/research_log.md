@@ -564,7 +564,7 @@ Six self-contained HTML figures in `experiments/results/figures/` (gitignored; r
 5. Gate funnel per workload (incl. 0-promotion controls).
 6. Feature-signal MI bars from the v4 analysis.
 
-T4/T5 per-rep savings in figure 3 use exact archived values (23.903, 21.867 ms/rep); T1–T3 from console logs as previously recorded. No invented numbers: every plotted point traces to a saved file.
+T4/T5 per-rep savings in figure 3 use exact archived values (23.903, 21.867 ms/rep); T1–T3 from console logs as previously recorded. No invented numbers: every plotted point traces to a saved file. The six figures are additionally combined into `experiments/results/figures/index.html` (with per-figure honest captions) on every generator run.
 
 ## 2026-10-04: Phase 2 gate formalism (`docs/gate_decision_formalism.md`)
 
