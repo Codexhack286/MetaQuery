@@ -507,6 +507,27 @@ Promotion confirmed from archived per-query JSONs (`.superpowers/runs/matrix-tri
 - Final DB state holds the large seed-43 fixture on both instances.
 - Next per plan: Phase 1 feature-signal check on v3 (offline, no Docker), then the expected-value gate formalism.
 
+## 2026-10-04: Phase 1 feature-signal check (`experiments/analyze_traces.py`)
+
+### Method
+
+Mutual information + univariate ROC AUC of pre-validation features vs the promoted label on v3 (262 rows, base rate 0.443), overall and per family. Post-validation fields (measured latency/rows/hash, net benefit) excluded by an assertion guardrail — they cannot be model inputs.
+
+### Results (`experiments/results/traces-v3-signal.json`, gitignored — numbers below are the record)
+
+- `log_est_cost`: MI 0.386 (strongest), AUC **0.357** — significantly *below* 0.5, i.e. estimated cost is **anti-predictive**: lower estimates associate with promotion, higher estimates with rejection. Promoted rows average log-est 3.67 vs 4.59 rejected. This is quantitative support for the thesis: planner cost ranking misleads in both directions (rejects good nested candidates, prefers costly merge plans that never promote).
+- `is_nested`: MI 0.078, AUC 0.648 — modest positive signal; nested-only promotes at every swept selectivity ≤25% (nested promo rate 1.0 in all join-sweep families; 0.46 in legacy `results` which includes 50–100% where it correctly fails).
+- `is_default`, `correct`: AUC 0.58 each — near-noise (most rows correct anyway).
+- Measured latency AUC 0.35 reported for context only (post-validation, ineligible).
+
+### Incidental find (fixed same session)
+
+Template IDs collided across same-stem files: scan/misestimation/T3 heuristic runs all shared `heuristic_adaptive`, and shop-sweep shared `results` with the legacy join sweep — a held-out "template" split on stems would have leaked. `build_traces` now namespaces templates by parent dir (`join-sweep/small-seed42:1`); v3 re-frozen to 16 clean families; split verified (239 train / 23 test). Existing unit tests still pass unchanged.
+
+### Verdict: GO with enrichment
+
+Signal exists but is coarse: est-cost inversion + candidate-kind + selectivity/template identity. Missing and needed before modeling: **baseline-relative features** (candidate est vs native est — requires baseline fields in trace rows, currently absent) and **plan-shape features** (join depth, scan types via `PlanFeatureExtractor` on saved EXPLAIN JSON, currently unsaved). Recommendation: one enrichment pass (extend builder rows + re-run sweeps capturing EXPLAIN JSON) before Phase 3 — estimated +1–2 days Docker work. Do NOT train on v3-as-is beyond bandit baselines that need only these coarse features.
+
 ## 2026-09-23: AdaptiveShop application
 
 ### What was built

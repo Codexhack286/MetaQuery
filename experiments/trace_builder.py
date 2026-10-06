@@ -30,7 +30,12 @@ def build_traces(result_files: list[Path], out_path: Path) -> dict:
                     measured_val = measured if measured is not None else 0.0
                     benefit_raw = cand.get("net_benefit_ms", 0.0)
                     row = {
-                        "query_template": str(src.stem) + ":" + str(sel),
+                        # Namespace by parent dir: same-stem files in different
+                        # result dirs (e.g. scan vs misestimation heuristic
+                        # runs, join-sweep vs shop-sweep results.json) are
+                        # distinct templates. split_by_template keys on the
+                        # part before ":" so this stays compatible.
+                        "query_template": f"{src.parent.name}/{src.stem}:{sel}",
                         "selectivity": sel,
                         "plan_hash": cand.get("plan_hash", ""),
                         "est_cost": cand.get("estimated_cost", 0.0),

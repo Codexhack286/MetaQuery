@@ -653,3 +653,17 @@ The evaluation should therefore answer both:
 and the more important question:
 
 > **Can MetaQuery determine when finding that better behavior is worth the cost?**
+
+---
+
+## 16. Evaluation Scope and Sequencing (decided 2026-10-04, kept for later phases)
+
+Primary claim: beat native PostgreSQL + static threshold on **net** benefit. Stretch claims handled without full reproductions:
+
+- **Fastest-Found reference (nearly free):** sweeps already exhaust the bounded candidate space, so report "MetaQuery recovers X% of available improvement" against this oracle. This is Lero's own yardstick and costs no extra compute.
+- **Published-numbers comparison:** cite Lero/Bao reported speedups alongside ours with explicit "different workloads, not head-to-head" framing. Zero compute.
+- **Full Bao/Lero reproduction:** explicitly opted OUT unless a venue demands it (weeks of fragile work: training pipelines, GPU needs, pg_hint_plan surgery). Scope on request only.
+
+Phase 3 scoreboard (when reached): native, static, planner-cost-only, MetaQuery-heuristic, MetaQuery-learned, Fastest-Found.
+
+Rough part-time time sketch: Phase 1 feature signal 0.5-1 day (+1-2 if plan-feature enrichment needed); Phase 2 formalism 0.5 day; Phase 3 bake-off 1-3 days; Phase 4 safety 3-7 days; Phase 5 online pilot 2-4 days; Phase 6 eval + writeup 1-2 weeks (TPC-H data-gen dominates).
