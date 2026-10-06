@@ -488,6 +488,25 @@ Promotion confirmed from archived per-query JSONs (`.superpowers/runs/matrix-tri
 
 `.superpowers/runs/traces-2026-09-23-v2.jsonl` (4 sweeps at 5 trials + old results + T3/T4/T5 heuristic files): 130 rows / 52 promoted / 25 selectivity-cells. `ml_ready(52, 25, 5)` → **READY**. Caveats carried forward, not erased: T1/T2 full per-query JSONs remain unrecoverable (summaries only); sweep baselines are n=1; end-to-end net stays negative (amortization thesis, not one-shot-win thesis). The gate opening permits ML opportunity-ranking work scoped to "worth validating or not" — it does not bless direct plan prediction, and any model still needs the held-out template split per the research context.
 
+## 2026-10-04: Phase 0 trace expansion (v3 freeze)
+
+### New cells
+
+- Five new join-crossover sweeps at 5 trials (small seeds 43/44, medium 44/45, large seed 43 with 1/10/25%): nested-only 1% speedups 7.77x, 9.38x, 3.01x, 3.02x, 3.71x. False-negative pattern (estimated-worse, measured-better, correct) holds in **all** new cells at **every** selectivity swept — now 20/20 cells total across 4 seeds and 3 sizes.
+- New template family: `experiments/shop_sweep.py` evaluates all 6 AdaptiveShop analytics queries × 7 hint sets (join + scan strategies) with 3 trials each → 42 rows. Output envelope matches `join_sweep.py` so the trace builder ingests it unchanged.
+- Harvested existing full-path outputs: scan-selectivity + misestimation heuristic runs (rejected candidates = negatives), T3/T4/T5 matrix heuristic files.
+
+### v3 freeze (`.superpowers/runs/traces-v3.jsonl`)
+
+262 rows / 116 promoted / 50 selectivity-cells across 5+ workload families (crossover-selective, crossover-broad, scan ×3, misestimation-correlated, shop-analytics ×6). `split_by_template` verified working (246 train / 16 test on held-out templates). `ml_ready(116, 50, 5)` → READY.
+
+### Honest limits
+
+- 262 rows is enough to *define and validate* the gate, thin for *training* anything beyond bandits/simple rankers — TPC-H/JOB families remain the path to ~500+.
+- Sweep baselines still n=1 per cell; T1/T2 full JSONs still missing (summaries only).
+- Final DB state holds the large seed-43 fixture on both instances.
+- Next per plan: Phase 1 feature-signal check on v3 (offline, no Docker), then the expected-value gate formalism.
+
 ## 2026-09-23: AdaptiveShop application
 
 ### What was built
