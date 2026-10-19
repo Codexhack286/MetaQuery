@@ -40,3 +40,58 @@ def test_hint_set_can_be_transaction_local():
     assert HintSet(enable_hashjoin=True).to_local_set_commands() == [
         "SET LOCAL enable_hashjoin = on;",
     ]
+
+
+def test_hint_set_expanded_knobs():
+    commands = HintSet(
+        enable_indexonlyscan=True,
+        enable_material=False,
+        max_parallel_workers_per_gather=4,
+        parallel_setup_cost=50.0,
+        cpu_tuple_cost=0.005,
+        effective_cache_size_kb=8388608,
+        enable_partitionwise_join=True,
+        enable_partitionwise_agg=True,
+    ).to_set_commands()
+
+    assert "SET enable_indexonlyscan = on;" in commands
+    assert "SET enable_material = off;" in commands
+    assert "SET max_parallel_workers_per_gather = 4;" in commands
+    assert "SET parallel_setup_cost = 50.0;" in commands
+    assert "SET cpu_tuple_cost = 0.005;" in commands
+    assert "SET effective_cache_size = '8388608kB';" in commands
+    assert "SET enable_partitionwise_join = on;" in commands
+    assert "SET enable_partitionwise_agg = on;" in commands
+
+
+def test_hint_searcher_generates_24_diverse_candidates():
+    from adaptivedb.candidate_search.hint_searcher import HintSearcher
+    from adaptivedb.opportunity.models import Opportunity
+
+    opp = Opportunity(
+        opportunity_id="opp_test",
+        query_pattern_id="pat_test",
+        normalized_query="SELECT 1",
+        avg_latency_ms=10.0,
+        frequency_per_min=60.0,
+    )
+    searcher = HintSearcher(settings=None)  # type: ignore[arg-type]
+    candidates = searcher._enumerate_hint_combinations(opp)
+
+    assert len(candidates) == 24
+    descriptions = [c.description for c in candidates]
+
+    # Verify each optimization group is represented
+    expected_prefixes = [
+        "join:",
+        "scan:",
+        "agg:",
+        "mem:",
+        "parallel:",
+        "cost:",
+        "compound:",
+        "baseline:native",
+    ]
+    for prefix in expected_prefixes:
+        assert any(d.startswith(prefix) for d in descriptions), f"Missing prefix {prefix}"
+

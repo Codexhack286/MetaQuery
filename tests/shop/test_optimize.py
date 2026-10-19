@@ -16,7 +16,7 @@ SHADOW_DSN = os.getenv(
 )
 
 
-@pytest.fixture(scope="module", autouse=True)
+@pytest.fixture(scope="module")
 def seeded():
     seed_db(DSN)
     seed_db(SHADOW_DSN)
@@ -35,7 +35,7 @@ def _counts():
 
 
 @pytest.mark.integration
-def test_optimize_verdict_and_primary_untouched():
+def test_optimize_verdict_and_primary_untouched(seeded):
     before = _counts()
     with TestClient(create_app()) as client:
         assert client.get("/optimize").status_code == 200
@@ -46,7 +46,7 @@ def test_optimize_verdict_and_primary_untouched():
 
 
 @pytest.mark.integration
-def test_picker_lists_research_fixture():
+def test_picker_lists_research_fixture(seeded):
     with TestClient(create_app()) as client:
         r = client.get("/optimize")
     assert r.status_code == 200
@@ -55,7 +55,7 @@ def test_picker_lists_research_fixture():
 
 
 @pytest.mark.integration
-def test_research_selective_promotes_live():
+def test_research_selective_promotes_live(seeded):
     before = _counts()
     with TestClient(create_app()) as client:
         r = client.post("/optimize/run", data={"query_id": "join_selective"})
@@ -65,7 +65,35 @@ def test_research_selective_promotes_live():
 
 
 @pytest.mark.integration
-def test_unknown_query_id_404():
+def test_unknown_query_id_404(seeded):
     with TestClient(create_app()) as client:
         r = client.post("/optimize/run", data={"query_id": "no_such_query"})
     assert r.status_code == 404
+
+
+def test_hint_sets_and_groups():
+    from shop.routers.optimize import HINT_SETS
+
+    assert len(HINT_SETS) == 24
+    assert "default (native)" in HINT_SETS
+    assert "join:hash-only" in HINT_SETS
+    assert "scan:index-only" in HINT_SETS
+    assert "agg:hash" in HINT_SETS
+    assert "mem:work-mem-256MB" in HINT_SETS
+    assert "parallel:workers-4" in HINT_SETS
+    assert "cost:ssd-random-page" in HINT_SETS
+    assert "compound:ssd-olap" in HINT_SETS
+
+    groups = {name.split(":")[0] for name in HINT_SETS if ":" in name}
+    assert groups == {"join", "scan", "agg", "mem", "parallel", "cost", "compound"}
+
+
+@pytest.mark.integration
+def test_picker_lists_scan_fixtures(seeded):
+    with TestClient(create_app()) as client:
+        r = client.get("/optimize")
+    assert r.status_code == 200
+    assert "scan_rare" in r.text
+    assert "scan_common" in r.text
+
+
