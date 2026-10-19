@@ -5,7 +5,7 @@
 <div class="panel-header">
   <div>
     <h1>Autonomous Optimizer Lab</h1>
-    <p>AdaptiveDB candidate plan evaluation running in an isolated shadow database.</p>
+    <p>AdaptiveDB evaluates <strong>24 optimization techniques</strong> across 8 PostgreSQL planner dimensions against an isolated shadow database.</p>
   </div>
 </div>
 
@@ -13,76 +13,142 @@
 
 <div class="card">
   <h2>Select Query Workload</h2>
-  <p>Evaluate optimizer SET candidates and correctness validation against shadow PostgreSQL replica.</p>
+  <p>Pick a query shape. Each shape has a different dominant bottleneck, so different optimization techniques will win.</p>
 
   <form method="post" action="/optimize/run" style="margin-top: 1rem;">
-    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-      <label for="query_id" style="margin: 0; min-width: 120px;">
-        Query ID:
-      </label>
-      <select id="query_id" name="query_id" style="min-width: 240px;">
-        <optgroup label="Shop workload (live store data)">
-        {% for q in queries %}
-        <option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }}</option>
-        {% endfor %}
-        </optgroup>
+    <div style="display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap;">
+      <div>
+        <label for="query_id" style="display:block; margin-bottom: 0.4rem; font-weight: 600;">Query ID:</label>
+        <select id="query_id" name="query_id" style="min-width: 280px;">
+          <optgroup label="🛒 Shop workload (live store data — join + aggregate heavy)">
+          {% for q in queries %}
+          <option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }}</option>
+          {% endfor %}
+          </optgroup>
+          {% if research_queries %}
+          <optgroup label="🔬 Research fixtures (synthetic — each targets one bottleneck)">
+          {% for q in research_queries %}
+          <option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }} — {{ q.fixture }}</option>
+          {% endfor %}
+          </optgroup>
+          {% endif %}
+        </select>
         {% if research_queries %}
-        <optgroup label="Research fixture (synthetic join data)">
-        {% for q in research_queries %}
-        <option value="{{ q.query_id }}"{% if result and result.query_id == q.query_id %} selected{% endif %}>{{ q.query_id }} — {{ q.fixture }}</option>
-        {% endfor %}
-        </optgroup>
+        <p style="margin-top: 0.5rem; font-size: 0.82rem; color: var(--text-muted);">
+          Join fixtures: <code>python benchmarks/join_crossover/setup.py --preset medium --seed 42</code><br>
+          Scan fixtures: <code>python benchmarks/scan_selectivity/setup.py</code>
+        </p>
         {% endif %}
-      </select>
-      <button class="btn" type="submit" id="optimize-run-btn">Run shadow validation</button>
-      <span id="optimize-status" role="status" style="margin-left: 0.75rem;"></span>
-      {% if research_queries %}
-      <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">Research-fixture queries need the join-crossover tables on the shadow DB: <code>python benchmarks/join_crossover/setup.py --preset medium --seed 42</code></p>
-      {% endif %}
+      </div>
+      <div style="margin-top: 1.7rem;">
+        <button class="btn" type="submit" id="optimize-run-btn">Run shadow validation</button>
+        <span id="optimize-status" role="status" style="margin-left: 0.75rem;"></span>
+      </div>
     </div>
   </form>
 </div>
 
 {% if result %}
+{# ── Verdict banner ───────────────────────────────────────────────────────── #}
 <div class="card" style="margin-top: 2rem;">
-  <h2>Verdict</h2>
-  <div class="verdict {% if 'PROMOTE' in result.verdict %}verdict-promote{% else %}verdict-reject{% endif %}">
+  <h2>Verdict — <code>{{ result.query_id }}</code> <small style="font-size:0.75rem; color: var(--text-muted);">({{ result.fixture }})</small></h2>
+  <div class="verdict {% if 'PROMOTE' in result.verdict %}verdict-promote{% elif 'ERROR' in result.verdict %}verdict-reject{% else %}verdict-reject{% endif %}"
+       style="font-size: 1.1rem; word-break: break-word;">
     {{ result.verdict }}
   </div>
 
-  <h2>Candidates — {{ result.query_id }}</h2>
-  <p>Safe plan exploration output from ShadowExecutor &amp; CorrectnessChecker:</p>
+  {# ── Winning techniques summary ─────────────────────────────────────────── #}
+  {% if result.contenders %}
+  <div style="margin-top: 1.5rem;">
+    <h3 style="margin-bottom: 0.75rem;">✅ Techniques that outperform native PostgreSQL optimizer</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+      {% for e in result.contenders | sort(attribute='latency') %}
+      <div style="background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3);
+                  border-radius: 8px; padding: 0.5rem 0.9rem; font-size: 0.88rem;">
+        <strong>{{ e.name }}</strong>
+        <span style="color: var(--success); margin-left: 0.5rem;">
+          −{{ "%.1f"|format((result.native.latency - e.latency) / [result.native.latency, 0.001]|max * 100) }}%
+        </span>
+        <span style="color: var(--text-muted); font-size: 0.78rem; margin-left: 0.3rem;">
+          {{ "%.2f"|format(e.latency) }} ms
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    <p style="margin-top: 0.8rem; font-size: 0.85rem; color: var(--text-muted);">
+      Native latency baseline: <strong>{{ "%.2f"|format(result.native.latency) }} ms</strong>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{# ── Full candidates table grouped by dimension ────────────────────────────── #}
+<div class="card" style="margin-top: 2rem;">
+  <h2>All Candidates by Optimization Dimension</h2>
+  <p style="color: var(--text-muted); font-size: 0.88rem;">
+    24 candidates across 8 PostgreSQL planner dimensions — green rows outperform native.
+  </p>
 
   <div class="table-container">
     <table>
       <thead>
         <tr>
+          <th>Group</th>
           <th>Candidate</th>
-          <th>SET commands</th>
+          <th>SET commands applied</th>
           <th>Latency (ms)</th>
+          <th>vs Native</th>
           <th>Rows</th>
           <th>Correct</th>
-          <th>Speedup</th>
           <th>Overhead (ms)</th>
         </tr>
       </thead>
       <tbody>
+        {% set native_lat = result.native.latency %}
         {% for e in result.evaluated %}
-        <tr>
-          <td><strong>{{ e.name }}</strong></td>
-          <td><code style="font-family: var(--font-mono); font-size: 0.8rem; color: #a5b4fc;">{{ e.cost_cmds | join("; ") }}</code></td>
-          <td style="font-family: var(--font-mono);">{{ "%.2f" | format(e.latency) if e.latency is not none else "n/a" }}</td>
+        {% set is_winner = e.correct and e.latency < native_lat and e.name != "default (native)" %}
+        <tr style="{% if is_winner %}background: rgba(52,211,153,0.07);{% endif %}">
+          <td>
+            <span style="font-size:0.78rem; font-weight:600; color: var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">
+              {{ e.group }}
+            </span>
+          </td>
+          <td>
+            <strong {% if is_winner %}style="color:var(--success);"{% endif %}>
+              {% if is_winner %}⚡ {% endif %}{{ e.name }}
+            </strong>
+          </td>
+          <td>
+            <code style="font-family: var(--font-mono); font-size: 0.78rem; color: #a5b4fc; word-break: break-all;">
+              {{ e.cost_cmds | join("; ") if e.cost_cmds else "— (native)" }}
+            </code>
+          </td>
+          <td style="font-family: var(--font-mono); {% if is_winner %}color:var(--success); font-weight:700;{% endif %}">
+            {{ "%.2f" | format(e.latency) if e.latency is not none else "n/a" }}
+          </td>
+          <td style="font-family: var(--font-mono); font-weight: 700;">
+            {% if e.name == "default (native)" %}
+              <span style="color: var(--text-muted);">baseline</span>
+            {% elif e.speedup is not none %}
+              {% if e.speedup > 0 %}
+                <span style="color: var(--success);">−{{ "%.1f"|format(e.speedup * 100) }}%</span>
+              {% elif e.speedup < 0 %}
+                <span style="color: var(--danger);">+{{ "%.1f"|format(e.speedup | abs * 100) }}%</span>
+              {% else %}
+                <span style="color: var(--text-muted);">≈ same</span>
+              {% endif %}
+            {% else %}
+              n/a
+            {% endif %}
+          </td>
           <td>{{ e.rows }}</td>
           <td>
             {% if e.correct %}
-            <span class="tag badge-stock badge-stock-in">✓ Yes</span>
+            <span class="tag badge-stock badge-stock-in">✓</span>
             {% else %}
-            <span class="tag badge-stock badge-stock-out">✗ No</span>
-            {% if e.error %}<div style="font-size: 0.75rem; color: var(--text-muted);">{{ e.status }}: {{ e.error }}</div>{% endif %}
+            <span class="tag badge-stock badge-stock-out">✗</span>
+            {% if e.error %}<div style="font-size: 0.72rem; color: var(--text-muted);">{{ e.status }}: {{ e.error[:60] }}</div>{% endif %}
             {% endif %}
-          </td>
-          <td style="font-family: var(--font-mono); font-weight: 700; color: {% if e.speedup and e.speedup > 1.0 %}var(--success){% else %}var(--text-muted){% endif %};">
-            {{ "%.3f" | format(e.speedup) if e.speedup is not none else "n/a" }}x
           </td>
           <td style="font-family: var(--font-mono);">{{ "%.1f" | format(e.overhead) if e.overhead is not none else "n/a" }}</td>
         </tr>
@@ -92,4 +158,10 @@
   </div>
 </div>
 {% endif %}
+
+<script>
+document.getElementById("optimize-run-btn").addEventListener("click", function() {
+  document.getElementById("optimize-status").textContent = "⏳ Running shadow validation…";
+});
+</script>
 {% endblock %}
