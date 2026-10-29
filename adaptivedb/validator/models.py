@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ValidationStatus(str, Enum):
+class ValidationStatus(StrEnum):
     PENDING = "pending"
+
     RUNNING = "running"
     PASSED = "passed"
     FAILED_CORRECTNESS = "failed_correctness"
@@ -27,15 +28,18 @@ class ValidationResult(BaseModel):
     baseline_latency_ms: float = 0.0
     baseline_rows: int = 0
     baseline_result_hash: str = ""
+    baseline_plan_hash: str = ""
 
     # Shadow (candidate)
     shadow_latency_ms: float = 0.0
     shadow_rows: int = 0
     shadow_result_hash: str = ""
+    shadow_plan_hash: str = ""
 
     # Derived
     measured_speedup: float = 0.0   # (baseline − shadow) / baseline
     is_correct: bool = False
+    is_same_plan: bool = False
     correctness_notes: str = ""
 
     # Overhead of the validation itself

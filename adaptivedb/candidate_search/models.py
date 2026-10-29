@@ -1,14 +1,14 @@
 """Candidate search data models."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class CandidateType(str, Enum):
+class CandidateType(StrEnum):
     HINT = "hint"
     EXECUTION_CONFIG = "execution_config"
     INDEX_RECOMMENDATION = "index_recommendation"
@@ -29,7 +29,7 @@ class HintSet(BaseModel):
       - Memory          : work_mem (hash joins, sorts, aggregates)
       - Cost model      : random_page_cost, seq_page_cost, cpu_tuple_cost,
                           cpu_index_tuple_cost, effective_cache_size_kb
-      - Partitioning    : enable_partitionwise_join, enable_partitionwise_agg
+      - Partitioning    : enable_partitionwise_join, enable_partitionwise_aggregate
     """
     # ── Scan strategy ──────────────────────────────────────────────────────
     enable_seqscan: bool | None = None
@@ -59,7 +59,7 @@ class HintSet(BaseModel):
     effective_cache_size_kb: int | None = None
     # ── Partitioning ───────────────────────────────────────────────────────
     enable_partitionwise_join: bool | None = None
-    enable_partitionwise_agg: bool | None = None
+    enable_partitionwise_aggregate: bool | None = None
 
     def to_set_commands(self) -> list[str]:
         """Convert to SET commands for PostgreSQL."""
@@ -94,4 +94,5 @@ class Candidate(BaseModel):
     config_overrides: dict[str, Any] = Field(default_factory=dict)
     description: str = ""
     search_iteration: int = 0
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+

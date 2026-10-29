@@ -51,7 +51,7 @@ def test_hint_set_expanded_knobs():
         cpu_tuple_cost=0.005,
         effective_cache_size_kb=8388608,
         enable_partitionwise_join=True,
-        enable_partitionwise_agg=True,
+        enable_partitionwise_aggregate=True,
     ).to_set_commands()
 
     assert "SET enable_indexonlyscan = on;" in commands
@@ -61,7 +61,58 @@ def test_hint_set_expanded_knobs():
     assert "SET cpu_tuple_cost = 0.005;" in commands
     assert "SET effective_cache_size = '8388608kB';" in commands
     assert "SET enable_partitionwise_join = on;" in commands
-    assert "SET enable_partitionwise_agg = on;" in commands
+    assert "SET enable_partitionwise_aggregate = on;" in commands
+
+
+def test_hint_set_local_commands_all_knobs():
+    local_cmds = HintSet(
+        enable_indexonlyscan=True,
+        enable_material=False,
+        max_parallel_workers_per_gather=4,
+        parallel_setup_cost=50.0,
+        cpu_tuple_cost=0.005,
+        effective_cache_size_kb=8388608,
+        enable_partitionwise_join=True,
+        enable_partitionwise_aggregate=True,
+    ).to_local_set_commands()
+
+    assert all(cmd.startswith("SET LOCAL ") for cmd in local_cmds)
+    assert "SET LOCAL enable_indexonlyscan = on;" in local_cmds
+    assert "SET LOCAL enable_material = off;" in local_cmds
+    assert "SET LOCAL max_parallel_workers_per_gather = 4;" in local_cmds
+    assert "SET LOCAL parallel_setup_cost = 50.0;" in local_cmds
+    assert "SET LOCAL cpu_tuple_cost = 0.005;" in local_cmds
+    assert "SET LOCAL effective_cache_size = '8388608kB';" in local_cmds
+    assert "SET LOCAL enable_partitionwise_join = on;" in local_cmds
+    assert "SET LOCAL enable_partitionwise_aggregate = on;" in local_cmds
+
+
+def test_shared_catalogue_consistency():
+    from adaptivedb.candidate_search.catalogue import (
+        CANDIDATE_GROUPS as CAT_GROUPS,
+    )
+    from adaptivedb.candidate_search.catalogue import (
+        CANDIDATE_TEMPLATES,
+    )
+    from adaptivedb.candidate_search.catalogue import (
+        HINT_SETS as CAT_HINTS,
+    )
+    from shop.routers.optimize import CANDIDATE_GROUPS as SHOP_GROUPS
+    from shop.routers.optimize import HINT_SETS as SHOP_HINTS
+
+    # 23 candidates + 1 baseline native = 24 entries
+
+    assert len(CANDIDATE_TEMPLATES) == 24
+    assert len(CAT_HINTS) == 24
+    assert len(CAT_GROUPS) == 24
+
+    # Both modules share the exact same catalogue objects (no duplicate definitions)
+    assert SHOP_HINTS is CAT_HINTS
+    assert SHOP_GROUPS is CAT_GROUPS
+
+    # Baseline is explicitly defined
+    assert "baseline:native" in CAT_HINTS
+    assert CAT_GROUPS["baseline:native"] == "baseline"
 
 
 def test_hint_searcher_generates_24_diverse_candidates():
@@ -94,4 +145,5 @@ def test_hint_searcher_generates_24_diverse_candidates():
     ]
     for prefix in expected_prefixes:
         assert any(d.startswith(prefix) for d in descriptions), f"Missing prefix {prefix}"
+
 

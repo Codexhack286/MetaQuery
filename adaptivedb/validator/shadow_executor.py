@@ -57,32 +57,36 @@ class ShadowExecutor:
 
         try:
             async with asyncio.timeout(self.settings.shadow.timeout_sec):
-                baseline_ms, baseline_rows, baseline_hash = await self._run_query(
+                baseline_ms, baseline_rows, baseline_hash, baseline_plan_hash = await self._run_query(
                     opportunity.normalized_query, hint_cmds=[]
                 )
                 hint_cmds = (
                     candidate.hint_set.to_local_set_commands() if candidate.hint_set else []
                 )
-                shadow_ms, shadow_rows, shadow_hash = await self._run_query(
+                shadow_ms, shadow_rows, shadow_hash, shadow_plan_hash = await self._run_query(
                     opportunity.normalized_query, hint_cmds=hint_cmds
                 )
 
             result.baseline_latency_ms = baseline_ms
             result.baseline_rows = baseline_rows
             result.baseline_result_hash = baseline_hash
+            result.baseline_plan_hash = baseline_plan_hash
             result.shadow_latency_ms = shadow_ms
             result.shadow_rows = shadow_rows
             result.shadow_result_hash = shadow_hash
+            result.shadow_plan_hash = shadow_plan_hash
+            result.is_same_plan = bool(shadow_plan_hash and shadow_plan_hash == baseline_plan_hash)
             result.measured_speedup = (
-                (baseline_ms - shadow_ms) / max(baseline_ms, 1.0)
+                (baseline_ms - shadow_ms) / baseline_ms if baseline_ms > 0 else 0.0
             )
             result.status = ValidationStatus.PASSED
             logger.debug(
-                "Shadow validation %s: baseline=%.1fms shadow=%.1fms speedup=%.3f",
+                "Shadow validation %s: baseline=%.1fms shadow=%.1fms speedup=%.3f same_plan=%s",
                 validation_id[:8],
                 baseline_ms,
                 shadow_ms,
                 result.measured_speedup,
+                result.is_same_plan,
             )
 
         except TimeoutError:
@@ -97,10 +101,26 @@ class ShadowExecutor:
         result.validation_overhead_ms = (time.perf_counter() - start_wall) * 1000.0
         return result
 
-    async def _run_query(self, query: str, hint_cmds: list[str]) -> tuple[float, int, str]:
+    @staticmethod
+    def _compute_plan_hash(root: dict) -> str:
+        """Compute a structural signature hash of an EXPLAIN plan tree."""
+        def plan_signature(node: dict) -> dict:
+            sig = {
+                k: node.get(k)
+                for k in ("Node Type", "Join Type", "Strategy", "Index Name")
+                if node.get(k) is not None
+            }
+            sig["Plans"] = [plan_signature(child) for child in node.get("Plans", [])]
+            return sig
+
+        return hashlib.sha256(
+            json.dumps(plan_signature(root), sort_keys=True).encode()
+        ).hexdigest()[:16]
+
+    async def _run_query(self, query: str, hint_cmds: list[str]) -> tuple[float, int, str, str]:
         """
         Run a query on the shadow DB with optional SET commands.
-        Returns (execution_time_ms, rows_returned, result_hash).
+        Returns (execution_time_ms, rows_returned, result_hash, plan_hash).
         """
         dsn = self.settings.shadow_postgres.dsn
         async with await psycopg.AsyncConnection.connect(dsn, autocommit=False) as conn:
@@ -109,7 +129,7 @@ class ShadowExecutor:
                 for cmd in hint_cmds:
                     await conn.execute(cmd)
 
-                # Use EXPLAIN ANALYZE to get execution time without returning full result
+                # Use EXPLAIN ANALYZE to get execution time and plan structure
                 explain_query = f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {query}"
                 t0 = time.perf_counter()
                 cur = await conn.execute(explain_query)
@@ -119,13 +139,16 @@ class ShadowExecutor:
                 if row:
                     plan = row[0]
                     if isinstance(plan, list) and plan:
+                        root = plan[0].get("Plan", {})
                         exec_time = plan[0].get("Execution Time", elapsed_ms)
-                        rows = plan[0].get("Plan", {}).get("Actual Rows", 0)
+                        rows = root.get("Actual Rows", 0)
+                        plan_hash = self._compute_plan_hash(root)
                         result_cursor = await conn.execute(query)
                         result_rows = await result_cursor.fetchall()
                         result_hash = hashlib.sha256(
                             json.dumps(result_rows, default=str, separators=(",", ":")).encode()
                         ).hexdigest()
-                        return float(exec_time), int(rows), result_hash
+                        return float(exec_time), int(rows), result_hash, plan_hash
 
-                return elapsed_ms, 0, ""
+                return elapsed_ms, 0, "", ""
+

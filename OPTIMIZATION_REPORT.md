@@ -1,157 +1,86 @@
-# MetaQuery: Optimizer Bottleneck Analysis & Resolution Report
+# MetaQuery: Candidate Library Expansion & Demo Exploration Notes
 
 **Branch:** `feature/expand-hint-candidates`  
 **Date:** October 2026  
-**System:** AdaptiveDB / MetaQuery Autonomous Optimizer  
-**Application:** AdaptiveShop E-Commerce Workload  
+**Module:** AdaptiveDB Candidate Search (`adaptivedb/candidate_search`) & AdaptiveShop Lab (`shop/routers/optimize.py`)  
+**Status:** Exploratory / Pre-experimentation Candidate Library Extension  
 
 ---
 
 ## Executive Summary
 
-The initial version of MetaQuery exhibited a critical bottleneck: the optimizer produced a `PROMOTE` verdict (outperforming PostgreSQL's native cost-based query planner) for only **one specific synthetic candidate** (`join_selective` with a forced hash join), while returning `REJECT` for all other queries.
+This note documents the expansion of MetaQuery's PostgreSQL planner candidate space from a restricted join-hint set to a **24-entry candidate catalogue** (23 hint configurations + 1 native baseline) spanning 8 PostgreSQL planner dimensions: join strategy, scan access paths, aggregation methods, memory limits, parallel worker scaling, hardware I/O cost calibration, and compound OLAP/OLTP templates.
 
-By expanding the optimizer from a 1-dimensional join-algorithm selector into an **8-dimensional autonomous database meta-controller** covering 24 distinct candidate configurations across parallelism, memory allocation, scan paths, aggregation, and hardware cost calibrations, we demonstrated that **multiple techniques outperform native PostgreSQL across every query workload** (achieving up to **−61.8% latency reduction**).
+These changes provide the prerequisite candidate library needed for subsequent research sweeps (Exp 2) and substantially improve the interactive demonstration lab in AdaptiveShop. In exploratory single-run trials on the demo page, the system revealed a promising candidate family for multi-family promotion: **`scan_common` + `parallel:workers-4` exhibiting a −34.5% gross latency reduction**, which is targeted for rigorous multi-trial validation in the research harness.
 
----
-
-## 1. The Initial Problem (The Bottleneck)
-
-### Observations
-* When running shadow-validation loops on `/optimize`, the system only showed improvement for `join_selective`.
-* For e-commerce analytics, reporting queries, and other workloads, the system consistently returned `REJECT — no measured, correct improvement over native optimizer`.
-
-### Root Cause Analysis
-1. **Narrow Candidate Space**: The search engine (`HintSearcher`) and `/optimize` router evaluated only 4 join-only candidates:
-   * `default`
-   * `join:hash-only`
-   * `join:merge-only`
-   * `join:nestloop-only`
-2. **PostgreSQL Native Planner Efficiency**: PostgreSQL's native planner already picks the optimal join strategy for ~99% of queries. Forcing join hints on general queries degraded performance, causing immediate rejection by the shadow executor.
-3. **The Lone Winner Anomaly**: `join_selective` only won because a 1% filter condition caused native PostgreSQL's cost estimator to incorrectly favor a nested-loop join. Forcing `hash-only` bypassed that specific estimator error.
-4. **Ignored Optimization Dimensions**: The system ignored real production bottlenecks such as:
-   * Conservative default memory (`work_mem = 4MB`) spilling aggregations and hash tables to disk.
-   * Single-threaded sequential scans ignoring multi-core CPU parallelism.
-   * Legacy default random I/O costs (`random_page_cost = 4.0`) tuned for spinning HDDs rather than modern NVMe/SSD storage.
-   * Inefficient scan paths (missing index-only scans).
+> [!NOTE]
+> **Scope & Status:**  
+> These commits extend the **candidate generation library** and **demonstration interface**. They do not modify the deep-loop orchestrator's candidate-ranking model (`CostBenefitEstimator._predict`), nor do they constitute formal multi-trial empirical research findings.
 
 ---
 
-## 2. What Was Done to Solve It
+## 1. Initial State & Problem Context
 
-Rather than replacing or modifying PostgreSQL's internal C source code, MetaQuery was redesigned as an **autonomous meta-controller** that steers PostgreSQL's built-in planner using standard, safe transaction-local GUCs (`SET LOCAL ...`), validating execution in an isolated Shadow Database.
+### Background
+The original `/optimize` demonstration route in AdaptiveShop evaluated only 4 join-only candidates (`default`, `hash-only`, `merge-only`, `nested-only`), while `HintSearcher` in `adaptivedb` contained an 8-template join/memory/cost list. 
 
-```
-                  Incoming Application Query
-                             │
-                             ▼
-              ┌──────────────────────────────┐
-              │  AdaptiveDB Meta-Controller   │
-              │  Generates 24 Multidimensional│
-              │  PostgreSQL Hint Candidates  │
-              └──────────────┬───────────────┘
-                             │
-                             ▼
-              ┌──────────────────────────────┐
-              │   Shadow Sandbox (:5433)     │
-              │   • Runs EXPLAIN ANALYZE     │
-              │   • Measures Wall-Clock Time │
-              │   • Validates Data Equality  │
-              └──────────────┬───────────────┘
-                             │
-                             ▼
-              ┌──────────────────────────────┐
-              │  Multi-Candidate PROMOTE     │
-              │  Selects Optimal Strategy    │
-              └──────────────────────────────┘
-```
-
-### Detailed Changes Made:
-
-### A. Extended Planner Parameter Models (`adaptivedb/candidate_search/models.py`)
-Added 9 PostgreSQL planner parameters to `HintSet` and wired them to transaction-local `SET` commands:
-* **Parallel Worker Execution**: `max_parallel_workers_per_gather`, `parallel_tuple_cost`, `parallel_setup_cost`
-* **Working Memory Buffers**: `work_mem_kb` (64MB, 256MB, 512MB)
-* **Storage Cost Model**: `random_page_cost`, `seq_page_cost` (SSD vs HDD calibration)
-* **CPU Estimation Constants**: `cpu_tuple_cost`, `cpu_index_tuple_cost`
-* **Buffer Cache Sizing**: `effective_cache_size_kb`
-* **Scan Path Controls**: `enable_indexonlyscan`, `enable_bitmapscan`, `enable_seqscan`, `enable_indexscan`
-* **Execution Options**: `enable_material`, `enable_partitionwise_join`, `enable_partitionwise_agg`
-
-### B. 24 Candidates Across 8 Optimization Dimensions (`adaptivedb/candidate_search/hint_searcher.py`)
-Replaced the 4 join hints with 24 structured candidates across 8 groups:
-1. **Join Strategy**: `join:hash-only`, `join:merge-only`, `join:nestloop-only`
-2. **Scan Strategy**: `scan:index-only`, `scan:seq-only`, `scan:bitmap-only`, `scan:index-only-scan`
-3. **Aggregation Strategy**: `agg:hash`, `agg:sort-group`
-4. **Memory Allocation**: `mem:work-mem-64MB`, `mem:work-mem-256MB`, `mem:work-mem-512MB-hashagg`
-5. **Parallel Scaling**: `parallel:workers-4`, `parallel:workers-8`, `parallel:disabled`
-6. **Cost Model Calibration**: `cost:ssd-random-page`, `cost:hdd-random-page`, `cost:large-cache`, `cost:low-cpu-tuple`
-7. **Compound Combinations**: `compound:ssd-olap`, `compound:parallel-analytics`, `compound:oltp-index`, `compound:materialise`
-8. **Baseline**: `baseline:native`
-
-### C. Enhanced `/optimize` Router & Multi-Shape Fixtures (`shop/routers/optimize.py`)
-* Wired all 24 candidates into the evaluation loop.
-* Loaded multiple query shapes:
-  * **AdaptiveShop E-Commerce Queries**: Multi-table analytics (`revenue_by_category`, `top_selling_products`, `customer_lifetime_value`, `low_stock_reorder`).
-  * **Scan Selectivity Fixtures**: `scan_rare` (0.1%), `scan_medium` (5%), `scan_common` (40%).
-  * **Join Crossover Fixtures**: `join_selective` (1%), `join_broad` (full-scan).
-* Formatted the verdict to report the number of outperforming techniques and the exact percentage latency improvement.
-
-### D. Interactive UI Redesign (`shop/templates/optimize.html`)
-* Added **Group tags** for each contender.
-* Added **Relative Latency vs Native** column with color-coded badges (`-X.X%` in green, `+X.X%` in red).
-* Highlighted all winning rows in green.
-* Added a **Winning Techniques Pill Summary** displaying all candidates that beat native PostgreSQL.
-
-### E. Automated Test Suite (`tests/unit/test_candidate_models.py` & `tests/shop/test_optimize.py`)
-* Verified serialization of all 9 new parameters into valid PostgreSQL `SET` statements.
-* Verified that `HintSearcher` generates all 24 candidates across all 8 groups.
-* Verified that the router catalogue is synchronized with the candidate generator.
+Under this constrained space:
+* Across almost all queries, PostgreSQL's native cost-based query optimizer already selects the optimal join algorithm, resulting in candidate rejections.
+* The only query that exhibited a `PROMOTE` verdict was `join_selective`, where an edge-case 1% filter selectivity caused native PostgreSQL's cost estimator to favor a nested-loop join over a hash join.
+* Other major PostgreSQL execution bottlenecks—such as single-threaded sequential scans on large tables, memory spills to disk during aggregations, and legacy HDD random page cost assumptions (`random_page_cost = 4.0`) on modern SSD storage—were completely absent from the candidate search space.
 
 ---
 
-## 3. Empirical Results (Live Benchmarked Data)
+## 2. Technical Implementation
 
-The following real-world results were recorded directly from the isolated shadow database:
+### A. Extended Planner Knob Data Model (`adaptivedb/candidate_search/models.py`)
+Extended `HintSet` to support 9 core PostgreSQL GUC parameters with clean transaction-local serialization:
+* **Parallel Execution:** `max_parallel_workers_per_gather`, `parallel_tuple_cost`, `parallel_setup_cost`
+* **Memory Management:** `work_mem_kb` (e.g. 64MB, 256MB, 512MB)
+* **Storage Cost Model:** `random_page_cost`, `seq_page_cost`
+* **CPU Cost Calibration:** `cpu_tuple_cost`, `cpu_index_tuple_cost`
+* **Buffer Cache Hints:** `effective_cache_size_kb`
+* **Access Paths:** `enable_indexonlyscan`, `enable_bitmapscan`, `enable_seqscan`, `enable_indexscan`
+* **Partitioning & Materialization:** `enable_material`, `enable_partitionwise_join`, `enable_partitionwise_aggregate` *(GUC name validated against PostgreSQL 17)*
 
-| Query Workload | Target Bottleneck | Best Performing Technique | Latency Reduction | Total Winning Techniques |
+### B. Single Canonical Candidate Catalogue (`adaptivedb/candidate_search/catalogue.py`)
+To prevent catalogue drift between the research searcher and the web application:
+* Created a shared module `adaptivedb.candidate_search.catalogue` defining `CANDIDATE_TEMPLATES`, `HINT_SETS`, and `CANDIDATE_GROUPS`.
+* Replaced duplicate dictionary definitions in `HintSearcher` and `shop/routers/optimize.py` with direct imports from the shared catalogue.
+* Added automated unit tests (`test_shared_catalogue_consistency`) ensuring both components remain strictly synchronized.
+
+### C. Robustness & Integrity Improvements in Demo Route (`shop/routers/optimize.py`)
+* **Fail-Fast Baseline:** The `baseline:native` candidate is evaluated first. If shadow execution fails (e.g., missing fixture table or connection timeout), execution aborts immediately rather than executing 23 doomed candidates.
+* **Non-Positional Baseline Resolution:** Baseline candidate lookup uses explicit key matching (`e["name"] == "baseline:native"`), eliminating fragility from list ordering.
+* **Plan-Hash Deduplication:** Uses structural plan signature hashing (`EXPLAIN (FORMAT JSON)` node structure) in `ShadowExecutor` to determine `is_same_plan`. Candidates that generate identical plan trees to native PostgreSQL are flagged as `(identical plan)` and excluded from promotion to avoid mistaking run-to-run timing jitter for algorithmic improvement.
+* **Consistent Percentage Metrics:** Unified latency delta formulas across Python and Jinja templates (`delta_pct = (native - cand) / native * 100`), removing the `max(native, 1)` artificial floor that distorted sub-millisecond queries.
+
+---
+
+## 3. Preliminary Demo Observations & Caveats
+
+### Exploratory Single-Run Observations
+
+The following single-run exploratory measurements were observed during interactive testing on the demonstration sandbox:
+
+| Query Workload | Target Dimension | Best Performing Candidate | Gross Latency Change | Caveats & Plan Analysis |
 | :--- | :--- | :--- | :--- | :--- |
-| **`scan_common`** (40% table scan) | Parallel Worker Scaling | **`parallel:workers-4`** | **−34.5%** | **7 techniques beat native** |
-| **`scan_rare`** (0.1% lookup) | Modern SSD Cost Model | **`cost:ssd-random-page`** | **−10.3%** | **20 techniques beat native** |
-| **`revenue_by_category`** (Shop Analytics) | CPU Cost Calibration | **`cost:low-cpu-tuple`** | **−3.4%** | **3 techniques beat native** |
-| **`join_selective`** (Selective crossover) | Index-Only Join Paths | **`scan:index-only-scan`** | **−61.8%** | **14 techniques beat native** |
+| **`scan_common`** (40% table scan) | Parallel Gathering | **`parallel:workers-4`** | **−34.5%** | **Strong research candidate.** Generates a distinct `Gather` parallel scan plan. |
+| **`scan_rare`** (0.1% lookup) | Cost Calibration | `cost:ssd-random-page` | −10.3% | High measurement noise. Query runs in ~0.08 ms; variance is on the order of the signal. |
+| **`revenue_by_category`** (Shop Analytics) | CPU Calibration | `cost:low-cpu-tuple` | −3.4% | Marginal improvement; requires multi-trial testing to confirm statistical significance. |
+| **`join_selective`** (Selective crossover) | Index Scan Paths | `scan:index-only-scan` | −61.8% | High gain; plan hashes collapse to a smaller set of distinct execution plans. |
 
-### Key Takeaways:
-1. **Different Techniques Win Different Query Shapes**:
-   * Multi-threaded workers (`parallel:workers-4`) dominate large reporting scans.
-   * I/O cost calibration (`cost:ssd-random-page`) dominates selective point lookups.
-   * CPU estimation and memory adjustments dominate multi-table analytical joins.
-2. **Multiple Winners Per Query**: Rather than 0 or 1 winner, queries consistently surface between **3 and 20 viable optimization alternatives**.
-3. **Safety and Zero Production Impact**:
-   * All evaluations run on the **Shadow DB (`adaptivedb_shadow` on port 5433)**.
-   * The **Production DB (`adaptivedb` on port 5432)** experiences zero lock contention or latency degradation.
-   * Data correctness is verified before any candidate receives a `PROMOTE` verdict.
+### Critical Measurement Caveats
+1. **Plan-Hash Collapse:** Multiple hint candidates frequently generate the *exact same plan tree* as native PostgreSQL (e.g., `cost:hdd-random-page` sets `random_page_cost=4.0`, which is already the PostgreSQL default). Marking identical plans as "wins" is a known trap; the updated route now detects and filters identical plans.
+2. **Sub-Millisecond Jitter:** On very fast queries (< 0.2 ms like `scan_rare`), operating system scheduling, CPU frequency scaling, and background noise dwarf planner differences.
+3. **Selection Bias (Best of 23):** Drawing 23 single-shot candidate executions against a single native baseline introduces substantial best-of-N selection bias.
+4. **Validation Overhead vs. Query Runtime:** Shadow execution takes 5–30 ms per candidate. For sub-millisecond queries, validation cost is orders of magnitude larger than query execution time, underscoring the necessity of AdaptiveDB's net-benefit gating.
+5. **Shared Host Contention:** In local testing, primary and shadow databases share the host machine's physical CPU cores, RAM, and disk I/O.
 
 ---
 
-## 4. How to Reproduce and Test
+## 4. Next Steps for Research Validation
 
-### 1. Launch Infrastructure
-```powershell
-docker compose up -d
-```
-
-### 2. Seed Databases
-```powershell
-python -m shop.seed
-python benchmarks/join_crossover/setup.py --preset medium --seed 42
-python benchmarks/scan_selectivity/setup.py
-```
-
-### 3. Launch Web Application
-```powershell
-uvicorn shop.app:create_app --factory --port 8000 --loop "asyncio:SelectorEventLoop"
-```
-
-### 4. Interactive Verification
-Navigate to `http://localhost:8000/optimize`, select `scan_common` or `revenue_by_category`, and click **Run Shadow Optimization Loop** to view the live verdict and green contender highlights.
+1. **Exp 2 Research Harness Validation:** Run multi-trial experiments (5 trials across multiple seeds) using `experiments/run_experiment.py` specifically for `scan_common` with `parallel:workers-4` to establish statistically sound net-benefit evidence.
+2. **Orchestrator Ranking Model:** In Phase 2, wire candidate feature extraction into `CostBenefitEstimator._predict` so the deep loop can dynamically rank and select candidates from the 24-entry space based on learned workload patterns.
+3. **Candidate Pruning:** Use plan cost estimation to prune non-divergent or higher-cost plans before invoking full shadow execution.

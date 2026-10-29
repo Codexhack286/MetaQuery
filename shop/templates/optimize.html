@@ -67,7 +67,7 @@
                   border-radius: 8px; padding: 0.5rem 0.9rem; font-size: 0.88rem;">
         <strong>{{ e.name }}</strong>
         <span style="color: var(--success); margin-left: 0.5rem;">
-          −{{ "%.1f"|format((result.native.latency - e.latency) / [result.native.latency, 0.001]|max * 100) }}%
+          −{{ "%.1f"|format(e.delta_pct) }}%
         </span>
         <span style="color: var(--text-muted); font-size: 0.78rem; margin-left: 0.3rem;">
           {{ "%.2f"|format(e.latency) }} ms
@@ -76,7 +76,8 @@
       {% endfor %}
     </div>
     <p style="margin-top: 0.8rem; font-size: 0.85rem; color: var(--text-muted);">
-      Native latency baseline: <strong>{{ "%.2f"|format(result.native.latency) }} ms</strong>
+      Native baseline latency: <strong>{{ "%.2f"|format(result.native.latency) }} ms</strong>
+      {% if result.same_plan_count %}(Note: {{ result.same_plan_count }} hint sets generated identical plans to native and were filtered out){% endif %}
     </p>
   </div>
   {% endif %}
@@ -86,7 +87,7 @@
 <div class="card" style="margin-top: 2rem;">
   <h2>All Candidates by Optimization Dimension</h2>
   <p style="color: var(--text-muted); font-size: 0.88rem;">
-    24 candidates across 8 PostgreSQL planner dimensions — green rows outperform native.
+    24 candidates across 8 PostgreSQL planner dimensions — green rows indicate distinct plans outperforming native. Candidates with identical plan trees to native are flagged to distinguish real plan divergence from timing noise.
   </p>
 
   <div class="table-container">
@@ -106,7 +107,7 @@
       <tbody>
         {% set native_lat = result.native.latency %}
         {% for e in result.evaluated %}
-        {% set is_winner = e.correct and e.latency < native_lat and e.name != "default (native)" %}
+        {% set is_winner = e.correct and not e.is_same_plan and e.latency < native_lat and e.name not in ("baseline:native", "default (native)") %}
         <tr style="{% if is_winner %}background: rgba(52,211,153,0.07);{% endif %}">
           <td>
             <span style="font-size:0.78rem; font-weight:600; color: var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">
@@ -117,6 +118,9 @@
             <strong {% if is_winner %}style="color:var(--success);"{% endif %}>
               {% if is_winner %}⚡ {% endif %}{{ e.name }}
             </strong>
+            {% if e.is_same_plan and e.name not in ("baseline:native", "default (native)") %}
+              <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">(identical plan)</span>
+            {% endif %}
           </td>
           <td>
             <code style="font-family: var(--font-mono); font-size: 0.78rem; color: #a5b4fc; word-break: break-all;">
@@ -127,15 +131,15 @@
             {{ "%.2f" | format(e.latency) if e.latency is not none else "n/a" }}
           </td>
           <td style="font-family: var(--font-mono); font-weight: 700;">
-            {% if e.name == "default (native)" %}
+            {% if e.name in ("baseline:native", "default (native)") %}
               <span style="color: var(--text-muted);">baseline</span>
-            {% elif e.speedup is not none %}
-              {% if e.speedup > 0 %}
-                <span style="color: var(--success);">−{{ "%.1f"|format(e.speedup * 100) }}%</span>
-              {% elif e.speedup < 0 %}
-                <span style="color: var(--danger);">+{{ "%.1f"|format(e.speedup | abs * 100) }}%</span>
+            {% elif e.delta_pct is defined %}
+              {% if e.delta_pct > 0.05 %}
+                <span style="color: var(--success);">−{{ "%.1f"|format(e.delta_pct) }}%</span>
+              {% elif e.delta_pct < -0.05 %}
+                <span style="color: var(--danger);">+{{ "%.1f"|format(e.delta_pct | abs) }}%</span>
               {% else %}
-                <span style="color: var(--text-muted);">≈ same</span>
+                <span style="color: var(--text-muted);">≈ baseline</span>
               {% endif %}
             {% else %}
               n/a
@@ -153,6 +157,7 @@
           <td style="font-family: var(--font-mono);">{{ "%.1f" | format(e.overhead) if e.overhead is not none else "n/a" }}</td>
         </tr>
         {% endfor %}
+
       </tbody>
     </table>
   </div>

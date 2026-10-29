@@ -9,7 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from adaptivedb.candidate_search.models import Candidate, HintSet
+from adaptivedb.candidate_search.catalogue import CANDIDATE_GROUPS, HINT_SETS
+from adaptivedb.candidate_search.models import Candidate
 from adaptivedb.config import Settings, get_settings
 from adaptivedb.opportunity.models import Opportunity
 from adaptivedb.validator.correctness_checker import CorrectnessChecker
@@ -48,43 +49,6 @@ RESEARCH_QUERIES = (
 
 ALL_QUERIES = SHOP_QUERIES + RESEARCH_QUERIES
 
-# ── Hint-set catalogue ─────────────────────────────────────────────────────
-# Organised in groups matching the 8 optimization dimensions in HintSearcher
-# so the /optimize page can demonstrate PROMOTE across all of them.
-HINT_SETS: dict[str, HintSet] = {
-    # Group 1 — Join strategy
-    "default (native)":         HintSet(),
-    "join:hash-only":           HintSet(enable_hashjoin=True,  enable_mergejoin=False, enable_nestloop=False),
-    "join:merge-only":          HintSet(enable_hashjoin=False, enable_mergejoin=True,  enable_nestloop=False),
-    "join:nestloop-only":       HintSet(enable_hashjoin=False, enable_mergejoin=False, enable_nestloop=True),
-    # Group 2 — Scan strategy
-    "scan:index-only":          HintSet(enable_seqscan=False, enable_indexscan=True,  enable_bitmapscan=False),
-    "scan:seq-only":            HintSet(enable_seqscan=True,  enable_indexscan=False, enable_bitmapscan=False),
-    "scan:bitmap-only":         HintSet(enable_seqscan=False, enable_indexscan=False, enable_bitmapscan=True),
-    "scan:index-only-scan":     HintSet(enable_seqscan=False, enable_indexonlyscan=True, enable_bitmapscan=False),
-    # Group 3 — Aggregation
-    "agg:hash":                 HintSet(enable_hashagg=True,  enable_sort=False),
-    "agg:sort-group":           HintSet(enable_hashagg=False, enable_sort=True),
-    # Group 4 — Memory
-    "mem:work-mem-64MB":        HintSet(work_mem_kb=65_536),
-    "mem:work-mem-256MB":       HintSet(work_mem_kb=262_144),
-    "mem:work-mem-512MB-hashagg": HintSet(work_mem_kb=524_288, enable_hashagg=True, enable_sort=False),
-    # Group 5 — Parallelism
-    "parallel:workers-4":       HintSet(max_parallel_workers_per_gather=4,  parallel_tuple_cost=0.1,  parallel_setup_cost=100.0),
-    "parallel:workers-8":       HintSet(max_parallel_workers_per_gather=8,  parallel_tuple_cost=0.05, parallel_setup_cost=100.0),
-    "parallel:disabled":        HintSet(max_parallel_workers_per_gather=0),
-    # Group 6 — Cost model
-    "cost:ssd-random-page":     HintSet(random_page_cost=1.1, seq_page_cost=1.0),
-    "cost:hdd-random-page":     HintSet(random_page_cost=4.0, seq_page_cost=1.0),
-    "cost:large-cache":         HintSet(effective_cache_size_kb=8_388_608),
-    "cost:low-cpu-tuple":       HintSet(cpu_tuple_cost=0.005, cpu_index_tuple_cost=0.002),
-    # Group 7 — Compound combos
-    "compound:ssd-olap":        HintSet(random_page_cost=1.1, work_mem_kb=131_072, enable_hashjoin=True, enable_nestloop=False),
-    "compound:parallel-analytics": HintSet(max_parallel_workers_per_gather=4, effective_cache_size_kb=4_194_304, enable_hashagg=True),
-    "compound:oltp-index":      HintSet(enable_seqscan=False, enable_indexscan=True, random_page_cost=1.1, max_parallel_workers_per_gather=0),
-    "compound:materialise":     HintSet(enable_material=True, work_mem_kb=65_536),
-}
-
 
 @router.get("/optimize", response_class=HTMLResponse)
 async def optimize_form(request: Request):
@@ -112,60 +76,130 @@ async def optimize_run(request: Request, conn=Depends(get_conn)):  # noqa: B008
         frequency_per_min=0.0,
     )
     shadow, checker = ShadowExecutor(settings), CorrectnessChecker(settings)
-    evaluated = []
-    for i, (name, hs) in enumerate(HINT_SETS.items()):
+
+    # 1. Execute baseline (native) first — fail fast if shadow DB or fixture is unavailable
+    native_hs = HINT_SETS.get("baseline:native", HINT_SETS.get("default (native)"))
+    native_cand = Candidate(
+        candidate_id="shop-native",
+        opportunity_id=base_opp.opportunity_id,
+        hint_set=native_hs,
+        description="baseline:native",
+    )
+    native_res = await shadow.validate(base_opp, native_cand)
+    await checker.check(native_res)
+
+    if native_res.status.value != "passed":
+        verdict = (
+            f"ERROR — baseline execution failed on shadow DB "
+            f"({native_res.status.value}: {native_res.error_message or 'unknown error'}). "
+            "Ensure the required fixture is loaded into the shadow database: "
+            "python benchmarks/join_crossover/setup.py --preset medium --seed 42 "
+            "(or) python benchmarks/scan_selectivity/setup.py"
+        )
+        shop_metrics.optimize_runs_total.labels("error").inc()
+        return templates.TemplateResponse(
+            request,
+            "optimize.html",
+            {
+                "queries": SHOP_QUERIES,
+                "research_queries": RESEARCH_QUERIES,
+                "result": {
+                    "query_id": picked["query_id"],
+                    "fixture": picked["fixture"],
+                    "native": {"latency": 0.0, "overhead": native_res.validation_overhead_ms},
+                    "evaluated": [],
+                    "contenders": [],
+                    "verdict": verdict,
+                },
+            },
+        )
+
+    # Record native baseline evaluation
+    native_entry = {
+        "name": "baseline:native",
+        "group": "baseline",
+        "cost_cmds": [],
+        "latency": native_res.baseline_latency_ms or native_res.shadow_latency_ms,
+        "rows": native_res.baseline_rows or native_res.shadow_rows,
+        "correct": True,
+        "speedup": 0.0,
+        "delta_pct": 0.0,
+        "overhead": native_res.validation_overhead_ms,
+        "status": native_res.status.value,
+        "error": None,
+        "plan_hash": native_res.baseline_plan_hash or native_res.shadow_plan_hash,
+        "is_same_plan": False,
+    }
+    evaluated = [native_entry]
+
+    # 2. Evaluate candidate hint sets
+    candidate_items = [
+        (name, hs) for name, hs in HINT_SETS.items()
+        if name not in ("baseline:native", "default (native)")
+    ]
+
+    for i, (name, hs) in enumerate(candidate_items):
         cand = Candidate(
             candidate_id=f"shop-{i}",
             opportunity_id=base_opp.opportunity_id,
             hint_set=hs,
+            description=name,
         )
         res = await shadow.validate(base_opp, cand)
         await checker.check(res)
+
+        cand_latency = res.shadow_latency_ms
+        native_lat = native_entry["latency"]
+        if native_lat > 0:
+            delta_pct = ((native_lat - cand_latency) / native_lat) * 100.0
+        else:
+            delta_pct = 0.0
+
         evaluated.append(
             {
                 "name": name,
-                "group": name.split(":")[0],       # e.g. "join", "scan", "agg", …
+                "group": CANDIDATE_GROUPS.get(name, name.split(":")[0]),
                 "cost_cmds": hs.to_set_commands(),
-                "latency": res.shadow_latency_ms,
+                "latency": cand_latency,
                 "rows": res.shadow_rows,
                 "correct": res.is_correct,
                 "speedup": res.measured_speedup,
+                "delta_pct": delta_pct,
                 "overhead": res.validation_overhead_ms,
                 "status": res.status.value,
                 "error": res.error_message,
+                "plan_hash": res.shadow_plan_hash,
+                "is_same_plan": res.is_same_plan,
             }
         )
 
-    failed = [e for e in evaluated if e["status"] not in ("passed",)]
-    if failed and not any(e["correct"] for e in evaluated):
+    # 3. Filter real contenders: must be correct, have a DIFFERENT plan, and be strictly faster
+    native = native_entry
+    contenders = [
+        e for e in evaluated[1:]
+        if e["correct"]
+        and not e["is_same_plan"]
+        and e["latency"] < native["latency"]
+    ]
+    same_plan_count = sum(1 for e in evaluated[1:] if e["is_same_plan"])
+
+    if contenders:
+        best = max(contenders, key=lambda e: native["latency"] - e["latency"])
+        saving_pct = ((native["latency"] - best["latency"]) / native["latency"]) * 100.0 if native["latency"] > 0 else 0.0
+        same_plan_note = f"; {same_plan_count} produce identical plans" if same_plan_count else ""
         verdict = (
-            "ERROR — shadow validation did not complete "
-            f"({failed[0]['status']}: {failed[0]['error']}). "
-            "If the query targets a research fixture, load it first: "
-            "python benchmarks/join_crossover/setup.py --preset medium --seed 42"
-            "  (or)  python benchmarks/scan_selectivity/setup.py"
+            f"PROMOTE {best['name']}  "
+            f"(−{saving_pct:.1f}% latency vs native, "
+            f"{len(contenders)} distinct plan(s) outperform native{same_plan_note})"
         )
-        contenders: list = []
     else:
-        native = evaluated[0]   # "default (native)" is always index 0
-        # All candidates that are correct AND faster than native
-        contenders = [
-            e for e in evaluated[1:] if e["correct"] and e["latency"] < native["latency"]
-        ]
-        if contenders:
-            best = max(contenders, key=lambda e: native["latency"] - e["latency"])
-            saving_pct = (native["latency"] - best["latency"]) / max(native["latency"], 1) * 100
-            verdict = (
-                f"PROMOTE {best['name']}  "
-                f"(−{saving_pct:.1f}% latency vs native, "
-                f"{len(contenders)} technique(s) outperform native)"
-            )
-        else:
-            verdict = "REJECT — no measured, correct improvement over native optimizer"
+        same_plan_note = f" ({same_plan_count} hint sets generated identical plans)" if same_plan_count else ""
+        verdict = f"REJECT — no distinct plan outperformed native PostgreSQL{same_plan_note}"
 
     shop_metrics.optimize_runs_total.labels(
-        "promote" if contenders else "reject" if not failed else "error"
+        "promote" if contenders else "reject"
     ).inc()
+
     return templates.TemplateResponse(
         request,
         "optimize.html",
@@ -175,10 +209,12 @@ async def optimize_run(request: Request, conn=Depends(get_conn)):  # noqa: B008
             "result": {
                 "query_id": picked["query_id"],
                 "fixture": picked["fixture"],
-                "native": evaluated[0],
+                "native": native,
                 "evaluated": evaluated,
                 "contenders": contenders,
                 "verdict": verdict,
+                "same_plan_count": same_plan_count,
             },
         },
     )
+

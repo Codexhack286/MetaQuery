@@ -75,9 +75,10 @@ def test_hint_sets_and_groups():
     from shop.routers.optimize import HINT_SETS
 
     assert len(HINT_SETS) == 24
-    assert "default (native)" in HINT_SETS
+    assert "baseline:native" in HINT_SETS
     assert "join:hash-only" in HINT_SETS
     assert "scan:index-only" in HINT_SETS
+
     assert "agg:hash" in HINT_SETS
     assert "mem:work-mem-256MB" in HINT_SETS
     assert "parallel:workers-4" in HINT_SETS
@@ -85,7 +86,8 @@ def test_hint_sets_and_groups():
     assert "compound:ssd-olap" in HINT_SETS
 
     groups = {name.split(":")[0] for name in HINT_SETS if ":" in name}
-    assert groups == {"join", "scan", "agg", "mem", "parallel", "cost", "compound"}
+    assert groups == {"join", "scan", "agg", "mem", "parallel", "cost", "compound", "baseline"}
+
 
 
 @pytest.mark.integration
