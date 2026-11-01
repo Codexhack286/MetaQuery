@@ -655,3 +655,22 @@ workers, but were net-positive in only 6/20 run-level arms. No arm was marked
 robust by the paired-bootstrap/all-process analyzer. The current concrete
 research result is therefore negative for worker-only scaling and
 inconclusive for setup-cost calibration at 200k rows.
+
+The 1M-row replication used the same deterministic fixture and
+`--trials 10 --process-runs 5`. `scan_medium` setup-cost arms were robust:
+paired improvements ranged from 23.74 ms to 26.24 ms, bootstrap intervals
+excluded zero, and all five process runs had positive net benefit. After
+including `Workers Planned` in the structural plan hash, `scan_common`
+workers-4 and workers-8 were also robust, with 10.29 ms and 9.48 ms median
+paired improvements and positive net benefit in all five process runs.
+Correctness remained 100%. This is a size-dependent result: the same
+worker-only arms were non-parallel and non-robust at 200k rows.
+
+The mixed-workload gate benchmark was run with 20 native repetitions on the
+same 1M fixture. It skipped `scan_rare` (median 1.592 ms; reason:
+`expected_savings_below_validation_budget`) and admitted `scan_medium`
+(98.687 ms median) and `scan_common` (53.382 ms median). Raw output:
+`experiments/results/mixed-workload-gate/results.json`. This supports the
+expected-gate behavior, but it is not yet a full workload-throughput result
+because recurrence and regime transitions are still simulated by the gate
+inputs rather than replayed from production telemetry.

@@ -135,6 +135,48 @@ paired bootstrap intervals and all-process net-benefit criteria were not both
 satisfied. This is evidence for further fixture-size/generalization work, not
 a promotion recommendation.
 
+### 1M-row replication
+
+The same protocol was repeated after loading a deterministic 1,000,000-row
+fixture:
+
+```powershell
+uv run python benchmarks/scan_selectivity/setup.py --rows 1000000
+uv run python experiments/scan_parallel_sweep.py --trials 10 --process-runs 5 `
+  --output experiments/results/scan-parallel/results-1m.json
+uv run python experiments/analyze_scan_parallel.py `
+  --input experiments/results/scan-parallel/results-1m.json `
+  --output experiments/results/scan-parallel/analysis-1m.json
+```
+
+The 1M result is size-dependent and more informative. The result below uses
+the corrected plan hash that includes `Workers Planned`:
+
+| Query | Arm | Median paired improvement | Bootstrap 95% CI | Positive-net runs | Robust |
+|---|---|---:|---:|---:|---:|
+| `scan_medium` | `setup-100:native` | 26.03 ms | 22.62–28.40 ms | 5/5 | yes |
+| `scan_medium` | `setup-100:workers-2` | 23.74 ms | 20.43–27.73 ms | 5/5 | yes |
+| `scan_medium` | `setup-100:workers-4` | 26.24 ms | 20.91–30.32 ms | 5/5 | yes |
+| `scan_medium` | `setup-100:workers-8` | 24.93 ms | 20.56–28.51 ms | 5/5 | yes |
+| `scan_common` | `workers-4` | 10.29 ms | 8.63–12.88 ms | 5/5 | yes |
+| `scan_common` | `workers-8` | 9.48 ms | 8.73–11.44 ms | 5/5 | yes |
+
+The `scan_common` worker-only arms launched workers at 1M rows and are robust
+under the corrected structural hash. This does not generalize to 200k rows,
+where PostgreSQL retained a non-parallel plan. All arms remained
+correctness-safe.
+
+The mixed-workload gate benchmark at 1M rows produced:
+
+| Query | Median native | P95 native | Gate decision |
+|---|---:|---:|---|
+| `scan_rare` | 1.592 ms | 3.484 ms | skip: expected savings below validation budget |
+| `scan_medium` | 98.687 ms | 136.058 ms | search |
+| `scan_common` | 53.382 ms | 64.856 ms | search |
+
+This is the first concrete end-to-end gate result: short rare scans are
+skipped while recurring expensive scans are eligible for search.
+
 ## Pruning recommendation
 
 Do not prune candidates by estimated cost. Current evidence indicates planner

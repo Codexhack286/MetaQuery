@@ -173,6 +173,9 @@ def test_plan_hash_distinguishes_structural_fields():
     assert ShadowExecutor._compute_plan_hash(base) != ShadowExecutor._compute_plan_hash(
         {**base, "Group Key": ["o.order_id"]}
     )
+    assert ShadowExecutor._compute_plan_hash(base) != ShadowExecutor._compute_plan_hash(
+        {**base, "Workers Planned": 2}
+    )
 
 
 def test_native_reference_uses_median_and_mad():

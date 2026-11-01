@@ -118,6 +118,7 @@ class ShadowExecutor:
                     "Sort Key",
                     "Group Key",
                     "Parallel Aware",
+                    "Workers Planned",
                     "Filter",
                     "Index Cond",
                     "Hash Cond",
