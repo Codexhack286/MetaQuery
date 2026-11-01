@@ -150,6 +150,29 @@ def test_hint_searcher_generates_24_diverse_candidates():
         assert any(d.startswith(prefix) for d in descriptions), f"Missing prefix {prefix}"
 
 
+async def test_hint_searcher_returns_family_diverse_portfolio():
+    from adaptivedb.candidate_search.hint_searcher import HintSearcher
+    from adaptivedb.config import get_settings
+    from adaptivedb.opportunity.models import Opportunity
+
+    opportunity = Opportunity(
+        opportunity_id="opp_portfolio",
+        query_pattern_id="pattern_portfolio",
+        normalized_query="SELECT 1",
+        avg_latency_ms=1000.0,
+        frequency_per_min=60.0,
+    )
+
+    candidates = await HintSearcher(get_settings()).search(opportunity)
+    families = [candidate.description.split(":", 1)[0] for candidate in candidates]
+
+    assert len(candidates) == 8
+    assert len(families) == len(set(families))
+    assert {"join", "scan", "agg", "mem", "parallel", "cost", "compound", "baseline"} == set(
+        families
+    )
+
+
 def test_plan_hash_distinguishes_structural_fields():
     from adaptivedb.validator.shadow_executor import ShadowExecutor
 

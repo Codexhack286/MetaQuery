@@ -59,6 +59,10 @@ class ControllerSettings(BaseSettings):
     warm_interval_sec: float = Field(default=10.0)
     # How often the deep optimization loop runs (seconds)
     deep_interval_sec: float = Field(default=60.0)
+    candidate_portfolio_size: int = Field(default=8)
+    max_validation_candidates: int = Field(default=3)
+    validation_repetitions: int = Field(default=3)
+    expected_repetitions: int = Field(default=20)
 
 
 class OpportunityGateSettings(BaseSettings):

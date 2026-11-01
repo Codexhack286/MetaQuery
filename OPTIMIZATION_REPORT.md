@@ -4,6 +4,25 @@
 **Date:** November 1, 2026
 **Status:** Measurement-integrity fixes implemented; new scan sweep added.
 
+## Architecture follow-up
+
+The production deep loop now separates screening from confirmation. Candidate
+search returns a bounded portfolio of at most eight candidates, with no more
+than one candidate per planner family (join, scan, aggregation, memory,
+parallel, cost, compound, and native baseline). The estimator may still rank
+the portfolio, but the orchestrator confirms the top three candidates rather
+than trusting one placeholder estimate.
+
+Each confirmed candidate receives three validation repetitions by default.
+The aggregate uses median native and candidate latency, requires every
+repetition to pass correctness, and rejects unstable native baseline hashes or
+row counts. Promotion additionally requires the existing measured-speedup
+threshold and positive benefit after validation overhead over a configurable
+20-repetition horizon. These changes do not alter the `/optimize` display-only
+route or relax AdaptiveDB correctness criteria. They are intended to prevent a
+single predicted winner from suppressing evidence from other candidate
+families.
+
 ## Scope
 
 The candidate catalogue now contains 26 entries: 25 hint configurations and

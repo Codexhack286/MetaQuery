@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
+from statistics import median
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -230,36 +231,53 @@ class Orchestrator:
             benefit = await self.cost_estimator.estimate(opportunity, candidate)
             ranked.append((benefit, candidate))
         ranked.sort(key=lambda x: x[0].expected_net_benefit, reverse=True)
-
-        best_benefit, best_candidate = ranked[0]
-        if best_benefit.expected_net_benefit <= self.settings.gate.min_net_benefit_ratio:
+        validation_limit = max(1, self.settings.controller.max_validation_candidates)
+        selected = ranked[:validation_limit]
+        if not selected or selected[0][0].expected_net_benefit <= self.settings.gate.min_net_benefit_ratio:
             logger.info(
                 "Best candidate net benefit %.4f below threshold %.4f — skipping.",
-                best_benefit.expected_net_benefit,
+                selected[0][0].expected_net_benefit if selected else 0.0,
                 self.settings.gate.min_net_benefit_ratio,
             )
             self.state.total_rejections += 1
             return
 
-        # 6. Shadow validate the best candidate
-        validation_result = await self.shadow_executor.validate(opportunity, best_candidate)
-
-        # 7. Correctness check
-        is_correct = await self.correctness_checker.check(validation_result)
-        if not is_correct:
-            logger.warning("Candidate failed correctness check — rejecting.")
+        # 6. Repeatedly validate a small, family-diverse candidate portfolio.
+        validations = []
+        for _, candidate in selected:
+            validation = await self._validate_repeated(opportunity, candidate)
+            if validation.is_correct:
+                validations.append((validation, candidate))
+        if not validations:
+            logger.warning("All screened candidates failed repeated correctness checks.")
             self.state.total_rejections += 1
             return
 
-        # 8. Promote or reject based on measured shadow benefit
-        if validation_result.measured_speedup > self.settings.gate.min_net_benefit_ratio:
+        validation_result, best_candidate = max(
+            validations, key=lambda item: item[0].measured_speedup
+        )
+        expected_repetitions = max(1, self.settings.controller.expected_repetitions)
+        saving_per_rep = (
+            validation_result.baseline_latency_ms - validation_result.shadow_latency_ms
+        )
+        net_benefit_ms = (
+            saving_per_rep * expected_repetitions
+            - validation_result.validation_overhead_ms
+        )
+
+        # 7. Promotion requires repeated correctness, measured effect, and net benefit.
+        if (
+            validation_result.measured_speedup > self.settings.gate.min_net_benefit_ratio
+            and net_benefit_ms > 0
+        ):
             await self.promotion_controller.promote(opportunity, best_candidate, validation_result)
             await self.knowledge_base.record_promotion(opportunity, best_candidate, validation_result)
             self.state.total_promotions += 1
             logger.info(
-                "✓ Promoted candidate for %s (speedup=%.3f)",
+                "✓ Promoted candidate for %s (speedup=%.3f net_benefit_ms=%.1f)",
                 opportunity.query_pattern_id,
                 validation_result.measured_speedup,
+                net_benefit_ms,
             )
         else:
             self.state.total_rejections += 1
@@ -268,3 +286,52 @@ class Orchestrator:
                 opportunity.query_pattern_id,
                 validation_result.measured_speedup,
             )
+
+    async def _validate_repeated(self, opportunity, candidate):
+        """Validate one candidate repeatedly and aggregate by medians."""
+        from adaptivedb.validator.models import ValidationStatus
+
+        repetitions = max(1, self.settings.controller.validation_repetitions)
+        results = []
+        for _ in range(repetitions):
+            result = await self.shadow_executor.validate(opportunity, candidate)
+            await self.correctness_checker.check(result)
+            results.append(result)
+
+        first = results[0]
+        baseline_hashes = {result.baseline_result_hash for result in results}
+        baseline_rows = {result.baseline_rows for result in results}
+        all_passed = all(
+            result.status == ValidationStatus.PASSED and result.is_correct
+            for result in results
+        )
+        same_baseline = len(baseline_hashes) == 1 and len(baseline_rows) == 1
+        aggregate = results[-1].model_copy(
+            update={
+                "baseline_latency_ms": median(
+                    result.baseline_latency_ms for result in results
+                ),
+                "shadow_latency_ms": median(
+                    result.shadow_latency_ms for result in results
+                ),
+                "baseline_rows": first.baseline_rows,
+                "baseline_result_hash": first.baseline_result_hash,
+                "shadow_rows": first.shadow_rows,
+                "shadow_result_hash": first.shadow_result_hash,
+                "measured_speedup": 0.0,
+                "is_correct": all_passed and same_baseline,
+                "validation_overhead_ms": sum(
+                    result.validation_overhead_ms for result in results
+                ),
+                "correctness_notes": (
+                    "Repeated validation passed with stable native baseline."
+                    if all_passed and same_baseline
+                    else "Repeated validation failed correctness or native-baseline stability."
+                ),
+            }
+        )
+        if aggregate.baseline_latency_ms > 0:
+            aggregate.measured_speedup = (
+                aggregate.baseline_latency_ms - aggregate.shadow_latency_ms
+            ) / aggregate.baseline_latency_ms
+        return aggregate

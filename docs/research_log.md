@@ -2,6 +2,24 @@
 
 This document records implementation decisions, environments, experimental methodology, measured results, and limitations for future research-paper writing. It is intentionally chronological and evidence-oriented. Update it after each substantive experiment or architecture change.
 
+## 2026-11-01: Family-aware confirmation architecture
+
+The production deep loop was changed from “estimate all, validate one” to a
+bounded family-aware portfolio. Search now returns at most eight catalogue
+entries and caps each planner family at one entry, while retaining the native
+baseline arm. The orchestrator estimates that portfolio, repeatedly validates
+the top three candidates (three repetitions by default), aggregates native and
+candidate latency by median, and requires every repetition to pass the existing
+correctness checker.
+
+Promotion still uses the existing measured-speedup gate and now also requires
+positive net benefit after summed validation overhead over a configurable
+20-repetition horizon. Native baseline row counts and result hashes must remain
+stable across repetitions. No AdaptiveDB correctness or promotion threshold was
+loosened, and the historical seven-arm experiment templates were not changed.
+This is an architectural control change, not a claim of a new positive
+benchmark result; production outcomes require a fresh tagged workload run.
+
 ## 2026-09-02 to 2026-09-03: Initial Stabilization
 
 ### Project objective

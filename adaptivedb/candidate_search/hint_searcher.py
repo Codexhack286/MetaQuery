@@ -20,9 +20,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# Maximum candidates to generate per opportunity (controls search breadth).
-# Raised from 8 → 24 to cover all optimization dimensions.
-_MAX_CANDIDATES = 24
+# Maximum catalogue candidates available before portfolio selection.
+_MAX_CANDIDATES = 26
 
 
 class HintSearcher:
@@ -42,15 +41,30 @@ class HintSearcher:
     async def search(self, opportunity: Opportunity) -> list[Candidate]:
         """
         Search for candidate optimizer hint sets for an opportunity.
-        Returns at most _MAX_CANDIDATES candidates.
+        Returns a bounded, family-diverse portfolio from the catalogue.
         """
         candidates = self._enumerate_hint_combinations(opportunity)
+        portfolio_size = max(1, self.settings.controller.candidate_portfolio_size)
+        max_per_family = 1
+        if len(candidates) <= portfolio_size:
+            return candidates
+        portfolio = []
+        family_counts: dict[str, int] = {}
+        for candidate in candidates:
+            family = candidate.description.split(":", 1)[0]
+            if family_counts.get(family, 0) >= max_per_family:
+                continue
+            portfolio.append(candidate)
+            family_counts[family] = family_counts.get(family, 0) + 1
+            if len(portfolio) == portfolio_size:
+                break
         logger.debug(
-            "HintSearcher: generated %d candidates for pattern=%s",
+            "HintSearcher: generated portfolio of %d/%d candidates for pattern=%s",
+            len(portfolio),
             len(candidates),
             opportunity.query_pattern_id,
         )
-        return candidates[:_MAX_CANDIDATES]
+        return portfolio
 
     def _enumerate_hint_combinations(self, opportunity: Opportunity) -> list[Candidate]:
         """
@@ -76,4 +90,3 @@ class HintSearcher:
                 )
             )
         return candidates
-
