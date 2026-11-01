@@ -6,6 +6,7 @@ All candidate evaluations happen here, keeping the main execution path clean.
 
 Reference: PRD §6 — Shadow/Sandbox Validator.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -41,9 +42,7 @@ class ShadowExecutor:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
 
-    async def validate(
-        self, opportunity: Opportunity, candidate: Candidate
-    ) -> ValidationResult:
+    async def validate(self, opportunity: Opportunity, candidate: Candidate) -> ValidationResult:
         """Run baseline and candidate on shadow DB; return ValidationResult."""
         validation_id = str(uuid.uuid4())
         start_wall = time.perf_counter()
@@ -57,12 +56,13 @@ class ShadowExecutor:
 
         try:
             async with asyncio.timeout(self.settings.shadow.timeout_sec):
-                baseline_ms, baseline_rows, baseline_hash, baseline_plan_hash = await self._run_query(
-                    opportunity.normalized_query, hint_cmds=[]
-                )
-                hint_cmds = (
-                    candidate.hint_set.to_local_set_commands() if candidate.hint_set else []
-                )
+                (
+                    baseline_ms,
+                    baseline_rows,
+                    baseline_hash,
+                    baseline_plan_hash,
+                ) = await self._run_query(opportunity.normalized_query, hint_cmds=[])
+                hint_cmds = candidate.hint_set.to_local_set_commands() if candidate.hint_set else []
                 shadow_ms, shadow_rows, shadow_hash, shadow_plan_hash = await self._run_query(
                     opportunity.normalized_query, hint_cmds=hint_cmds
                 )
@@ -104,10 +104,25 @@ class ShadowExecutor:
     @staticmethod
     def _compute_plan_hash(root: dict) -> str:
         """Compute a structural signature hash of an EXPLAIN plan tree."""
+
         def plan_signature(node: dict) -> dict:
             sig = {
                 k: node.get(k)
-                for k in ("Node Type", "Join Type", "Strategy", "Index Name")
+                for k in (
+                    "Node Type",
+                    "Join Type",
+                    "Strategy",
+                    "Index Name",
+                    "Relation Name",
+                    "Alias",
+                    "Sort Key",
+                    "Group Key",
+                    "Parallel Aware",
+                    "Filter",
+                    "Index Cond",
+                    "Hash Cond",
+                    "Subplan Name",
+                )
                 if node.get(k) is not None
             }
             sig["Plans"] = [plan_signature(child) for child in node.get("Plans", [])]
@@ -151,4 +166,3 @@ class ShadowExecutor:
                         return float(exec_time), int(rows), result_hash, plan_hash
 
                 return elapsed_ms, 0, "", ""
-

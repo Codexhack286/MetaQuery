@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import random
 import uuid
 from pathlib import Path
+from statistics import median
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -23,6 +26,25 @@ router = APIRouter()
 templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates")
 
 SHOP_QUERIES = [{**q, "fixture": "adaptiveshop"} for q in QUERIES]
+DEMO_REPETITIONS = max(1, int(os.getenv("OPTIMIZE_REPETITIONS", "3")))
+MIN_EFFECT_PCT = 5.0
+NOISE_MAD_MULTIPLIER = 2.0
+EXPECTED_REPETITIONS = 20
+
+
+def _median_absolute_deviation(samples: list[float]) -> float:
+    """Return the median absolute deviation for a non-empty sample."""
+    center = median(samples)
+    return median([abs(sample - center) for sample in samples])
+
+
+def _native_reference(samples: list[float]) -> tuple[float, float]:
+    """Return the median native latency and its MAD as a percentage."""
+    if not samples or any(sample <= 0 for sample in samples):
+        raise ValueError("native latency samples must all be positive")
+    reference = median(samples)
+    mad_pct = _median_absolute_deviation(samples) / reference * 100.0
+    return reference, mad_pct
 
 
 def _load_json_queries(rel_path: str, fixture_name: str) -> list[dict]:
@@ -30,21 +52,18 @@ def _load_json_queries(rel_path: str, fixture_name: str) -> list[dict]:
     path = Path(__file__).parent.parent.parent / rel_path
     try:
         import json
+
         raw = json.loads(path.read_text())
     except (OSError, ValueError):
         return []
-    return [
-        {"query_id": q["id"], "sql": q["sql"], "fixture": fixture_name}
-        for q in raw
-    ]
+    return [{"query_id": q["id"], "sql": q["sql"], "fixture": fixture_name} for q in raw]
 
 
 # Research fixture query sets — each has a distinct dominant optimization dimension
-RESEARCH_QUERIES = (
-    _load_json_queries("benchmarks/join_crossover/queries/sample.json",
-                       "join_crossover (synthetic)")
-    + _load_json_queries("benchmarks/scan_selectivity/queries/sample.json",
-                         "scan_selectivity (synthetic)")
+RESEARCH_QUERIES = _load_json_queries(
+    "benchmarks/join_crossover/queries/sample.json", "join_crossover (synthetic)"
+) + _load_json_queries(
+    "benchmarks/scan_selectivity/queries/sample.json", "scan_selectivity (synthetic)"
 )
 
 ALL_QUERIES = SHOP_QUERIES + RESEARCH_QUERIES
@@ -78,7 +97,7 @@ async def optimize_run(request: Request, conn=Depends(get_conn)):  # noqa: B008
     shadow, checker = ShadowExecutor(settings), CorrectnessChecker(settings)
 
     # 1. Execute baseline (native) first — fail fast if shadow DB or fixture is unavailable
-    native_hs = HINT_SETS.get("baseline:native", HINT_SETS.get("default (native)"))
+    native_hs = HINT_SETS["baseline:native"]
     native_cand = Candidate(
         candidate_id="shop-native",
         opportunity_id=base_opp.opportunity_id,
@@ -88,10 +107,11 @@ async def optimize_run(request: Request, conn=Depends(get_conn)):  # noqa: B008
     native_res = await shadow.validate(base_opp, native_cand)
     await checker.check(native_res)
 
-    if native_res.status.value != "passed":
+    if native_res.status.value != "passed" or not native_res.is_correct:
         verdict = (
             f"ERROR — baseline execution failed on shadow DB "
-            f"({native_res.status.value}: {native_res.error_message or 'unknown error'}). "
+            f"({native_res.status.value}: "
+            f"{native_res.error_message or native_res.correctness_notes or 'incorrect baseline'}). "
             "Ensure the required fixture is loaded into the shadow database: "
             "python benchmarks/join_crossover/setup.py --preset medium --seed 42 "
             "(or) python benchmarks/scan_selectivity/setup.py"
@@ -114,91 +134,119 @@ async def optimize_run(request: Request, conn=Depends(get_conn)):  # noqa: B008
             },
         )
 
-    # Record native baseline evaluation
+    native_samples = [
+        native_res.baseline_latency_ms,
+        native_res.shadow_latency_ms,
+    ]
+    candidate_items = [(name, hs) for name, hs in HINT_SETS.items() if name != "baseline:native"]
+    samples: dict[str, list[float]] = {name: [] for name, _ in candidate_items}
+    latest: dict[str, dict] = {}
+    rng = random.Random(42)
+    for repetition in range(DEMO_REPETITIONS):
+        ordered_items = list(candidate_items)
+        rng.shuffle(ordered_items)
+        for i, (name, hs) in enumerate(ordered_items):
+            cand = Candidate(
+                candidate_id=f"shop-{repetition}-{i}",
+                opportunity_id=base_opp.opportunity_id,
+                hint_set=hs,
+                description=name,
+            )
+            res = await shadow.validate(base_opp, cand)
+            await checker.check(res)
+            if res.baseline_latency_ms > 0:
+                native_samples.append(res.baseline_latency_ms)
+            if res.shadow_latency_ms > 0:
+                samples[name].append(res.shadow_latency_ms)
+            latest[name] = {
+                "name": name,
+                "group": CANDIDATE_GROUPS.get(name, name.split(":")[0]),
+                "cost_cmds": hs.to_set_commands(),
+                "rows": res.shadow_rows,
+                "correct": res.is_correct,
+                "speedup": res.measured_speedup,
+                "overhead": latest.get(name, {}).get("overhead", 0.0) + res.validation_overhead_ms,
+                "status": res.status.value,
+                "error": res.error_message or res.correctness_notes,
+                "plan_hash": res.shadow_plan_hash,
+                "is_same_plan": res.is_same_plan,
+                "failed": latest.get(name, {}).get("failed", False)
+                or res.status.value != "passed"
+                or not res.is_correct,
+            }
+
+    native_lat, native_mad_pct = _native_reference(native_samples)
     native_entry = {
         "name": "baseline:native",
         "group": "baseline",
         "cost_cmds": [],
-        "latency": native_res.baseline_latency_ms or native_res.shadow_latency_ms,
-        "rows": native_res.baseline_rows or native_res.shadow_rows,
-        "correct": True,
+        "latency": native_lat,
+        "rows": native_res.baseline_rows,
+        "correct": native_res.is_correct,
         "speedup": 0.0,
         "delta_pct": 0.0,
         "overhead": native_res.validation_overhead_ms,
         "status": native_res.status.value,
-        "error": None,
-        "plan_hash": native_res.baseline_plan_hash or native_res.shadow_plan_hash,
+        "error": native_res.error_message or native_res.correctness_notes,
+        "plan_hash": native_res.baseline_plan_hash,
         "is_same_plan": False,
+        "sample_count": len(native_samples),
+        "mad_pct": native_mad_pct,
     }
     evaluated = [native_entry]
-
-    # 2. Evaluate candidate hint sets
-    candidate_items = [
-        (name, hs) for name, hs in HINT_SETS.items()
-        if name not in ("baseline:native", "default (native)")
-    ]
-
-    for i, (name, hs) in enumerate(candidate_items):
-        cand = Candidate(
-            candidate_id=f"shop-{i}",
-            opportunity_id=base_opp.opportunity_id,
-            hint_set=hs,
-            description=name,
+    for name, _ in candidate_items:
+        entry = latest[name]
+        latencies = samples[name]
+        entry["sample_count"] = len(latencies)
+        entry["latency"] = median(latencies) if latencies else 0.0
+        entry["delta_pct"] = (
+            ((native_lat - entry["latency"]) / native_lat) * 100.0
+            if latencies and native_lat > 0 and not entry["failed"]
+            else 0.0
         )
-        res = await shadow.validate(base_opp, cand)
-        await checker.check(res)
-
-        cand_latency = res.shadow_latency_ms
-        native_lat = native_entry["latency"]
-        if native_lat > 0:
-            delta_pct = ((native_lat - cand_latency) / native_lat) * 100.0
-        else:
-            delta_pct = 0.0
-
-        evaluated.append(
-            {
-                "name": name,
-                "group": CANDIDATE_GROUPS.get(name, name.split(":")[0]),
-                "cost_cmds": hs.to_set_commands(),
-                "latency": cand_latency,
-                "rows": res.shadow_rows,
-                "correct": res.is_correct,
-                "speedup": res.measured_speedup,
-                "delta_pct": delta_pct,
-                "overhead": res.validation_overhead_ms,
-                "status": res.status.value,
-                "error": res.error_message,
-                "plan_hash": res.shadow_plan_hash,
-                "is_same_plan": res.is_same_plan,
-            }
+        saving_per_rep = max(native_lat - entry["latency"], 0.0)
+        entry["net_benefit_ms"] = (
+            saving_per_rep * EXPECTED_REPETITIONS - entry["overhead"]
+            if not entry["failed"]
+            else 0.0
         )
+        entry["break_even_repetitions"] = (
+            int(entry["overhead"] / saving_per_rep) + 1 if saving_per_rep > 0 else None
+        )
+        evaluated.append(entry)
 
-    # 3. Filter real contenders: must be correct, have a DIFFERENT plan, and be strictly faster
+    noise_threshold_pct = max(MIN_EFFECT_PCT, NOISE_MAD_MULTIPLIER * native_mad_pct)
+    # 3. Filter real contenders: correctness, divergent plan, effect/noise margin
     native = native_entry
     contenders = [
-        e for e in evaluated[1:]
+        e
+        for e in evaluated[1:]
         if e["correct"]
         and not e["is_same_plan"]
-        and e["latency"] < native["latency"]
+        and e["sample_count"] == DEMO_REPETITIONS
+        and e["delta_pct"] > noise_threshold_pct
+        and e["net_benefit_ms"] > 0
     ]
+    unique_plan_count = len({e["plan_hash"] for e in evaluated[1:] if e["plan_hash"]})
     same_plan_count = sum(1 for e in evaluated[1:] if e["is_same_plan"])
 
     if contenders:
-        best = max(contenders, key=lambda e: native["latency"] - e["latency"])
-        saving_pct = ((native["latency"] - best["latency"]) / native["latency"]) * 100.0 if native["latency"] > 0 else 0.0
-        same_plan_note = f"; {same_plan_count} produce identical plans" if same_plan_count else ""
+        best = max(contenders, key=lambda e: e["net_benefit_ms"])
         verdict = (
-            f"PROMOTE {best['name']}  "
-            f"(−{saving_pct:.1f}% latency vs native, "
-            f"{len(contenders)} distinct plan(s) outperform native{same_plan_note})"
+            f"DISPLAY CANDIDATE {best['name']}  "
+            f"(−{best['delta_pct']:.1f}% median latency, "
+            f"net {best['net_benefit_ms']:.1f} ms/{EXPECTED_REPETITIONS} reps, "
+            f"break-even {best['break_even_repetitions']} reps; "
+            f"{unique_plan_count} unique candidate plan(s), threshold {noise_threshold_pct:.1f}%)"
         )
     else:
-        same_plan_note = f" ({same_plan_count} hint sets generated identical plans)" if same_plan_count else ""
-        verdict = f"REJECT — no distinct plan outperformed native PostgreSQL{same_plan_note}"
+        verdict = (
+            "REJECT — no candidate exceeded the effect/noise threshold "
+            f"({noise_threshold_pct:.1f}%) with positive net benefit; "
+            f"{unique_plan_count} unique candidate plan(s)"
+        )
 
-    shop_metrics.optimize_runs_total.labels(
-        "promote" if contenders else "reject"
-    ).inc()
+    shop_metrics.optimize_runs_total.labels("candidate" if contenders else "reject").inc()
 
     return templates.TemplateResponse(
         request,
@@ -214,7 +262,10 @@ async def optimize_run(request: Request, conn=Depends(get_conn)):  # noqa: B008
                 "contenders": contenders,
                 "verdict": verdict,
                 "same_plan_count": same_plan_count,
+                "unique_plan_count": unique_plan_count,
+                "native_sample_count": len(native_samples),
+                "repetitions": DEMO_REPETITIONS,
+                "noise_threshold_pct": noise_threshold_pct,
             },
         },
     )
-

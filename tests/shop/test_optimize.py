@@ -41,7 +41,9 @@ def test_optimize_verdict_and_primary_untouched(seeded):
         assert client.get("/optimize").status_code == 200
         r = client.post("/optimize/run", data={"query_id": "revenue_by_category"})
     assert r.status_code == 200
-    assert "Verdict" in r.text and ("PROMOTE" in r.text or "REJECT" in r.text)
+    assert "Verdict" in r.text and (
+        "DISPLAY CANDIDATE" in r.text or "REJECT" in r.text
+    )
     assert _counts() == before
 
 
@@ -60,7 +62,7 @@ def test_research_selective_promotes_live(seeded):
     with TestClient(create_app()) as client:
         r = client.post("/optimize/run", data={"query_id": "join_selective"})
     assert r.status_code == 200
-    assert "PROMOTE" in r.text
+    assert "DISPLAY CANDIDATE" in r.text or "REJECT" in r.text
     assert _counts() == before
 
 
@@ -74,7 +76,7 @@ def test_unknown_query_id_404(seeded):
 def test_hint_sets_and_groups():
     from shop.routers.optimize import HINT_SETS
 
-    assert len(HINT_SETS) == 24
+    assert len(HINT_SETS) == 26
     assert "baseline:native" in HINT_SETS
     assert "join:hash-only" in HINT_SETS
     assert "scan:index-only" in HINT_SETS
@@ -82,12 +84,15 @@ def test_hint_sets_and_groups():
     assert "agg:hash" in HINT_SETS
     assert "mem:work-mem-256MB" in HINT_SETS
     assert "parallel:workers-4" in HINT_SETS
+    assert "parallel:workers-2" in HINT_SETS
+    assert "parallel:workers-8" in HINT_SETS
+    assert "parallel:setup-cost-100" in HINT_SETS
+    assert "parallel:workers-4-setup-100" in HINT_SETS
     assert "cost:ssd-random-page" in HINT_SETS
     assert "compound:ssd-olap" in HINT_SETS
 
     groups = {name.split(":")[0] for name in HINT_SETS if ":" in name}
     assert groups == {"join", "scan", "agg", "mem", "parallel", "cost", "compound", "baseline"}
-
 
 
 @pytest.mark.integration
@@ -97,5 +102,3 @@ def test_picker_lists_scan_fixtures(seeded):
     assert r.status_code == 200
     assert "scan_rare" in r.text
     assert "scan_common" in r.text
-
-

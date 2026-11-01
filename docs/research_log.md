@@ -605,3 +605,53 @@ AdaptiveShop (`shop/` package, branch `sdd/adaptiveshop`) is a FastAPI + Jinja2 
 ### Interpretation
 
 AdaptiveShop gives the project a realistic application workload (normalized 11-table shop schema + analytics queries) and a user-visible full-loop demo that exercises shadow validation without risking production data. No performance claims are made here; the optimize page reports measured shadow verdicts only.
+
+## 2026-11-01: Optimize measurement-integrity fix and scan-parallel sweep
+
+Base commit: `7cfb16b`; working branch:
+`fix/optimize-demo-measurement`.
+
+The `/optimize` demo now uses three randomized, interleaved validation
+repetitions per candidate. Its native reference is the median of the initial
+native baseline and native shadow samples plus every candidate validation's
+native baseline sample. Candidate medians must exceed
+`max(5%, 2 × MAD)` and have positive net benefit over a 20-repetition horizon.
+The verdict is display-only (`DISPLAY CANDIDATE`), and AdaptiveDB's
+`measured_speedup` promotion semantics were not changed.
+
+Plan hashes now include relation, alias, sort/group keys, parallel awareness,
+predicates, and other structural fields. Parallel worker-only, setup-cost-only,
+and explicit combination arms are separate. The new
+`experiments/scan_parallel_sweep.py` measures `scan_rare`, `scan_medium`, and
+`scan_common` with five randomized trials per arm and three process runs by
+default; seeds affect ordering only because the fixture is deterministic.
+
+Exact verification provenance for this entry is the command set from the task:
+`uv run pytest tests/unit -q`, the repository Ruff command, optional Docker
+shop tests, `uv run python benchmarks/scan_selectivity/setup.py`, and
+`uv run python experiments/scan_parallel_sweep.py`. Results are recorded only
+when the corresponding environment is available; no replacement latency
+numbers are inferred from the stale pre-fix observations in the prior report.
+
+The Docker-backed run completed with 30 shop tests passing. The sweep saved
+`experiments/results/scan-parallel/results.json` after three process runs and
+five trials per arm/query. Correctness rows and hashes passed for every arm.
+For `scan_common`, setup-cost-only medians/net benefits were
+`11.427/29.738` (run 1), `11.076/42.050` (run 2), and `11.359/19.135` (run 3).
+The
+explicit worker/setup combination was `11.226/34.732`,
+`10.989/41.109`, and `11.293/19.144` ms/net-benefit. Worker-only scaling did
+not survive consistently and is recorded as a negative result.
+
+The superseding replicated protocol reset the fixture, then ran
+`uv run python experiments/scan_parallel_sweep.py --trials 10 --process-runs 5`
+and `uv run python experiments/analyze_scan_parallel.py`. This produced 50
+paired trials per query/arm across five process runs. All rows and result
+hashes passed. Worker-only arms had zero plan divergence and launched zero
+workers for all three queries; their net-positive-run counts were 0/15 for
+`scan_rare`, 1/15 for `scan_medium`, and 1/15 for `scan_common`. Setup-cost
+arms diverged on `scan_common` in 20/20 run-level arms and launched two
+workers, but were net-positive in only 6/20 run-level arms. No arm was marked
+robust by the paired-bootstrap/all-process analyzer. The current concrete
+research result is therefore negative for worker-only scaling and
+inconclusive for setup-cost calibration at 200k rows.

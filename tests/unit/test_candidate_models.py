@@ -1,5 +1,8 @@
 """Unit tests for PostgreSQL candidate settings."""
+
 from __future__ import annotations
+
+import pytest
 
 from adaptivedb.candidate_search.models import HintSet
 
@@ -100,11 +103,11 @@ def test_shared_catalogue_consistency():
     from shop.routers.optimize import CANDIDATE_GROUPS as SHOP_GROUPS
     from shop.routers.optimize import HINT_SETS as SHOP_HINTS
 
-    # 23 candidates + 1 baseline native = 24 entries
+    # 25 candidates + 1 baseline native = 26 entries
 
-    assert len(CANDIDATE_TEMPLATES) == 24
-    assert len(CAT_HINTS) == 24
-    assert len(CAT_GROUPS) == 24
+    assert len(CANDIDATE_TEMPLATES) == 26
+    assert len(CAT_HINTS) == 26
+    assert len(CAT_GROUPS) == 26
 
     # Both modules share the exact same catalogue objects (no duplicate definitions)
     assert SHOP_HINTS is CAT_HINTS
@@ -129,7 +132,7 @@ def test_hint_searcher_generates_24_diverse_candidates():
     searcher = HintSearcher(settings=None)  # type: ignore[arg-type]
     candidates = searcher._enumerate_hint_combinations(opp)
 
-    assert len(candidates) == 24
+    assert len(candidates) == 26
     descriptions = [c.description for c in candidates]
 
     # Verify each optimization group is represented
@@ -146,4 +149,36 @@ def test_hint_searcher_generates_24_diverse_candidates():
     for prefix in expected_prefixes:
         assert any(d.startswith(prefix) for d in descriptions), f"Missing prefix {prefix}"
 
-
+
+def test_plan_hash_distinguishes_structural_fields():
+    from adaptivedb.validator.shadow_executor import ShadowExecutor
+
+    base = {
+        "Node Type": "Index Scan",
+        "Relation Name": "orders",
+        "Alias": "o",
+        "Sort Key": ["o.created_at"],
+        "Group Key": ["o.customer_id"],
+        "Parallel Aware": False,
+        "Plans": [],
+    }
+
+    assert ShadowExecutor._compute_plan_hash(base) == ShadowExecutor._compute_plan_hash(base)
+    assert ShadowExecutor._compute_plan_hash(base) != ShadowExecutor._compute_plan_hash(
+        {**base, "Relation Name": "payments"}
+    )
+    assert ShadowExecutor._compute_plan_hash(base) != ShadowExecutor._compute_plan_hash(
+        {**base, "Sort Key": ["o.amount"]}
+    )
+    assert ShadowExecutor._compute_plan_hash(base) != ShadowExecutor._compute_plan_hash(
+        {**base, "Group Key": ["o.order_id"]}
+    )
+
+
+def test_native_reference_uses_median_and_mad():
+    from shop.routers.optimize import _native_reference
+
+    reference, mad_pct = _native_reference([10.0, 12.0, 11.0, 100.0])
+
+    assert reference == 11.5
+    assert mad_pct == pytest.approx(100.0 / 11.5)

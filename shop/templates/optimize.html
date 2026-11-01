@@ -5,7 +5,7 @@
 <div class="panel-header">
   <div>
     <h1>Autonomous Optimizer Lab</h1>
-    <p>AdaptiveDB evaluates <strong>24 optimization techniques</strong> across 8 PostgreSQL planner dimensions against an isolated shadow database.</p>
+    <p>AdaptiveDB evaluates <strong>26 optimization techniques</strong> across 8 PostgreSQL planner dimensions against an isolated shadow database.</p>
   </div>
 </div>
 
@@ -52,7 +52,7 @@
 {# ── Verdict banner ───────────────────────────────────────────────────────── #}
 <div class="card" style="margin-top: 2rem;">
   <h2>Verdict — <code>{{ result.query_id }}</code> <small style="font-size:0.75rem; color: var(--text-muted);">({{ result.fixture }})</small></h2>
-  <div class="verdict {% if 'PROMOTE' in result.verdict %}verdict-promote{% elif 'ERROR' in result.verdict %}verdict-reject{% else %}verdict-reject{% endif %}"
+  <div class="verdict {% if 'DISPLAY CANDIDATE' in result.verdict %}verdict-promote{% elif 'ERROR' in result.verdict %}verdict-reject{% else %}verdict-reject{% endif %}"
        style="font-size: 1.1rem; word-break: break-word;">
     {{ result.verdict }}
   </div>
@@ -76,7 +76,8 @@
       {% endfor %}
     </div>
     <p style="margin-top: 0.8rem; font-size: 0.85rem; color: var(--text-muted);">
-      Native baseline latency: <strong>{{ "%.2f"|format(result.native.latency) }} ms</strong>
+      Native reference median: <strong>{{ "%.2f"|format(result.native.latency) }} ms</strong>
+      ({{ result.native_sample_count }} reference samples; {{ result.repetitions }} repetitions per candidate)
       {% if result.same_plan_count %}(Note: {{ result.same_plan_count }} hint sets generated identical plans to native and were filtered out){% endif %}
     </p>
   </div>
@@ -87,7 +88,7 @@
 <div class="card" style="margin-top: 2rem;">
   <h2>All Candidates by Optimization Dimension</h2>
   <p style="color: var(--text-muted); font-size: 0.88rem;">
-    24 candidates across 8 PostgreSQL planner dimensions — green rows indicate distinct plans outperforming native. Candidates with identical plan trees to native are flagged to distinguish real plan divergence from timing noise.
+    26 candidates across 8 PostgreSQL planner dimensions — green rows indicate repeated, correct, divergent plans that exceed the effect/noise threshold. This is a shadow-only display experiment, not a promotion decision.
   </p>
 
   <div class="table-container">
@@ -107,7 +108,7 @@
       <tbody>
         {% set native_lat = result.native.latency %}
         {% for e in result.evaluated %}
-        {% set is_winner = e.correct and not e.is_same_plan and e.latency < native_lat and e.name not in ("baseline:native", "default (native)") %}
+        {% set is_winner = e.correct and not e.failed and not e.is_same_plan and e.delta_pct > result.noise_threshold_pct and e.net_benefit_ms > 0 and e.name != "baseline:native" %}
         <tr style="{% if is_winner %}background: rgba(52,211,153,0.07);{% endif %}">
           <td>
             <span style="font-size:0.78rem; font-weight:600; color: var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">
@@ -128,11 +129,13 @@
             </code>
           </td>
           <td style="font-family: var(--font-mono); {% if is_winner %}color:var(--success); font-weight:700;{% endif %}">
-            {{ "%.2f" | format(e.latency) if e.latency is not none else "n/a" }}
+            {{ "%.2f" | format(e.latency) if e.latency is not none and not e.failed else "n/a" }}
           </td>
           <td style="font-family: var(--font-mono); font-weight: 700;">
-            {% if e.name in ("baseline:native", "default (native)") %}
+            {% if e.name == "baseline:native" %}
               <span style="color: var(--text-muted);">baseline</span>
+            {% elif e.failed or not e.sample_count %}
+              <span style="color: var(--danger);">n/a</span>
             {% elif e.delta_pct is defined %}
               {% if e.delta_pct > 0.05 %}
                 <span style="color: var(--success);">−{{ "%.1f"|format(e.delta_pct) }}%</span>

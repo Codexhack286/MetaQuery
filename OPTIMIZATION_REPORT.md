@@ -1,86 +1,150 @@
-# MetaQuery: Candidate Library Expansion & Demo Exploration Notes
+# MetaQuery Optimization Report
 
-**Branch:** `feature/expand-hint-candidates`  
-**Date:** October 2026  
-**Module:** AdaptiveDB Candidate Search (`adaptivedb/candidate_search`) & AdaptiveShop Lab (`shop/routers/optimize.py`)  
-**Status:** Exploratory / Pre-experimentation Candidate Library Extension  
+**Branch:** `fix/optimize-demo-measurement`
+**Date:** November 1, 2026
+**Status:** Measurement-integrity fixes implemented; new scan sweep added.
 
----
+## Scope
 
-## Executive Summary
+The candidate catalogue now contains 26 entries: 25 hint configurations and
+the `baseline:native` reference. The catalogue covers join, scan,
+aggregation, memory, parallel, cost, and compound planner dimensions.
 
-This note documents the expansion of MetaQuery's PostgreSQL planner candidate space from a restricted join-hint set to a **24-entry candidate catalogue** (23 hint configurations + 1 native baseline) spanning 8 PostgreSQL planner dimensions: join strategy, scan access paths, aggregation methods, memory limits, parallel worker scaling, hardware I/O cost calibration, and compound OLAP/OLTP templates.
+The `/optimize` page remains shadow-only and display-only. It does not write
+to the primary database, persist policy, or alter AdaptiveDB promotion
+criteria.
 
-These changes provide the prerequisite candidate library needed for subsequent research sweeps (Exp 2) and substantially improve the interactive demonstration lab in AdaptiveShop. In exploratory single-run trials on the demo page, the system revealed a promising candidate family for multi-family promotion: **`scan_common` + `parallel:workers-4` exhibiting a −34.5% gross latency reduction**, which is targeted for rigorous multi-trial validation in the research harness.
+## Measurement protocol
 
-> [!NOTE]
-> **Scope & Status:**  
-> These commits extend the **candidate generation library** and **demonstration interface**. They do not modify the deep-loop orchestrator's candidate-ranking model (`CostBenefitEstimator._predict`), nor do they constitute formal multi-trial empirical research findings.
+The demo now:
 
----
+- runs three validation repetitions per candidate by default;
+- randomizes candidate order for every repetition;
+- builds one native reference from the initial native baseline, its native
+  shadow execution, and every candidate validation's native baseline sample;
+- compares medians rather than single observations;
+- requires a candidate effect greater than
+  `max(5%, 2 × native-reference MAD)` and positive net benefit over the
+  configured 20-repetition horizon;
+- reports validation overhead and break-even repetitions;
+- rejects failed or incorrect candidates before calculating a latency gain;
+- counts unique structural plan hashes rather than candidate configurations.
 
-## 1. Initial State & Problem Context
+The verdict is `DISPLAY CANDIDATE`, never `PROMOTE`, because this route is a
+research display and not a promotion decision.
 
-### Background
-The original `/optimize` demonstration route in AdaptiveShop evaluated only 4 join-only candidates (`default`, `hash-only`, `merge-only`, `nested-only`), while `HintSearcher` in `adaptivedb` contained an 8-template join/memory/cost list. 
+## Structural plan identity
 
-Under this constrained space:
-* Across almost all queries, PostgreSQL's native cost-based query optimizer already selects the optimal join algorithm, resulting in candidate rejections.
-* The only query that exhibited a `PROMOTE` verdict was `join_selective`, where an edge-case 1% filter selectivity caused native PostgreSQL's cost estimator to favor a nested-loop join over a hash join.
-* Other major PostgreSQL execution bottlenecks—such as single-threaded sequential scans on large tables, memory spills to disk during aggregations, and legacy HDD random page cost assumptions (`random_page_cost = 4.0`) on modern SSD storage—were completely absent from the candidate search space.
+Plan hashes include node type, join type, strategy, index name, relation name,
+alias, sort key, group key, parallel awareness, filter, index condition, hash
+condition, subplan name, and recursively hashed child plans. This prevents
+different relations and different sort/group keys from collapsing into one
+plan identity.
 
----
+## Parallel-arm separation
 
-## 2. Technical Implementation
+The worker-only arms set only
+`max_parallel_workers_per_gather` for workers 2, 4, and 8. The
+`parallel:setup-cost-100` arm changes only `parallel_setup_cost`, and
+`parallel:workers-4-setup-100` is the explicit combination arm. The old
+single-shot `parallel:workers-4` result that changed multiple cost settings
+is not a worker-scaling result.
 
-### A. Extended Planner Knob Data Model (`adaptivedb/candidate_search/models.py`)
-Extended `HintSet` to support 9 core PostgreSQL GUC parameters with clean transaction-local serialization:
-* **Parallel Execution:** `max_parallel_workers_per_gather`, `parallel_tuple_cost`, `parallel_setup_cost`
-* **Memory Management:** `work_mem_kb` (e.g. 64MB, 256MB, 512MB)
-* **Storage Cost Model:** `random_page_cost`, `seq_page_cost`
-* **CPU Cost Calibration:** `cpu_tuple_cost`, `cpu_index_tuple_cost`
-* **Buffer Cache Hints:** `effective_cache_size_kb`
-* **Access Paths:** `enable_indexonlyscan`, `enable_bitmapscan`, `enable_seqscan`, `enable_indexscan`
-* **Partitioning & Materialization:** `enable_material`, `enable_partitionwise_join`, `enable_partitionwise_aggregate` *(GUC name validated against PostgreSQL 17)*
+## Historical observations (stale, pre-fix)
 
-### B. Single Canonical Candidate Catalogue (`adaptivedb/candidate_search/catalogue.py`)
-To prevent catalogue drift between the research searcher and the web application:
-* Created a shared module `adaptivedb.candidate_search.catalogue` defining `CANDIDATE_TEMPLATES`, `HINT_SETS`, and `CANDIDATE_GROUPS`.
-* Replaced duplicate dictionary definitions in `HintSearcher` and `shop/routers/optimize.py` with direct imports from the shared catalogue.
-* Added automated unit tests (`test_shared_catalogue_consistency`) ensuring both components remain strictly synchronized.
+The following values came from the predecessor's single-shot demo and are
+retained only for provenance. They are not evidence and must not be used as
+current findings:
 
-### C. Robustness & Integrity Improvements in Demo Route (`shop/routers/optimize.py`)
-* **Fail-Fast Baseline:** The `baseline:native` candidate is evaluated first. If shadow execution fails (e.g., missing fixture table or connection timeout), execution aborts immediately rather than executing 23 doomed candidates.
-* **Non-Positional Baseline Resolution:** Baseline candidate lookup uses explicit key matching (`e["name"] == "baseline:native"`), eliminating fragility from list ordering.
-* **Plan-Hash Deduplication:** Uses structural plan signature hashing (`EXPLAIN (FORMAT JSON)` node structure) in `ShadowExecutor` to determine `is_same_plan`. Candidates that generate identical plan trees to native PostgreSQL are flagged as `(identical plan)` and excluded from promotion to avoid mistaking run-to-run timing jitter for algorithmic improvement.
-* **Consistent Percentage Metrics:** Unified latency delta formulas across Python and Jinja templates (`delta_pct = (native - cand) / native * 100`), removing the `max(native, 1)` artificial floor that distorted sub-millisecond queries.
+| Query | Old observation | Caveat |
+|---|---|---|
+| `scan_common` | `parallel:workers-4`, -34.5% | Single shot; worker count was confounded with cost settings. |
+| `scan_rare` | `cost:ssd-random-page`, -10.3% | Sub-millisecond timing noise dominated the signal. |
+| `revenue_by_category` | `cost:low-cpu-tuple`, -3.4% | No repeated-trial evidence. |
+| `join_selective` | `scan:index-only-scan`, -61.8% | Single shot; not a promotion result. |
 
----
+No replacement numbers are fabricated here. New results must include process
+run count, replicated medians, validation overhead, net benefit, break-even
+repetitions, and correctness-hash verification.
 
-## 3. Preliminary Demo Observations & Caveats
+## Scan-family research sweep
 
-### Exploratory Single-Run Observations
+`experiments/scan_parallel_sweep.py` is a new scan-family experiment, not
+Exp 2. It measures `scan_rare`, `scan_medium`, and `scan_common` with ten
+interleaved trials per arm and five independent process runs by default. Its
+factorial arms cross native/2/4/8 workers with default/setup cost, alongside
+the historical seven-arm comparison set. It runs on the shadow database with
+`SET LOCAL`, verifies rows and result hashes, records plan hash, estimated
+cost, planner/execution/fetch timing, and worker evidence, and writes raw JSON
+to the gitignored path
+`experiments/results/scan-parallel/results.json`.
 
-The following single-run exploratory measurements were observed during interactive testing on the demonstration sandbox:
+The scan fixture is deterministic; process seeds randomize measurement order
+but do not change fixture contents. `experiments/analyze_scan_parallel.py`
+computes paired deltas and deterministic bootstrap confidence intervals.
 
-| Query Workload | Target Dimension | Best Performing Candidate | Gross Latency Change | Caveats & Plan Analysis |
-| :--- | :--- | :--- | :--- | :--- |
-| **`scan_common`** (40% table scan) | Parallel Gathering | **`parallel:workers-4`** | **−34.5%** | **Strong research candidate.** Generates a distinct `Gather` parallel scan plan. |
-| **`scan_rare`** (0.1% lookup) | Cost Calibration | `cost:ssd-random-page` | −10.3% | High measurement noise. Query runs in ~0.08 ms; variance is on the order of the signal. |
-| **`revenue_by_category`** (Shop Analytics) | CPU Calibration | `cost:low-cpu-tuple` | −3.4% | Marginal improvement; requires multi-trial testing to confirm statistical significance. |
-| **`join_selective`** (Selective crossover) | Index Scan Paths | `scan:index-only-scan` | −61.8% | High gain; plan hashes collapse to a smaller set of distinct execution plans. |
+### Earlier five-trial sweep (superseded)
 
-### Critical Measurement Caveats
-1. **Plan-Hash Collapse:** Multiple hint candidates frequently generate the *exact same plan tree* as native PostgreSQL (e.g., `cost:hdd-random-page` sets `random_page_cost=4.0`, which is already the PostgreSQL default). Marking identical plans as "wins" is a known trap; the updated route now detects and filters identical plans.
-2. **Sub-Millisecond Jitter:** On very fast queries (< 0.2 ms like `scan_rare`), operating system scheduling, CPU frequency scaling, and background noise dwarf planner differences.
-3. **Selection Bias (Best of 23):** Drawing 23 single-shot candidate executions against a single native baseline introduces substantial best-of-N selection bias.
-4. **Validation Overhead vs. Query Runtime:** Shadow execution takes 5–30 ms per candidate. For sub-millisecond queries, validation cost is orders of magnitude larger than query execution time, underscoring the necessity of AdaptiveDB's net-benefit gating.
-5. **Shared Host Contention:** In local testing, primary and shadow databases share the host machine's physical CPU cores, RAM, and disk I/O.
+Command: `uv run python benchmarks/scan_selectivity/setup.py` followed by
+`uv run python experiments/scan_parallel_sweep.py`. Each value is a five-trial
+median and net benefit in milliseconds over 20 expected repetitions. All rows
+and result hashes verified. Validation overhead is included in net benefit.
 
----
+| Query/run | baseline | workers-2 | workers-4 | workers-8 | setup-cost-100 | workers-4-setup-100 |
+|---|---:|---:|---:|---:|---:|---:|
+| `scan_rare`/1 | 0.072 / -3.583 | 0.070 / -4.660 | 0.073 / -4.881 | 0.070 / -4.270 | 0.079 / -4.718 | 0.115 / -7.181 |
+| `scan_medium`/1 | 3.538 / -10.285 | 4.037 / -22.894 | 3.798 / -18.109 | 3.542 / -11.767 | 3.209 / -5.002 | 3.757 / -17.389 |
+| `scan_common`/1 | 14.377 / -30.185 | 14.443 / -32.474 | 17.186 / -92.195 | 14.683 / -37.762 | 11.427 / 29.738 | 11.226 / 34.732 |
+| `scan_rare`/2 | 0.072 / -4.098 | 0.162 / -7.300 | 0.088 / -4.691 | 0.115 / -5.889 | 0.069 / -4.275 | 0.086 / -5.561 |
+| `scan_medium`/2 | 3.852 / -12.711 | 3.242 / 0.594 | 3.940 / -14.410 | 4.011 / -16.034 | 4.036 / -16.377 | 3.586 / -7.448 |
+| `scan_common`/2 | 14.591 / -31.092 | 14.121 / -21.902 | 13.736 / -14.130 | 13.847 / -16.041 | 11.076 / 42.050 | 10.989 / 41.109 |
+| `scan_rare`/3 | 0.064 / -3.218 | 0.085 / -4.660 | 0.062 / -4.101 | 0.119 / -5.863 | 0.074 / -4.329 | 0.120 / -6.739 |
+| `scan_medium`/3 | 3.731 / -10.800 | 3.579 / -8.290 | 3.530 / -7.324 | 3.442 / -5.553 | 3.494 / -6.073 | 3.379 / -5.735 |
+| `scan_common`/3 | 13.720 / -30.724 | 13.742 / -30.775 | 13.369 / -24.017 | 13.547 / -26.885 | 11.359 / 19.135 | 11.293 / 19.144 |
 
-## 4. Next Steps for Research Validation
+That earlier result was exploratory and is superseded by the replicated
+factorial run below.
 
-1. **Exp 2 Research Harness Validation:** Run multi-trial experiments (5 trials across multiple seeds) using `experiments/run_experiment.py` specifically for `scan_common` with `parallel:workers-4` to establish statistically sound net-benefit evidence.
-2. **Orchestrator Ranking Model:** In Phase 2, wire candidate feature extraction into `CostBenefitEstimator._predict` so the deep loop can dynamically rank and select candidates from the 24-entry space based on learned workload patterns.
-3. **Candidate Pruning:** Use plan cost estimation to prune non-divergent or higher-cost plans before invoking full shadow execution.
+### Replicated factorial result
+
+Commands:
+
+```powershell
+uv run python benchmarks/scan_selectivity/setup.py
+uv run python experiments/scan_parallel_sweep.py --trials 10 --process-runs 5
+uv run python experiments/analyze_scan_parallel.py
+```
+
+The raw output is
+`experiments/results/scan-parallel/results.json`; the paired analysis is
+`experiments/results/scan-parallel/analysis.json`. There were 50 paired trials
+per query/arm across five process runs. Every arm passed row and result-hash
+verification.
+
+| Query | Worker-only plan divergence | Worker-only net-positive runs | Setup-arm plan divergence | Setup-arm net-positive runs |
+|---|---:|---:|---:|---:|
+| `scan_rare` | 0/15 | 0/15 | 0/20 | 0/20 |
+| `scan_medium` | 0/15 | 1/15 | 0/20 | 3/20 |
+| `scan_common` | 0/15 | 1/15 | 20/20 | 6/20 |
+
+Worker-only scaling is a negative result: PostgreSQL retained the native
+non-parallel plan and launched zero workers for all worker-only arms. The
+setup-cost arms caused `scan_common` to use two workers, but positive net
+benefit was inconsistent. The analyzer marked no arm as a robust winner:
+paired bootstrap intervals and all-process net-benefit criteria were not both
+satisfied. This is evidence for further fixture-size/generalization work, not
+a promotion recommendation.
+
+## Pruning recommendation
+
+Do not prune candidates by estimated cost. Current evidence indicates planner
+estimated cost is anti-predictive (AUC approximately 0.31). In the
+selective-join regime, prune by plan divergence from cheap `EXPLAIN`, then
+validate correctness and measured benefit.
+
+## Provenance
+
+The implementation was based on base commit `7cfb16b` and was developed on
+the `fix/optimize-demo-measurement` branch. The historical report values above
+are explicitly marked stale; live measurements belong in the raw sweep JSON
+and a dated entry in `docs/research_log.md`.
