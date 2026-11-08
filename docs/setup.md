@@ -53,8 +53,8 @@ make init-dirs
 
 ### JOB / IMDB
 ```bash
-# Download IMDB data (see benchmarks/job/setup.sh)
-bash benchmarks/job/setup.sh
+# Download and load the canonical JOB/IMDB data as described in docs/benchmark_guide.md
+uv run python benchmarks/job/setup.py --check
 ```
 
 ### TPC-H (scale factor 1)

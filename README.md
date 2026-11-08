@@ -72,7 +72,7 @@ make install
 ### 4. Load a benchmark workload
 ```bash
 make load-tpch       # TPC-H scale factor 1
-make load-job        # Join Order Benchmark (IMDB)
+make check-job       # Check externally downloaded Join Order Benchmark data
 ```
 
 ### 5. Run the AdaptiveDB controller
@@ -105,7 +105,7 @@ make shop-run    # Run the web app on http://localhost:8000
 
 Pages: `/products` catalog with search + category filter, `/products/{id}` detail with stock and reviews, `/cart` + transactional checkout, `/orders` history, `/customers` / `/admin/products` / `/inventory` / `/reviews` admin CRUD, `/analytics` (6 analytics queries with Chart.js charts), `/optimize` full-loop demo.
 
-The `/optimize` page is display-only: it runs candidate hint sets through `ShadowExecutor`/`CorrectnessChecker` on the shadow DB with `SET LOCAL` and renders a PROMOTE/REJECT verdict without writing to primary or persisting any policy. Besides the shop queries it also offers the `join_selective`/`join_broad` research-fixture queries (load them with `python benchmarks/join_crossover/setup.py --preset medium --seed 42` on both DBs) — the selective one promotes live.
+The `/optimize` page is display-only: it runs candidate hint sets through `ShadowExecutor`/`CorrectnessChecker` on the shadow DB with `SET LOCAL` and renders a display-only candidate verdict without writing to primary or persisting any policy. Besides the shop queries it also offers the `join_selective`/`join_broad` research-fixture queries (load them with `uv run python benchmarks/join_crossover/setup.py --preset medium --seed 42` on both DBs).
 
 `/metrics` exposes Prometheus counters (`shop_orders_placed_total`, `shop_checkout_failures_total`, `shop_optimize_runs_total`, request counts/latency) — the existing `monitoring/prometheus.yml` job already scrapes `:8000/metrics`.
 
@@ -145,6 +145,29 @@ MetaQuery/
 | TPC-H | Controlled analytical workloads |
 | TPC-DS | Broad decision-support workloads |
 | Dynamic traces | Custom workload drift & skew injection |
+
+### Reproducible wrap-up benchmark
+
+JOB/IMDB is the primary official benchmark because it directly exercises the
+join-order and plan-divergence hypothesis. JOB data is external and is not
+committed to this repository. After loading the canonical dataset into the
+shadow database, run:
+
+```bash
+uv run python benchmarks/job/setup.py --check
+uv run python experiments/job_sweep.py --trials 5 --seed 42
+```
+
+The sweep interleaves native and candidate arms, uses transaction-local
+settings, records plan hashes and medians, and rejects any arm whose rows or
+result hash differs from native. Results are written under the gitignored
+`experiments/results/job-sweep/` directory.
+
+AdaptiveShop remains the application demonstration. Its schema and ER mapping
+are unchanged; use `make shop-seed`, `make shop-run`, and the existing
+`experiments/shop_sweep.py` workflow. Promotion diversity must be reported
+from observed data; the benchmark does not force or fabricate multiple
+promotion types.
 
 ---
 

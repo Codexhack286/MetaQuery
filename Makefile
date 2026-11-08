@@ -69,10 +69,13 @@ load-tpch: ## Load TPC-H scale factor 1 into primary Postgres
 	$(PYTHON) benchmarks/tpch/setup.py --scale 1
 	@echo "$(GREEN)✓ TPC-H loaded$(RESET)"
 
-.PHONY: load-job
-load-job: ## Load JOB/IMDB benchmark into primary Postgres
-	bash benchmarks/job/setup.sh
-	@echo "$(GREEN)✓ JOB loaded$(RESET)"
+.PHONY: check-job
+check-job: ## Check for the external JOB/IMDB benchmark data
+	$(PYTHON) benchmarks/job/setup.py --check
+
+.PHONY: job-sweep
+job-sweep: ## Run the randomized JOB plan sweep against the shadow database
+	$(PYTHON) experiments/job_sweep.py
 
 ## ── Running AdaptiveDB ──────────────────────────────────────
 .PHONY: run

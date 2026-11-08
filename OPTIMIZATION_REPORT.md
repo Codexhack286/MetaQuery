@@ -33,6 +33,25 @@ The `/optimize` page remains shadow-only and display-only. It does not write
 to the primary database, persist policy, or alter AdaptiveDB promotion
 criteria.
 
+## Wrap-up benchmark evidence
+
+The reproducible AdaptiveShop sweep was run with five interleaved trials per
+arm after restoring the deterministic seed. All six queries and all candidate
+arms returned matching row counts and result hashes. Candidate-level plan
+divergence was observed, including hash-join improvement for
+`customer_spending` (median 0.324 ms versus native 0.369 ms) and
+`inventory_turnover` (0.655 ms versus 0.780 ms). These are measured candidate
+observations, not promotions; the sweep does not execute the controller
+promotion path.
+
+The TPC-H-compatible scale-1 fixture was also run through the existing
+baseline runner. Native total latency was 48.376 ms for 15 executions; the
+heuristic arm measured 47.524 ms with negligible overhead, for a 1.76% net
+speedup, but gated zero queries and promoted zero candidates. This fixture is
+synthetic and TPC-H-compatible rather than the official TPC-H distribution.
+The official JOB/IMDB run remains pending until its external dataset is
+loaded.
+
 ## Measurement protocol
 
 The demo now:

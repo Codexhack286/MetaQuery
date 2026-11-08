@@ -2,6 +2,25 @@
 
 This document records implementation decisions, environments, experimental methodology, measured results, and limitations for future research-paper writing. It is intentionally chronological and evidence-oriented. Update it after each substantive experiment or architecture change.
 
+## 2026-11-08: Wrap-up benchmark pass
+
+The repository was cleaned without changing the AdaptiveShop schema or ER
+mapping. A new randomized JOB/IMDB sweep was added, but the canonical external
+dataset was not present locally, so no JOB numbers were fabricated.
+
+The existing AdaptiveShop sweep was run with five interleaved trials per arm
+after reseeding both databases. All six queries and candidate arms passed row
+and result-hash checks. Candidate-level examples included `hash_only` on
+`customer_spending` (0.324 ms median versus 0.369 ms native) and
+`inventory_turnover` (0.655 ms versus 0.780 ms native). These are not
+promotions because `shop_sweep.py` is a candidate measurement tool.
+
+The scale-1 TPC-H-compatible fixture was run through the existing three-query
+runner: native total 48.376 ms, heuristic total 47.524 ms, 1.76% net
+speedup, zero gated queries, and zero promotions. The fixture is synthetic and
+must not be described as the official TPC-H distribution. Official JOB/IMDB
+execution is the remaining benchmark step after external data loading.
+
 ## 2026-11-01: Family-aware confirmation architecture
 
 The production deep loop was changed from “estimate all, validate one” to a
