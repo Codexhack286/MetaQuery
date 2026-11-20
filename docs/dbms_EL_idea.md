@@ -1,5 +1,11 @@
 # AdaptiveDB: Risk-Aware Autonomous Optimization of PostgreSQL Workloads
 
+> Original course proposal, retained for intent/schema context. Proposed ML,
+> hypotheses and timelines below are not completed results. Current status:
+> [research context](research_context.md), [experiments](experiments.md),
+> [architecture](architecture.md). In particular, no learned gate was fitted;
+> broad end-to-end superiority over native PostgreSQL is unproven.
+
 ### An Integrated Relational Database Application and Autonomous Optimization Framework
 
 **Application:** AdaptiveShop — a relational e-commerce and order-management system

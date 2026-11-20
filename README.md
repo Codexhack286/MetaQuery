@@ -1,200 +1,92 @@
-# MetaQuery 🧠⚡
+# MetaQuery
 
-> **Risk-aware autonomous optimization of data infrastructure, demonstrated on a live store**
+**A PostgreSQL optimization-economics research prototype with a working shop demo.**
 
-MetaQuery has two layers:
+- **AdaptiveDB** (`adaptivedb/`) observes workloads, explores bounded PostgreSQL
+  configurations and validates candidates on a shadow database.
+- **AdaptiveShop** (`shop/`) is a FastAPI/Jinja2 e-commerce application with
+  transactional checkout, admin operations, analytics and a shadow-only demo.
 
-- **AdaptiveDB** (research module, `adaptivedb/`) — an ML-driven, risk-aware meta-optimizer that operates as an **asynchronous control loop** alongside a standard DBMS. It does **not** replace the native query optimizer. Instead, it learns *when* optimization is worth performing, *which* optimization layer to target, validates candidates in a shadow path, and promotes only changes whose net downstream benefit exceeds their optimization overhead.
-- **AdaptiveShop** (application layer, `shop/`) — a full-featured e-commerce web app on normalized PostgreSQL that gives the optimizer realistic transactional and analytical workloads to observe (see [AdaptiveShop](#adaptiveshop)).
+PostgreSQL remains the planner/executor. The research question is **when recurring
+savings justify the cost of finding and validating an improvement**.
 
-```
-Application SQL
-       │
-       ▼
-┌─────────────────────┐
-│  Native DBMS Path   │  ← Fast path: always runs natively
-│  (PostgreSQL 17)   │
-└────────┬────────────┘
-         │ Telemetry
-         ▼
-┌────────────────────────────────────────────┐
-│        Adaptive Intelligence Plane         │
-│  1. Workload / Drift Detector              │
-│  2. Optimization Opportunity Gate          │  ← Core novelty
-│  3. Learned Cost / Benefit Estimator       │
-│  4. Candidate Search (hints / config)      │
-│  5. Constraint & Safety Checker            │
-│  6. Shadow / Sandbox Validator             │
-│  7. Promotion / Rollback Controller        │
-└────────────────────┬───────────────────────┘
-                     │ Validated policy changes
-                     ▼
-         Optimization Knowledge Base
-```
+## Current result
 
----
+Candidate-level latency improvements are real on selected controlled workloads.
+**Broad end-to-end superiority over native PostgreSQL is not demonstrated.**
 
-## Research Hypothesis
+- A+B: five independent process blocks, 62,500 correct fresh executions; searching
+  methods lost against native in the equal-query mixture at every declared horizon.
+- Plan D ordered v2: eleven queries, 11,000 correct fresh executions; no profitable
+  accepted groups at H=100, so the learned-gate stage stopped before fitting.
+- The controller estimator is heuristic and its ML gate is a stub. No trained
+  model benefit, official JOB result or production-ready autonomy is claimed.
 
-**H1**: An adaptive meta-optimizer can achieve higher *net* end-to-end performance than a static or always-on learned optimizer by selecting only high-value optimization opportunities and accounting explicitly for optimization overhead, workload drift, and uncertainty.
+See [experiment evidence](docs/experiments.md) and
+[research context](docs/research_context.md) for cost boundaries and limitations.
 
-**Core decision chain**:
-```
-Optimize now? → Which layer? → What candidate? → Is it safe? → Net benefit positive? → Promote / Reject
+## Open the frontend
+
+From the repository root with Docker/uv installed and existing shop data:
+
+```powershell
+uv sync --extra dev
+docker compose up -d
+$env:SHOP_ADAPTIVE = "0"
+uv run uvicorn shop.app:create_app --factory --host 127.0.0.1 --port 8000 --loop "asyncio:SelectorEventLoop"
 ```
 
----
+Open **http://localhost:8000**. On Unix, omit the PowerShell environment line
+and use `SHOP_ADAPTIVE=0` before `uv run uvicorn`; the custom Windows loop flag is
+not required there. See [setup](docs/setup.md) for `.env`, initialization and
+platform instructions.
 
-## Quick Start
+Do not seed an already populated database to inspect the frontend.
+`uv run python -m shop.seed` drops/reloads demo tables on primary/shadow and
+can conflict with other fixtures. Use it only when initializing/resetting data
+is intended.
 
-### Prerequisites
-- Docker & Docker Compose
-- Python 3.11+
-- `make`
+Main pages: `/products`, `/cart`, `/orders`, admin CRUD, `/analytics`,
+`/optimize`, `/metrics`. `/optimize` is display-only, not persisted promotion.
+The optional background controller is disabled for ordinary frontend inspection.
 
-### 1. Clone and configure
-```bash
-cp .env.example .env
-# Edit .env for your settings
-```
+## Documentation
 
-### 2. Start the infrastructure
-```bash
-make up
-```
-This brings up PostgreSQL (primary), PostgreSQL (shadow), Prometheus, and Grafana.
+Start at [docs/README.md](docs/README.md):
 
-### 3. Install Python dependencies
-```bash
-make install
-```
-
-### 4. Load a benchmark workload
-```bash
-make load-tpch       # TPC-H scale factor 1
-make check-job       # Check externally downloaded Join Order Benchmark data
-```
-
-### 5. Run the AdaptiveDB controller
-```bash
-make run
-```
-
-### 6. Open the dashboard
-```bash
-make dashboard       # Streamlit on http://localhost:8501
-```
-
-### 7. Run experiments
-```bash
-make experiment CONFIG=experiments/configs/baseline.yaml
-```
-
----
-
-## AdaptiveShop
-
-AdaptiveShop is a demo e-commerce web app (FastAPI + Jinja2) that runs against the primary PostgreSQL database and showcases the AdaptiveDB full-loop optimization on a shadow-only demo page. Design spec: [`docs/superpowers/specs/2026-09-23-adaptiveshop-design.md`](docs/superpowers/specs/2026-09-23-adaptiveshop-design.md).
-
-```bash
-make shop-seed   # Seed deterministic demo data into primary + shadow
-make shop-run    # Run the web app on http://localhost:8000
-```
-
-(On Windows the run target forces `asyncio:SelectorEventLoop` via `--loop`, which psycopg async requires; without it startup hangs.)
-
-Pages: `/products` catalog with search + category filter, `/products/{id}` detail with stock and reviews, `/cart` + transactional checkout, `/orders` history, `/customers` / `/admin/products` / `/inventory` / `/reviews` admin CRUD, `/analytics` (6 analytics queries with Chart.js charts), `/optimize` full-loop demo.
-
-The `/optimize` page is display-only: it runs candidate hint sets through `ShadowExecutor`/`CorrectnessChecker` on the shadow DB with `SET LOCAL` and renders a display-only candidate verdict without writing to primary or persisting any policy. Besides the shop queries it also offers the `join_selective`/`join_broad` research-fixture queries (load them with `uv run python benchmarks/join_crossover/setup.py --preset medium --seed 42` on both DBs).
-
-`/metrics` exposes Prometheus counters (`shop_orders_placed_total`, `shop_checkout_failures_total`, `shop_optimize_runs_total`, request counts/latency) — the existing `monitoring/prometheus.yml` job already scrapes `:8000/metrics`.
-
----
-
-## Project Structure
-
-```
-MetaQuery/
-├── adaptivedb/              # Core Python package
-│   ├── telemetry/           # Query + system telemetry collection
-│   ├── detector/            # Workload classification & drift detection
-│   ├── opportunity/         # Optimization opportunity gate
-│   ├── cost_model/          # Learned relative benefit estimator
-│   ├── candidate_search/    # Hint / config candidate search
-│   ├── validator/           # Shadow execution & correctness checks
-│   ├── controller/          # Promotion & rollback management
-│   ├── knowledge_base/      # Policy / condition store
-│   └── orchestrator.py      # Async main control loop
-├── benchmarks/              # JOB, TPC-H, TPC-DS, dynamic traces (+ adaptiveshop schema/queries)
-├── experiments/             # Reproducible experiment runner + baselines
-├── analysis/                # Metrics, plots, Streamlit dashboard
-├── scripts/                 # Setup & utility scripts
-├── shop/                    # AdaptiveShop FastAPI app (routers, services, templates, seed)
-├── tests/                   # Unit, integration, and shop tests
-└── docs/                    # Architecture, setup, experiments
-```
-
----
-
-## Benchmarks Supported
-
-| Benchmark | Use |
+| Canonical guide | Contents |
 |---|---|
-| JOB / IMDB | Classic join-order benchmark |
-| JOB-Complex | Realistic SQL complexity (AIDB@VLDB 2025) |
-| TPC-H | Controlled analytical workloads |
-| TPC-DS | Broad decision-support workloads |
-| Dynamic traces | Custom workload drift & skew injection |
+| [Setup](docs/setup.md) | Frontend, Docker, tests, optional controller, destructive-operation warnings |
+| [Architecture](docs/architecture.md) | Actual implementation and unresolved runtime limitations |
+| [Research context](docs/research_context.md) | Claims, cost model, prior art and optional backlog |
+| [Experiments](docs/experiments.md) | Results, protocol distinctions, commands and artifacts |
+| [Research log](docs/research_log.md) | Preserved session history |
 
-### Reproducible wrap-up benchmark
+Overlapping old guides now point to these canonical documents.
+[Archived sources](docs/archive/README.md), dated plans and original proposals
+are history, not current implementation claims.
 
-JOB/IMDB is the primary official benchmark because it directly exercises the
-join-order and plan-divergence hypothesis. JOB data is external and is not
-committed to this repository. After loading the canonical dataset into the
-shadow database, run:
+## Repository areas
 
-```bash
-uv run python benchmarks/job/setup.py --check
-uv run python experiments/job_sweep.py --trials 5 --seed 42
+`adaptivedb/` research runtime; `shop/` application; `benchmarks/` fixtures/loaders;
+`experiments/` runners and gitignored local results; `analysis/` reports/dashboard;
+`monitoring/` services; `tests/` unit/integration/shop; `docs/` guidance/history.
+This documentation consolidation does not restructure the source folders.
+
+## Verification and evidence
+
+```powershell
+uv run pytest tests/unit -q
+uv run pytest tests/integration -q
 ```
 
-The sweep interleaves native and candidate arms, uses transaction-local
-settings, records plan hashes and medians, and rejects any arm whose rows or
-result hash differs from native. Results are written under the gitignored
-`experiments/results/job-sweep/` directory.
+Latest combined unit/integration source gate: **131 passed**. Prior full shop
+suite:30 passed; it reseeds data and needs care. New experiment-scoped Ruff is
+clean; repository-wide lint has inherited debt.
 
-AdaptiveShop remains the application demonstration. Its schema and ER mapping
-are unchanged; use `make shop-seed`, `make shop-run`, and the existing
-`experiments/shop_sweep.py` workflow. Promotion diversity must be reported
-from observed data; the benchmark does not force or fabricate multiple
-promotion types.
+Raw evidence under `experiments/results/` is local/gitignored. Historical sweeps
+and synthetic TPC-H-compatible data are not official benchmark compliance.
+The final Plan D result is a feasibility stop, not a trained-model failure.
 
----
-
-## Key Metrics
-
-- **Net speedup** — speedup *after* counting all optimization overhead
-- **Optimization overhead** — CPU/time used by controller, model, search, validation
-- **Optimization hit rate** — fraction of promoted changes yielding positive gain
-- **Regret** — gap between chosen action and best available action
-- **Adaptation time** — queries/time to recover after workload shift
-- **Regression severity** — worst-case slowdown from a bad decision
-
----
-
-## References
-
-See [`prd.md`](prd.md) for the full project review, literature landscape, and publication strategy.
-
----
-
-## SDG Alignment
-
-AdaptiveDB targets **SDG 9.4** — improving digital infrastructure to be more resource-efficient:
-*Same workload → lower CPU/memory/network → higher throughput per unit infrastructure*
-
----
-
-## License
-
-MIT — see `LICENSE` for details.
+License declaration: MIT in `pyproject.toml`. No energy/resource savings or
+publication novelty follows from the current elapsed-time experiments.

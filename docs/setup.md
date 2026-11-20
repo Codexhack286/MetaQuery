@@ -1,119 +1,176 @@
-# Setup Guide
+# Setup and frontend guide
 
-## Prerequisites
+**Updated 2026-11-20.** Run commands from the repository root.
+Python3.11+, [uv](https://docs.astral.sh/uv/), Git and Docker Desktop/Compose are
+required. `make` is optional; the current Makefile assumes Bash and is not needed
+on Windows.
 
-| Tool | Version | Install |
-|---|---|---|
-| Python | 3.11+ | https://python.org |
-| Docker Desktop | Latest | https://docker.com |
-| Git | Any | https://git-scm.com |
+## Environment and services
 
-## Step 1: Configure Environment
+Copy the example only if `.env` does not already exist. Do not overwrite local
+credentials/configuration.
 
-```bash
-cp .env.example .env
-# Edit .env if needed (defaults work for local development)
-```
-
-## Step 2: Start Infrastructure
-
-```bash
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+uv sync --extra dev
 docker compose up -d
-```
-
-Wait ~10s for PostgreSQL to initialize. Verify:
-
-```bash
 docker compose ps
-# All services should show "healthy" or "running"
 ```
 
-Access:
-- **Grafana**: http://localhost:3000 (admin/admin)
-- **Prometheus**: http://localhost:9090
+On Unix use `test -f .env || cp .env.example .env` before the other commands.
+Inspect Compose health instead of assuming a fixed startup delay.
 
-## Step 3: Install Python Package
+| Service | Local address |
+|---|---|
+| Primary PostgreSQL | localhost:5432 |
+| Shadow PostgreSQL | localhost:5433 |
+| AdaptiveShop | http://localhost:8000 |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3000 |
+| Optional Streamlit | http://localhost:8501 |
 
-```bash
-pip install -e ".[dev]"
+Compose/example credentials are development defaults; inspect `.env.example`
+and `docker-compose.yml`, do not expose these services as a production deployment.
+`docker compose down -v` destroys database volumes; it is not routine cleanup.
+
+## Frontend: inspect without reseeding
+
+If the frontend is already running on port8000, use it instead of starting a
+second server. Current default app behavior is non-adaptive:
+
+```powershell
+$env:SHOP_ADAPTIVE = "0"
+uv run uvicorn shop.app:create_app --factory --host 127.0.0.1 --port 8000 --loop "asyncio:SelectorEventLoop"
 ```
 
-Verify:
-```bash
-python -c "import adaptivedb; print(adaptivedb.__version__)"
+On Unix: `SHOP_ADAPTIVE=0 uv run uvicorn shop.app:create_app --factory --host 127.0.0.1 --port 8000`.
+The explicit SelectorEventLoop is required for psycopg async on this Windows
+environment. Stop the server with Ctrl+C in its terminal.
+
+Check `/healthz`, `/`, `/products`, `/analytics`, `/optimize`. These returned HTTP
+200 in the latest frontend smoke; that is not a full browser/visual audit.
+Cart/checkout and admin pages can mutate demo data when used interactively.
+
+| Route | Purpose |
+|---|---|
+| `/products`, `/products/{id}` | Catalog/detail, stock/reviews |
+| `/cart`, `/orders` | Cart, checkout/order history |
+| `/customers`, `/admin/products`, `/inventory`, `/reviews` | Admin CRUD |
+| `/analytics` | Existing application queries/charts |
+| `/optimize` | Shadow-only display; may be slow because it tests configurations |
+| `/metrics` | Prometheus text metrics |
+
+The optimize page never writes primary or persists a policy. Research query
+choices require their fixtures on shadow. A page verdict is not a research
+promotion or a full-workload net result.
+
+### Initial data, only when needed and approved
+
+```powershell
+uv run python -m shop.seed
 ```
 
-## Step 4: Initialize Data Directories
+**Destructive:** the seed drops/recreates and reloads the eleven shop tables on
+primary and shadow. Existing demo orders/admin changes are lost. Shared names
+such as `orders` conflict with the synthetic TPC-H fixture and dependent objects;
+use separate databases or plan an explicit reload. Do not seed simply to browse
+an already populated app.
 
-```bash
-make init-dirs
+Optional research fixture loaders also replace their own data:
+
+```powershell
+uv run python benchmarks/join_crossover/setup.py --preset medium --seed 42
+uv run python benchmarks/scan_selectivity/setup.py --rows 1000000
 ```
 
-## Step 5: Load a Benchmark
+These scripts load primary/shadow. Preserve current fixture/evidence state and
+request permission before rerunning them. Product display names live in JSONB
+`metadata`, not a `products.name` column.
 
-### JOB / IMDB
-```bash
-# Download and load the canonical JOB/IMDB data as described in docs/benchmark_guide.md
-uv run python benchmarks/job/setup.py --check
+## Optional controller and replay
+
+To inspect opt-in trusted analytics execution:
+
+```powershell
+$env:SHOP_ADAPTIVE = "1"
+uv run uvicorn shop.app:create_app --factory --host 127.0.0.1 --port 8000 --loop "asyncio:SelectorEventLoop"
 ```
 
-### TPC-H (scale factor 1)
-```bash
-python benchmarks/tpch/setup.py --scale 1
+See [architecture](architecture.md#known-telemetry-wiring-limitation): the
+background query-registry mapping has a known limitation. This flag is not a
+claim of learned/automatic optimization success.
+
+```powershell
+uv run python -m experiments.controller_replay --repetitions 20 --output experiments/results/controller-replay/my-new-run.json
+uv run python -m adaptivedb run
 ```
 
-## Step 6: Run Unit Tests
+Standalone controller registers no executable queries by default. It does not
+replay arbitrary normalized telemetry SQL. Replay explicitly submits trusted
+fixtures and is not a controlled native/adaptive performance comparison.
+Do not use untrusted SQL/functions as fixtures.
 
-```bash
-make test-unit
+In this working tree, importing `adaptivedb` selects
+`WindowsSelectorEventLoopPolicy` on Windows (`adaptivedb/__init__.py`); the
+standalone CLI relies on that package initialization. The frontend command
+keeps its explicit loop flag. Do not assume plain `asyncio.run()` independently
+selects the required Windows loop.
+
+Optional dashboard:
+
+```powershell
+uv run streamlit run analysis/dashboard.py --server.port 8501
 ```
 
-All unit tests should pass without Docker services.
+## Tests and lint
 
-## Step 7: Start AdaptiveDB
-
-```bash
-make run
+```powershell
+uv run pytest tests/unit -q
+uv run pytest tests/integration -q
 ```
 
-The controller starts both the warm loop (10s) and deep loop (60s).
+Unit tests are Dockerless. Integration tests require running PostgreSQL and some
+existing fixtures, but the added read-only checks do not reload datasets.
+Latest combined unit/integration source verification:131 passed.
 
-## Step 8: Open the Dashboard
-
-```bash
-make dashboard
+```powershell
+uv run pytest tests/shop -q
 ```
 
-Open http://localhost:8501
+**Shop tests reseed/reset demo and join fixtures on both databases.** Ask before
+running them against valued local data. Last full run:30 passed. No need to run
+them merely to inspect documentation or the frontend.
 
-## Step 9: Run AdaptiveShop (optional demo app)
+Repository lint:
 
-```bash
-make shop-seed    # Deterministic demo data into primary + shadow (12 categories, 120 products, 200 customers, ~1300 orders)
-make shop-run     # Web app on http://localhost:8000
-make test-shop    # Shop test suite (requires Docker services)
+```powershell
+uv run ruff check adaptivedb/ shop/ tests/ experiments/ analysis/
 ```
 
-Pages: `/products` catalog, product detail, `/cart` + checkout, `/orders`, admin CRUD (`/customers`, `/admin/products`, `/inventory`, `/reviews`), `/analytics` charts, `/optimize` shadow-only optimization demo.
-
-Notes:
-- Seeding truncate-and-loads the 11 shop tables on both databases; re-run it for a clean demo (placed demo orders are wiped). It displaces a TPC-H `orders` table if one is loaded — reload TPC-H afterwards if needed.
-- Product display names live in the `metadata` JSONB column (`products` has no name column).
-
----
+There is inherited repository-wide lint debt; this is not claimed clean.
+Experiment-scoped Ruff checks passed; commands/protocols are in
+[experiments](experiments.md). Do not use blanket auto-fixes as a documentation task.
 
 ## Troubleshooting
 
-### pg_stat_statements not found
-Ensure PostgreSQL started with `shared_preload_libraries=pg_stat_statements`.
-Check `docker compose logs postgres`.
+- **Windows async/pool hangs:** use the explicit SelectorEventLoop startup
+  command; do not run psycopg async with ProactorEventLoop.
+- **Port8000 occupied:** use the existing server or choose a new port; do not kill
+  an unidentified process.
+- **Missing tables:** confirm the intended fixture/database before seeding.
+- **pg_stat_statements missing:** inspect Compose preload/config/logs. Core
+  telemetry needs the extension; direct fixture replay is a different path.
+- **Shadow connection refused:** check health and SHADOW_POSTGRES settings/5433.
+- **No opportunities:** default gate thresholds include500 ms and5 queries/min;
+  cheap queries may be correctly skipped. The registration mismatch can also
+  block background matching; do not lower safety thresholds to force a demo.
+- **Hash mismatch with equal rows:** ordering may differ; preserve the failure.
+  Use the separately versioned deterministic experiment fixtures, not a weakened
+  checker.
+- **Interrupted benchmark:** keep host/Docker awake and idle. Preserve partial
+  output; do not remove outliers or silently restart a frozen experiment.
+- **No local results after clone:** raw runs are intentionally gitignored.
 
-### Shadow DB connection refused
-Shadow DB runs on port 5433. Check `.env` for `SHADOW_POSTGRES_PORT`.
-
-### Shop pages return 500 on Windows
-`psycopg` async requires `SelectorEventLoop`; Windows defaults to `ProactorEventLoop`. Always start the shop via `make shop-run` (passes `--loop "asyncio:SelectorEventLoop"`). The symptom in server logs is `Psycopg cannot use the 'ProactorEventLoop'` followed by `PoolTimeout`.
-
-### No opportunities detected
-The rule-based gate requires queries above `GATE_LATENCY_THRESHOLD_MS` (default 500ms)
-and `GATE_FREQUENCY_THRESHOLD` (default 5 q/min). Load a benchmark workload first.
+No benchmark should run while browsing/writing demo data, seeding, testing or
+running background adaptation. Keep experiment fixtures and cost boundaries
+explicit.

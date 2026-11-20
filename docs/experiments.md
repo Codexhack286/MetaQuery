@@ -1,0 +1,308 @@
+# MetaQuery experiments and evidence
+
+**Canonical results/protocol guide. Updated 2026-11-20.**
+Interpretation and claim rules: [research context](research_context.md).
+Runtime: [architecture](architecture.md). Startup: [setup](setup.md).
+
+## Current scoreboard
+
+| Study | Evidence | Conclusion |
+|---|---|---|
+| Historical selective-join controls | Repeated nested-loop improvements, higher planner estimates, matching results | Reproducible candidate phenomenon; whole workloads can still lose after rejected-search cost |
+| Replicated scan sweeps | Candidate latency wins at 1M rows; 200k behavior differs | Scale-dependent gross improvements, not full-search net superiority |
+| A+B | Five process blocks, 62,500 correct fresh executions | All searching methods lost to native in the equal-query mixture at all declared horizons |
+| Plan D v1 | Interrupted run, then nine complete queries and order-sensitive failure | Partial evidence only; one selective-join positive is not replicated proof |
+| Plan D ordered v2 | 11 complete queries, 11,000 correct fresh executions | Zero profitable accepted groups at H=100; no replication or model fitting |
+| Application/tests | Latest unit+integration: 131 passed; prior full shop suite: 30 passed | Functional/test evidence, not optimizer superiority |
+
+No trained ML result, official JOB result or broad native-PostgreSQL defeat is
+established. The authoritative detailed chronology remains [research_log.md](research_log.md).
+
+## Benchmark status
+
+| Workload | Actual status |
+|---|---|
+| Scan-selectivity | Deterministic synthetic fixture; 200k and 1M historical runs |
+| Join crossover | Synthetic selective/broad controls and size/seed sweeps |
+| Cardinality misestimation | Controlled synthetic negative/correctness experiments |
+| AdaptiveShop | 11-table application, six analytical templates, live storefront |
+| TPC-H-compatible | Local synthetic loader and earlier baseline runs, not official TPC-H |
+| JOB/IMDB | Sweep code exists; local official assets absent in the last check; no completed official result |
+| STATS, TPC-DS, JOB-Complex | Research references/backlog, not verified completed supported benchmark results |
+
+`benchmarks/job/setup.py --check` checks local CSV/CSV.GZ files; it is **not**
+a schema importer or proof that PostgreSQL contains the official data.
+The external archive is `http://event.cwi.nl/da/job/imdb.tgz`. Loading requires
+the corresponding official schema/import instructions and explicit approval.
+
+Changing fixtures/statistics can invalidate cached policies and older comparisons.
+Seed scripts can drop/truncate data; never run them during measurement or merely
+to inspect the frontend.
+
+## Historical candidate evidence
+
+The selective-join controls replicated planner-cost false negatives across
+sizes/seeds. Earlier five full-arm trials promoted the selective query while
+the whole workload remained negative due to broad-query validation. Report
+the candidate saving, rejection cost and workload net separately.
+
+Legacy break-even about 16 executions is specific to its roughly 355 ms
+candidate validation and roughly 23.3 ms per-repetition saving. Archived T1/T2
+per-query values are console-derived/rounded; sweep native baselines were often
+single observations. Do not upgrade them to precise independent measurements.
+
+At 200k scan rows, worker-only configurations retained native nonparallel plans;
+setup-cost variants sometimes changed the plan but were inconsistent net wins.
+At 1M rows, scan_medium setup-cost and scan_common workers-4/8 configurations
+showed repeated gross savings. A fresh 2026-11-19 sweep measured paired savings:
+
+| Query / arm | Median paired saving | Script's pooled CI95 |
+|---|---:|---:|
+| scan_common / workers-4 | 6.423 ms | 6.278–7.066 ms |
+| scan_common / workers-8 | 6.430 ms | 5.826–6.734 ms |
+| scan_medium / setup-100:workers-4 | 22.101 ms | 21.316–22.437 ms |
+
+These intervals are the script's pooled-trial bootstrap output. Its five
+`process_runs` are connection blocks in one Python process, not five independent
+process invocations. Its net field subtracts median **single-trial** overhead,
+not full repeated confirmation or complete candidate search. Its `robust_winner`
+flag cannot establish controller profitability. Even approximate ten-trial
+cost makes the fresh scan_common workers-4 result negative at H=20.
+
+Other historical observations:
+
+- Shop sweep `customer_spending` 0.324 vs 0.369 ms and `inventory_turnover`
+  0.655 vs 0.780 ms were candidate observations, not promotions.
+- A synthetic TPC-H-compatible SF1 run reported +1.76% while gating/promoting
+  nothing. Because execution remained native, this is not an optimization win.
+- Old single-shot demo percentages (-34.5%, -10.3%, -3.4%, -61.8%) are stale
+  pre-fix observations, never headline results.
+
+The [archived optimization report](archive/2026-11-20/OPTIMIZATION_REPORT.md)
+and research log retain original tables and provenance.
+
+## A+B full-cost replay
+
+Source: `experiments/validation_budget/`.
+Frozen configuration: `experiments/validation_budget/protocol.json`.
+Design: [approved A+B plan](superpowers/plans/2026-11-19-amortized-benefit-sequential-validation.md).
+
+### Protocol and accounting
+
+- Queries: scan_rare, scan_medium, scan_common, join_selective, join_broad.
+- Methods: native, static-fixed3 (50 ms), fixed3, fixed10, budgeted.
+- Five separate processes, seeds42–46; seeds randomize order, not data.
+- Reference decision horizon100; evaluated fresh prefixes20/50/100/250/500.
+- Canonical nonbaseline catalogue, exact configuration duplicates removed only.
+- Shared 2,000 ms discovery cap, checked between whole pairs; charge overruns.
+- Fixed policies and budgeted policy allocate round-robin.
+- Budgeted rejects after at least three samples when median saving + twice MAD
+  is nonpositive or its projected recurrence cannot cover another median pair.
+  This is heuristic sequential rejection, not certified sequential acceptance.
+- Shortlist at most one candidate; ten new confirmation pairs; no runner-up retry.
+- Acceptance requires exact correctness/stable baseline, 9/10 positive pair
+  savings, >5% effect and positive projected full net at the reference horizon.
+- New primary observations—not discovery/confirmation samples—measure benefit.
+
+Shadow pairs share a repeatable-read read-only snapshot. Each arm rolls back
+its savepoint to undo SET LOCAL; releasing a savepoint alone would leak settings.
+Native/candidate order is balanced. Query timings are client query/fetch timings,
+not EXPLAIN server timings. Paid search includes settings, EXPLAIN, failed work,
+hashing, scheduling and decisions. Shared initialization/metadata and artifact
+persistence are disclosed harness exclusions.
+
+Raw outputs checkpoint partial work; Windows transient atomic-replace locks have
+bounded persistence retries. Complete manifests include SQL, source hashes,
+dirty provenance, catalogue/commands, PostgreSQL settings and counts.
+Analyzer rejects mixed protocols, duplicate block seeds and incomplete matrices.
+
+### Final result
+
+All **62,500 fresh executions** passed correctness across five complete blocks.
+15 shortlists consumed 150 confirmation pairs; zero configurations were accepted.
+
+At H=500 **for each of the five queries**, mean additional total elapsed time
+against native was:
+
+These values **sum the five query totals within each process block, then average
+those workload totals across five blocks**. They are not per-query means.
+
+| Method | Additional time |
+|---|---:|
+| static-fixed3 | 4,484.1 ms |
+| fixed3 | 9,172.9 ms |
+| fixed10 | 10,888.4 ms |
+| budgeted | 10,163.5 ms |
+
+Budgeted vs fixed10 saved 724.9 ms (exploratory block CI +166.8 to +1,316.4 ms),
+but lost 990.6 ms vs fixed3, 5,679.4 ms vs static and 10,163.5 ms vs native.
+The equal-query mixture lost against native at every declared horizon.
+Intervals resample whole process blocks, 10,000 times at seed42; five blocks
+remain a small exploratory sample. Prefixes are correlated.
+
+**Diagnosis:** none of the expensive-query candidates received three discovery
+pairs before the full-catalogue cap expired. Budgeted rejection could not activate
+there. This is a negative result for the frozen broad round-robin protocol,
+not proof that no cheaper/better-budgeted search could work.
+
+Raw/report root:
+`experiments/results/validation-budget/evaluation-2026-11-19/`.
+No cap, horizon, catalogue or threshold was retuned afterward.
+
+## Plan D learned-admission feasibility
+
+Source: `experiments/learned_admission/`.
+Design: [Plan D design](superpowers/specs/2026-11-19-plan-d-gate-feasibility-design.md).
+Plan: [Plan D implementation](superpowers/plans/2026-11-19-plan-d-learned-admission.md).
+
+### Frozen action and labels
+
+Three primary native probes plus one native plan are acquired **before search**.
+They are paid even when a gate abstains. Candidate measured runtime/correctness,
+identities and filenames are forbidden model inputs.
+
+Native join plans route to hash-only/nestloop-only; other plans route to
+workers-4-only/setup-cost-100-only. Three discovery pairs per candidate share
+2,000 ms; one candidate can receive ten independent confirmation pairs. The
+same correctness, 9/10 wins, >5% effect and projected full-cost H100 requirements
+apply. Routing/setup cost is charged and can reverse acceptance.
+
+Each opportunity has 500 new native and 500 new action-result executions.
+Rejected action-result branches remain unhinted, but retain search cost.
+Primary H=100; H20/H500 are secondary, never pooled. Positive learning labels
+require an accepted configuration **and** positive incremental action net;
+noisy unhinted fallback differences are not profitable-search examples.
+
+Readiness requires two positive template groups and two other negative groups.
+Keep scan variants together, join-crossover variants together, each distinct
+shop template separately: eight conservative groups across eleven queries.
+Seed/horizon replicas never increase independent group count.
+If readiness passes, at most two additional processes may run before grouped
+logistic/tree evaluation. The 30-minute soft per-block deadline retains final
+atomic-step overruns and rejects incomplete evidence.
+
+### V1 attempts: preserve, do not pool
+
+`protocol.json` is the original unordered-shop version.
+
+1. `pilot-2026-11-20/run-42`: incomplete. One client query/fetch spanned96.6 min
+   while PostgreSQL's max for that pattern was3.6 s. Consistent with a host/client
+   interruption, exact cause unproven; deadline stopped further work.
+2. Explicitly approved unchanged rerun:
+   `pilot-2026-11-20-rerun-1/run-42` completed nine queries/9,000 correct
+   fresh executions, then inventory_turnover failed ordered hashes.
+   A diagnostic reproduced both exact hashes and equal multisets in a
+   different order. No safety check was weakened.
+
+The rerun's selective join had +412.33 ms after probes/search at H100 and first
+observed break-even89; H20 was -2,215.80 ms and H500 +13,822.02 ms. This is one
+partial-block observation, not replicated net superiority or readiness.
+Full history remains in the [archived Plan D narrative](archive/2026-11-20/learned_admission_experiment.md).
+
+### V2: complete feasibility stop
+
+`protocol-v2.json` explicitly identifies `ordered-analytics-v2`. Its analytics
+are experiment-only ordered copies; top_products uses a product-ID tie-break
+before LIMIT. Live application SQL, v1 fixtures, all thresholds and the hash
+checker remain unchanged. Sorting cost is part of measured SQL execution.
+Old/new protocol evidence cannot be combined or continued as one study.
+
+Completed in **273.32 seconds**, all eleven queries and **11,000 fresh
+executions correct**. Readiness: **zero positive groups, eight negative groups,
+no invalid opportunities**. No accepted configuration, replication or fitting.
+`evaluate.py` is intentionally absent: the model stage was conditional.
+
+scan_medium, scan_common and join_selective won all ten confirmation pairs,
+but projected savings at H100 did not cover search/confirmation. All eleven
+failed projected net profitability. The always-invoke-action mixture lost
+**13,179.78 ms vs native at H100**; secondary H20/H500 totals were
+-12,998.86/-13,776.31 ms. All action-result streams were unhinted fallback.
+
+Root: `experiments/results/learned-admission/ordered-v2-pilot-2026-11-20/run-42/`;
+`feasibility-summary.json` contains per-opportunity rows/rejection reasons.
+This is **insufficient positive action diversity**, not a failed trained model.
+
+## Reproducibility
+
+These commands are references, not instructions to overwrite existing results.
+Choose a new output root, freeze the configuration, and run serially on an idle,
+awake host. Keep Docker running. Never seed, run tests or browse adaptive
+workloads concurrently with a benchmark.
+
+### Ordinary baseline/sweeps
+
+```powershell
+uv run python experiments/run_experiment.py --config experiments/configs/baseline.yaml
+uv run python experiments/shop_sweep.py --trials 5
+uv run python experiments/scan_parallel_sweep.py --trials 10 --process-runs 5 --output experiments/results/scan-parallel/new-study.json
+uv run python experiments/analyze_scan_parallel.py --input experiments/results/scan-parallel/new-study.json --output experiments/results/scan-parallel/new-analysis.json
+```
+
+Inspect each script's cost boundary before interpreting its output. Existing
+single-trial-cost sweep fields must not be called full controller net benefit.
+
+### A+B
+
+```powershell
+$runRoot = "experiments/results/validation-budget/my-new-study"
+foreach ($seed in 42..46) {
+    uv run python -m experiments.validation_budget.runner --config experiments/validation_budget/protocol.json --seed $seed --output "$runRoot/run-$seed"
+    if ($LASTEXITCODE -ne 0) { throw "Block failed; preserve partial evidence" }
+}
+uv run python -m experiments.validation_budget.analyze --runs $runRoot --output "$runRoot/report"
+```
+
+### Plan D v2
+
+```powershell
+$runRoot = "experiments/results/learned-admission/my-new-v2-study"
+uv run python -m experiments.learned_admission.collect --protocol experiments/learned_admission/protocol-v2.json --seed 42 --output "$runRoot/run-42"
+```
+
+Check complete status **and** `readiness.json`; false means stop, not change
+parameters or fit a one-class model. A new collection requires explicit approval.
+Replication uses sibling `run-43` then `run-44` and verifies a complete passing
+pilot, exact protocol, source/fixture hashes, identities and query inventory.
+
+### External JOB, only after official data is installed
+
+```powershell
+uv run python benchmarks/job/setup.py --check
+uv run python experiments/job_sweep.py --trials 5 --seed 42 --output experiments/results/job-sweep/new-study.json
+```
+
+The current JOB runner hashes complete estimated plan JSON, including estimates;
+do not interpret all hash changes as structural divergence or its query timing
+as a separated controller-overhead result. Audit its protocol before formal use.
+
+### Figures
+
+```powershell
+uv run python experiments/make_figures.py
+```
+
+This regenerates six legacy evidence HTML figures plus `figures/index.html`
+under gitignored results. It does **not** automatically include A+B/Plan D.
+Do not present the legacy dashboard as the final complete experimental report.
+
+## Artifact and verification index
+
+| Local path | Purpose |
+|---|---|
+| `.superpowers/runs/traces-v4.jsonl` | Historical candidate trace freeze; audited, not ready for full-net training |
+| `experiments/results/plan-d-audit-2026-11-19/audit.json` | Label/provenance audit |
+| `experiments/results/scan-parallel/review-2026-11-19-1m.json` | Fresh gross scan measurements |
+| `experiments/results/scan-parallel/review-2026-11-19-analysis.json` | Pooled-trial analysis, with limitations above |
+| `experiments/results/controller-replay/review-2026-11-19.json` | Six native analytics replay executions, all screened out before validation |
+| `experiments/results/validation-budget/evaluation-2026-11-19/report/summary.json` | Five-block A+B full-cost analysis |
+| `experiments/results/learned-admission/ordered-v2-pilot-2026-11-20/run-42/feasibility-summary.json` | Final Plan D pilot |
+
+Latest source verification: **131 unit/integration tests passed**, new scoped
+Ruff clean. The prior Docker-backed shop suite passed30 tests; it was not
+rerun after experiment-only changes because it reseeds data. Repository-wide
+Ruff has inherited debt and is not claimed clean.
+
+Artifacts are gitignored/local and may be absent in a clone. Keep hashes,
+manifests, costs and protocol versions with any exported results. Archived
+reports and [research log](research_log.md) preserve superseded snapshots;
+this file is the single active experimental summary.

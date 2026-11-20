@@ -1,3 +1,10 @@
+# Original project review (historical)
+
+> Review dated 2026-09-02, preserved as proposal/literature history.
+> Current implementation and evidence are in [documentation](docs/README.md).
+> Feasibility, novelty, multi-engine and ML expectations below are not current
+> results or deployment claims.
+
 AdaptiveDB
 Project Review: ML-Driven Self-Optimization of Distributed Data Infrastructure
 Feasibility • Novelty • Architecture • Loopholes • Mitigation • Publication Strategy

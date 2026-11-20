@@ -1,4 +1,12 @@
-# AdaptiveDB Research Log
+# MetaQuery / AdaptiveDB Research Log
+
+> Historical session record: earlier "current", readiness and pending-work
+> statements apply to their dated session, not the final system.
+> Canonical current guides: [research context](research_context.md),
+> [experiments](experiments.md), [architecture](architecture.md), [setup](setup.md).
+> Final Plan D v2 stopped before fitting; older gross-speedup flags do not
+> authorize profitability-model training. Source snapshots are preserved in
+> [the documentation archive](archive/README.md).
 
 This document records implementation decisions, environments, experimental methodology, measured results, and limitations for future research-paper writing. It is intentionally chronological and evidence-oriented. Update it after each substantive experiment or architecture change.
 
@@ -711,3 +719,331 @@ same 1M fixture. It skipped `scan_rare` (median 1.592 ms; reason:
 expected-gate behavior, but it is not yet a full workload-throughput result
 because recurrence and regime transitions are still simulated by the gate
 inputs rather than replayed from production telemetry.
+
+## 2026-11-17: Attributed controller execution and replay
+
+Implemented candidate rotation, recurrence-aware screening, elapsed search cost accounting, expiring exact-query policies, attributed primary execution and consecutive regression checks. Shadow validation shares a repeatable-read read-only snapshot. Optional SHOP_ADAPTIVE=1 integrates analytics with an in-process optimizer. Added experiments.controller_replay and regression tests. See controller_implementation.md for commands and limits. Targeted lint and direct non-I/O controller checks passed; full pytest and database-backed validation remain pending. No new performance result is claimed.
+
+## 2026-11-19: Working-tree review and live verification
+
+Reviewed commits `7cfb16b..b16fcf9` together with the existing uncommitted
+controller/application changes; no implementation changes were made during this
+review. Both PostgreSQL 17 containers were healthy. Exact counts before testing
+confirmed 1,000,000 scan rows, 1,000,000 crossover orders and 120 shop products
+on both instances. Existing experiment artifacts were preserved.
+
+Verification:
+
+- `uv run pytest tests/unit -q`: 62 passed.
+- `uv run pytest tests/integration -q`: 4 passed, including shadow read-only
+  enforcement and transaction-local setting isolation.
+- With explicit user approval for fixture reseeding, `uv run pytest tests/shop
+  -q`: 30 passed in 158.20 seconds, with one Starlette/httpx deprecation warning.
+  The suite reset shop/join fixtures in the local databases.
+- A `SHOP_ADAPTIVE=1` TestClient smoke returned HTTP 200 for `/healthz`,
+  `/analytics` and `/optimize`, registered six queries, recorded six analytics
+  execution observations, and shut down cleanly. This verifies opt-in startup
+  and query execution, not telemetry-driven promotion.
+- Repository-wide Ruff: 56 findings. Ruff over changed/untracked Python files:
+  four inherited enum-modernization findings in `config.py`, controller models
+  and opportunity models; checked against HEAD to establish their provenance.
+- `uv run python -m experiments.controller_replay --repetitions 20 --output
+  experiments/results/controller-replay/review-2026-11-19.json`: completed all
+  six analytics queries, all screened out before validation, with no attributed
+  policy executions or rollbacks. This does not exercise live promotion.
+- `uv run python benchmarks/job/setup.py --check`: blocked by missing local
+  JOB/IMDB assets; no download or load was attempted.
+
+The fresh scan command was `uv run python experiments/scan_parallel_sweep.py
+--trials 10 --process-runs 5 --output
+experiments/results/scan-parallel/review-2026-11-19-1m.json`; analysis used
+`experiments/analyze_scan_parallel.py` with that input and output
+`experiments/results/scan-parallel/review-2026-11-19-analysis.json`.
+All arm/query row and hash checks passed. The analyzer's paired improvement
+for `scan_common` workers-4 was 6.423 ms (its pooled bootstrap CI95:
+6.278–7.066 ms), and workers-8 was 6.430 ms (5.826–6.734 ms).
+For `scan_medium`, setup-100:workers-4 improved by 22.101 ms
+(21.316–22.437 ms). Three workers actually launched for these arms.
+These are single-host, single-size latency observations, not validated
+end-to-end promotion results.
+
+Review findings affecting interpretation:
+
+1. The scan sweep subtracts median single-trial overhead, not the cost of repeated
+   confirmation, native measurements or searching all arms. Its `robust_winner`
+   flag therefore cannot establish full-controller net profitability. For
+   `scan_common` workers-4, the reported net was positive in all five blocks;
+   even the approximate cost of ten candidate trials (ten times median overhead,
+   not an exact total) makes the 20-repetition net negative in every block.
+2. `process_runs` are blocks/connections inside one Python process, not independent
+   process launches. The analyzer pools trials for bootstrap resampling rather
+   than resampling run-level clusters.
+3. Live `pg_stat_statements` pattern IDs matched none of the six registered
+   analytics SQL strings. Stripping only terminal semicolons restores four
+   matches; the other two also differ in PostgreSQL parameter placeholders.
+   `_deep_step` therefore cannot route those telemetry patterns to registered SQL
+   as currently implemented. Replay bypasses this mapping and is not evidence
+   that background adaptation works.
+4. Demo net benefit charges only the selected candidate's accumulated validation,
+   not the full catalogue search. Controller rollback uses the first optimized
+   primary sample as its reference, not an unhinted primary control; it detects
+   later drift but cannot establish an initial primary-native improvement.
+
+`graphify update .` completed with no code-graph topology changes. SQL extraction
+warned that `tree_sitter_sql` is missing; this AST-only command does not refresh
+Markdown semantics. No source fixes, commits or pushes were made.
+
+## 2026-11-19: A+B full-cost replay implementation
+
+Implemented the approved plan under `experiments/validation_budget/` on
+`feat/validation-budget-ab`, preserving existing uncommitted controller/app work.
+No production gate, promotion, rollback, checkout or optimizer-page behavior
+was changed. New artifacts and protocol are described in
+`docs/validation_budget_experiments.md`.
+
+TDD and fresh-context review covered full-cost prefix accounting, read-only
+paired snapshots with rolled-back settings, exact hashes/counts, failed-arm
+cost retention, fixed/sequential allocation, independent ten-pair confirmation,
+no runner-up retry, same-plan configuration eligibility, budget overruns,
+interrupted checkpoints, duplicate/mixed protocols and matrix integrity.
+`uv run pytest tests/unit tests/integration -q`: **93 passed**.
+Scoped Ruff over the new package and its two test files passed.
+No shop tests were rerun because this implementation changes no shop code and
+the suite reseeds fixtures.
+
+Diagnostic SELECT-1/scan-rare smoke results are separate and marked `smoke`.
+The first smoke failed on a transient Windows atomic-replace reader lock; its
+artifacts remain preserved. A bounded persistence retry and regression test
+were added; subsequent smoke completed. These are not performance findings.
+
+Frozen protocol SHA-256:
+`a95cb80f38a745cd08503dfecfe5b2f25df21bdb368a53c5fcd723326b3cb190`.
+Five separate, sequential processes (seeds 42–46) were launched with the
+checked-in protocol, existing 1M scan fixture, all five scan/join queries and
+five methods. Output root:
+`experiments/results/validation-budget/evaluation-2026-11-19`.
+Analysis is scheduled after all blocks complete; no benchmark success is
+claimed before that output exists. Optional shop generalization remains deferred.
+
+Sequential rejection/racing is established prior art (irace/F-race,
+López-Ibáñez et al. 2016, DOI `10.1016/j.orp.2016.09.002`); no novelty claim.
+
+### Completed A+B primary matrix
+
+All five independent processes completed; analyzer accepted five blocks and
+excluded none. All **62,500 fresh executions** passed correctness. Fifteen
+query/method/block cases shortlisted one candidate and consumed 150 independent
+confirmation pairs in total; zero configurations passed acceptance.
+
+Equal-query workload at H=500 per query: mean additional elapsed time versus
+native was 4,484.1 ms (static-fixed3), 9,172.9 ms (fixed3), 10,888.4 ms
+(fixed10), and 10,163.5 ms (budgeted). Budgeted saved 724.9 ms against fixed10
+but lost 990.6 ms against fixed3. The mixture lost against native at every
+predeclared horizon. No end-to-end benefit is demonstrated.
+
+Diagnosis from raw discovery ledgers: on all four expensive scan/join queries,
+no candidate reached three discovery pairs under the 2-second, full-catalogue
+round-robin cap. Budgeted early rejection therefore never activated on those
+queries. Only scan_rare reached repeated discovery; all shortlists failed
+confirmation. Preserve this as a negative result of the frozen search protocol,
+not a claim that configuration savings or sequential rejection never exist.
+No cap, horizon, threshold or candidate set was retuned after observing results.
+Optional shop generalization was not run. Full tables, intervals and commands
+are in `docs/validation_budget_experiments.md` and the gitignored report root.
+
+Final verification after analysis: 93 unit/integration tests passed; scoped
+Ruff clean. `graphify update .` rebuilt 1,113 nodes/1,932 edges; SQL parser
+dependency is still missing and community labels need semantic refresh.
+All task-owned work remains uncommitted on `feat/validation-budget-ab`.
+
+## 2026-11-19: Plan D offline label/provenance audit
+
+Scope: inspect existing artifacts and draft a minimal feasibility design; no
+model fitting, benchmark launch, DB query or source-code change.
+Machine-readable audit:
+`experiments/results/plan-d-audit-2026-11-19/audit.json` (gitignored).
+
+The v4 trace freeze has 262 candidate rows and 96 promoted flags, but 87 flagged
+rows have no positive recorded net benefit and zero recorded validation cost.
+`trace_builder.py` falls back to measured improvement for sweeps without cost
+fields: these flags are gross-speedup observations, not full-search-profitability
+labels. Nine positive candidate-net rows all come from selective-join executions.
+The main matrix heuristic JSON is an exact byte duplicate of archived trial 5;
+these copies are not independent trials. Fifty-six cost-bearing rows lose
+candidate names in flattening, though raw hint commands are available. There are
+178 enriched rows; no missing cost is treated as free.
+
+The current analyzer's `PRE_FEATURES` includes `correct_int`, a post-validation
+outcome; it must not enter a new learned admission gate. Source-file/seed prefixes
+also do not establish independent query-family holdout.
+
+The A+B dataset contains 25 query/block opportunities, 100 non-native method
+decisions, 3,674 discovery pairs and 150 confirmation pairs, but zero accepted
+configurations. It cannot supply a diverse positive class for full-action gate
+learning. Scan sweeps similarly provide gross latency evidence without complete
+search-cost labels. No existing artifacts or historical labels were overwritten.
+
+Verdict: not ready for a defensible two-class full-search profitability trial.
+A proposed data-first design is in
+`docs/superpowers/specs/2026-11-19-plan-d-gate-feasibility-design.md`, pending
+builder review and user approval. It separates paid admission probes from a
+small fixed search action, with collection/training stop conditions and grouped
+evaluation. No performance or learned-model success is claimed.
+
+Builder review identified horizon-selection and collection-envelope ambiguities.
+The proposed design now fixes H=100 as primary, keeps H=20/500 separate, and
+distinguishes 33,000 fresh primary executions from paid probes/discovery/
+confirmation (at most 34,155 workload executions plus 1,089 plan-only EXPLAINs).
+A 30-minute soft limit per process block is proposed. These remain defaults for
+user approval, not authorization to launch collection. Audit source-hash/count
+integrity checks passed. No model was fitted.
+
+The user approved progressing from the Plan D design to an implementation plan.
+Saved `docs/superpowers/plans/2026-11-19-plan-d-learned-admission.md`, with
+exact action/probe/model/baseline defaults, paid abstention costs, grouped
+evaluation tests and a mandatory pilot stop. Implementation remains conditional
+on plan review; no database collection or real-data training was launched.
+
+## 2026-11-20: Plan D collector and interrupted pilot
+
+Approved implementation added experiment-only `experiments/learned_admission`
+on `feat/plan-d-admission`, preserving prior dirty production/A+B work. No
+production code or A+B source was changed. TDD plus independent review covered
+paid probes, two-arm routing, full setup/search cost, exact observations and
+confirmation support, immutable SQL/source/seed identities, complete inventory
+and deadlines. Final pre-pilot `uv run pytest tests/unit tests/integration -q`:
+116 passed; scoped Ruff clean. Marked smoke-v2 passed.
+
+One missing-guard RED test initially entered read-only collection in pytest temp
+output; its owned subprocess was canceled without fixture changes. The unit test
+now denies database access at that boundary, and the replication guard is fixed.
+These diagnostics are not pilot data.
+
+The frozen pilot used
+`uv run python -m experiments.learned_admission.collect --protocol
+experiments/learned_admission/protocol.json --seed 42 --output
+experiments/results/learned-admission/pilot-2026-11-20/run-42`.
+scan_rare completed 1,000 correct fresh executions with no accepted configuration.
+scan_medium completed only 157 native/action observations per branch before
+the 30-minute soft deadline was observed after an atomic client execution returned.
+Actual block elapsed was 5,890.37 seconds; one client query/fetch recorded
+5,798,375.99 ms (~96.6 minutes). A subsequent primary pg_stat_statements check
+reported maximum server execution 3,599.32 ms for the matching parameterized
+scan pattern. This is consistent with a client/host interruption, not established
+97-minute SQL execution; exact environmental cause remains unproven.
+
+No overrun was trimmed or hidden. Original incomplete artifacts are preserved.
+Only one opportunity completed, so readiness is unassessed. Seeds43/44 and
+model fitting did not run. No negative or positive ML claim is supported.
+A new unchanged-protocol pilot requires explicit user approval; do not silently
+retry, increase the limit or reuse partial streams. See
+`docs/learned_admission_experiment.md`.
+
+User explicitly approved an unchanged Plan D pilot rerun. Verified exact protocol
+and all recorded experiment/A+B source hashes against the interrupted manifest;
+both PostgreSQL containers were healthy and had no competing active queries.
+Launched a new study root
+`experiments/results/learned-admission/pilot-2026-11-20-rerun-1`.
+Original partial artifacts remain untouched. Deadline, routes, confirmation and
+readiness rules are unchanged; replication/model fitting remain conditional.
+
+### Authorized Plan D rerun stopped on result ordering
+
+The unchanged rerun completed nine queries and 9,000 correct fresh executions
+in 676.28 seconds before inventory_turnover's nested-loop candidate failed its
+ordered hash check (120 native and candidate rows). Immediate-stop behavior
+prevented further acquisition; review_avg was not reached. A read-only diagnostic
+reproduced both exact archived hashes and confirmed equal row multisets but
+different ordering. Diagnostic artifact:
+`.../pilot-2026-11-20-rerun-1/run-42/inventory-order-diagnostic.json`.
+No correctness rule, SQL or protocol was changed.
+
+The complete join_selective opportunity accepted nestloop-only and showed
+fresh net after all paid probe/search costs: H20 -2,215.80 ms,
+**H100 +412.33 ms**, H500 +13,822.02 ms; first observed break-even 89 executions.
+This is one process block/one template group, not a learned-gate result or
+replicated broad claim. Search cost 2,487.0 ms plus probe 319.6 ms is fully charged.
+Other complete opportunities were negative at H100.
+
+Partial-block rows are preserved separately in `completed-opportunity-audit.json`.
+Readiness is unassessed because the full eleven-query pilot is incomplete; no
+seeds43/44 or model fitting ran. Future order-aware validation/deterministic SQL
+would require a new, explicitly approved versioned protocol. Preserve this run.
+
+### Deterministic analytics v2 prepared and tested
+
+User approved the ordering follow-up. Created experiment-only ordered analytics
+fixtures and protocol-v2 with unique grouping-key order and a product-ID tie-break
+before top_products LIMIT. Added version-aware protocol validation; v1 remains
+the default and its file/thresholds are unchanged. Live analytics SQL hashes
+match the prior v1 manifest. No result-hash/correctness relaxation.
+
+Fifteen new unit/DB tests cover version separation, aggregate row-multiset parity,
+strict hashes under hash/nested-loop arms and tied top-products membership.
+Observed missing-feature RED failures, then GREEN. Final
+`uv run pytest tests/unit tests/integration -q`: **131 passed**; scoped Ruff clean.
+Independent scoped review found no important issues. `graphify update .`
+rebuilt 1,232 nodes/2,206 edges; missing SQL parser/stale semantic-label warnings
+remain. No full v2 pilot launched; next collection requires explicit approval,
+new output root and no mixing of old/new fixture evidence.
+
+User explicitly approved launching the v2 pilot. Verified healthy/idle databases,
+new output root and unchanged thresholds; launched
+`experiments/results/learned-admission/ordered-v2-pilot-2026-11-20/run-42`
+using `protocol-v2.json`. Seeds43/44 remain conditional on a complete pilot
+passing the original H100 diversity gate; no model fitting has started.
+
+### Complete v2 Plan D feasibility result
+
+All eleven opportunities completed in 273.32 seconds; all **11,000 fresh
+executions** passed ordered-hash/row correctness. Readiness: zero positive and
+eight negative template groups, no invalid evidence. No configuration accepted;
+seed43/44 replication and real model fitting correctly did not run.
+
+scan_medium, scan_common and join_selective won all ten independent confirmation
+pairs but failed complete projected search profitability at frozen H100. Eight
+other queries failed the nine-wins rule; all eleven failed projected net.
+This is insufficient positive action-label diversity, not evidence that a
+trained model failed.
+
+The always-invoke-action mixture including paid acquisition lost 13,179.78 ms
+versus native at H100 (secondary H20 -12,998.86 ms; H500 -13,776.31 ms).
+All fresh action executions were unhinted fallback; do not call their timing
+differences configuration savings. Full per-opportunity evidence is preserved in
+`.../ordered-v2-pilot-2026-11-20/run-42/feasibility-summary.json`. Earlier v1's
+single-run selective-join net positive was not replicated here.
+
+No post-hoc retuning or training occurred. This completes Plan D's declared
+feasibility-stop path. Keep gross-speedup findings distinct from end-to-end
+profitability in the project wrap-up. No commits or pushes.
+
+## 2026-11-20: Documentation consolidation
+
+User requested a documentation refresh/merge before any wider folder restructure.
+Canonical active guides are now `docs/research_context.md`, `docs/experiments.md`,
+`docs/architecture.md` and `docs/setup.md`, indexed by `docs/README.md` and the
+updated project README. Overlapping background/benchmark/formalism/backlog/
+controller/experiment notes were replaced by short compatibility pointers.
+Complete pre-consolidation source texts, including uncommitted notes, are retained
+in `docs/archive/2026-11-20/`; no evidence or original proposal was deleted.
+Historical plans/specs and this log remain historical records, with current-status
+banners and an archive index.
+
+The guides explicitly retain the negative full-cost A+B result, final v2 Plan D
+feasibility stop, absence of model fitting, mixed legacy-label warning,
+registry-mapping limitation, conservative order-sensitive hashes, paid-probe
+costs and unpriced infrastructure boundary. Smaller validation overhead could
+help amortization, but no automatic production/net-superiority claim is made.
+
+Checked 95 local links/anchors across 19 active documents: zero errors.
+Experiment/reused source hashes match the completed v2 manifest. Frontend
+health/home/products/analytics/optimize returned HTTP200 without reseeding or
+restarting; non-adaptive frontend remains available at localhost8000.
+No production code, dataset, raw run, paper or repository-wide source folder
+was changed by this documentation task. No commits/pushes.
+
+Independent documentation review found no important issues. Clarified that
+A+B's five-query workload totals are averaged across blocks, not per-query
+means. A proposed Windows CLI warning was checked against source: package init
+does install WindowsSelectorEventLoopPolicy, so the command remains valid with
+that dependency documented rather than incorrectly marking it Unix-only.
