@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %} · Research overview{% endblock %}
+{% block content %}
+<section class="research-intro">
+  <p class="eyebrow">MetaQuery / Research overview</p>
+  <h1>AdaptiveDB in context</h1>
+  <p class="lead">A research framework for evaluating query-plan adaptations, demonstrated through the working AdaptiveShop application.</p>
+  <div class="hero-actions">
+    <a class="btn" href="/shop">Open AdaptiveShop</a>
+    <a class="btn btn-secondary" href="/architecture">Explore architecture</a>
+  </div>
+</section>
+<div class="feature-grid">
+  <a class="feature-card" href="/architecture"><div><div class="feature-title">Architecture &amp; data flow</div><div class="feature-desc">Follow observation, candidate search and shadow validation.</div></div><span>Explore →</span></a>
+  <a class="feature-card" href="/schema"><div><div class="feature-title">AdaptiveShop schema</div><div class="feature-desc">Inspect the application entities and relationships.</div></div><span>Explore →</span></a>
+  <a class="feature-card" href="/research"><div><div class="feature-title">Experiments &amp; evidence</div><div class="feature-desc">Understand candidate wins, costs and limitations.</div></div><span>Explore →</span></a>
+</div>
+{% endblock %}

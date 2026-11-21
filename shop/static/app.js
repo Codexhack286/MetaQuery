@@ -27,7 +27,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const navElement = document.querySelector("header nav");
   if (toggleBtn && navElement) {
     toggleBtn.addEventListener("click", () => {
-      navElement.classList.toggle("open");
+      const open = navElement.classList.toggle("open");
+      toggleBtn.setAttribute("aria-expanded", String(open));
     });
   }
 

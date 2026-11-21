@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="AdaptiveShop — E-Commerce Benchmark Platform for AdaptiveDB Autonomous Query Optimization">
+<meta name="description" content="MetaQuery research dashboard and AdaptiveShop database demonstration">
 <title>AdaptiveShop{% block title %}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,17 +15,16 @@
 <header>
   <div class="nav-container">
     <a href="/" class="brand">
-      <span class="brand-icon">⚡</span>
-      <span class="brand-title">AdaptiveShop</span>
+      <span class="brand-title">MetaQuery</span>
       <span class="brand-badge">AdaptiveDB</span>
     </a>
 
-    <button class="menu-toggle" aria-label="Toggle navigation menu">☰</button>
+    <button class="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-navigation">☰</button>
 
-    <nav>
+    <nav id="primary-navigation" aria-label="Primary navigation">
       <div class="nav-group">
         <span class="nav-group-label">Store</span>
-        <a href="/">Home</a>
+        <a href="/shop">Shop home</a>
         <a href="/products">Products</a>
         <a href="/cart" class="cart-link">Cart</a>
       </div>
@@ -41,6 +40,10 @@
 
       <div class="nav-group">
         <span class="nav-group-label">Research</span>
+        <a href="/">Overview</a>
+        <a href="/architecture">Architecture</a>
+        <a href="/schema">Schema</a>
+        <a href="/research">Evidence</a>
         <a href="/analytics">Analytics</a>
         <a href="/optimize">Optimize</a>
       </div>
@@ -54,8 +57,8 @@
 
 <footer>
   <div class="footer-content">
-    <p><strong>AdaptiveShop</strong> &bull; E-Commerce Benchmark for AdaptiveDB Autonomous Workload Learning</p>
-    <p>Shadow DB Sandbox &bull; Atomicity Transactions &bull; Safe Plan Rollbacks</p>
+    <p><strong>MetaQuery</strong> &bull; AdaptiveDB research and the AdaptiveShop demonstration</p>
+    <p>PostgreSQL &bull; Shadow validation &bull; Evidence with context</p>
   </div>
 </footer>
 

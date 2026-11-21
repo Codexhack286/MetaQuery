@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %} · Architecture{% endblock %}
+{% block content %}
+<section class="research-page">
+  <p class="eyebrow">Framework / Architecture</p>
+  <h1>From observation to a safer decision</h1>
+  <p class="lead">AdaptiveDB explores query configurations around PostgreSQL; it does not replace the PostgreSQL optimizer.</p>
+  <h2>Application execution</h2>
+  <div class="flow" aria-label="Application execution flow">
+    <div><b>AdaptiveShop</b><span>Transactions &amp; analytics</span></div><span aria-hidden="true">→</span>
+    <div><b>Primary PostgreSQL</b><span>Native planning and execution</span></div>
+  </div>
+  <p>Normally queries use native planning. An optional exact-query policy can apply transaction-local settings through the attributed analytics path.</p>
+  <h2>Adaptive control path</h2>
+  <div class="flow" aria-label="Adaptive control flow">
+    <div><b>Telemetry</b><span>Latency &amp; frequency</span></div><span aria-hidden="true">→</span>
+    <div><b>Rule gate</b><span>Select opportunities</span></div><span aria-hidden="true">→</span>
+    <div><b>Candidate search</b><span>Bounded configurations</span></div><span aria-hidden="true">→</span>
+    <div><b>Shadow validation</b><span>Correctness &amp; timing</span></div><span aria-hidden="true">→</span>
+    <div><b>Decision</b><span>Promote or reject</span></div>
+  </div>
+  <p>Repeated read-only shadow comparisons check result counts and hashes, measured effect, and projected benefit against search cost. The candidate predictor is heuristic, not a trained model. Policies expire and can be rolled back.</p>
+  <aside class="research-note"><strong>Scope matters.</strong> The background controller is opt-in and its telemetry-to-query matching has a known limitation. The shop's <a href="/optimize">optimize page</a> is a shadow-only demonstration; its verdict is not a research promotion.</aside>
+  <p class="source-note">Source: <code>docs/architecture.md</code> and <code>adaptivedb/orchestrator.py</code>.</p>
+</section>
+{% endblock %}

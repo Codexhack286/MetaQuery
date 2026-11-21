@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %} · Shop schema{% endblock %}
+{% block content %}
+<section class="research-page">
+  <p class="eyebrow">Application / Data model</p>
+  <h1>AdaptiveShop schema</h1>
+  <p class="lead">Eleven relational tables model the shop. The relationships below reflect declared foreign keys; a parent may have many children.</p>
+  <h2>Entity relationship diagram</h2>
+  <p>Each arrow points from a referenced parent to its referencing child. All relationships are one-to-many unless noted; an order's shipping address is optional.</p>
+  <div class="erd" role="group" aria-label="Entity relationships">
+    <div><strong>customers</strong> → addresses, orders, reviews</div>
+    <div><strong>addresses</strong> → orders <small>(optional shipping_address_id)</small></div>
+    <div><strong>categories</strong> → products</div>
+    <div><strong>suppliers</strong> → products</div>
+    <div><strong>products</strong> → inventory, order_items, reviews</div>
+    <div><strong>warehouses</strong> → inventory</div>
+    <div><strong>orders</strong> → order_items, payments</div>
+  </div>
+  <h2>Tables and keys</h2>
+  <div class="table-wrap"><table><thead><tr><th>Entity</th><th>Primary key</th><th>Foreign keys and notable fields</th></tr></thead><tbody>
+    <tr><td>customers</td><td>customer_id</td><td>email (unique), name</td></tr>
+    <tr><td>addresses</td><td>address_id</td><td>customer_id → customers, city</td></tr>
+    <tr><td>categories</td><td>category_id</td><td>name</td></tr>
+    <tr><td>suppliers</td><td>supplier_id</td><td>name</td></tr>
+    <tr><td>products</td><td>product_id</td><td>category_id → categories, supplier_id → suppliers; price, metadata JSONB</td></tr>
+    <tr><td>warehouses</td><td>warehouse_id</td><td>location</td></tr>
+    <tr><td>inventory</td><td>warehouse_id, product_id</td><td>Both keys reference their corresponding entities; non-negative stock_quantity</td></tr>
+    <tr><td>orders</td><td>order_id</td><td>customer_id → customers; nullable shipping_address_id → addresses</td></tr>
+    <tr><td>order_items</td><td>order_id, product_id</td><td>Both keys reference their corresponding entities; positive quantity</td></tr>
+    <tr><td>payments</td><td>payment_id</td><td>order_id → orders; amount</td></tr>
+    <tr><td>reviews</td><td>review_id</td><td>customer_id → customers, product_id → products; rating 1–5</td></tr>
+  </tbody></table></div>
+  <p class="source-note">Source: <code>benchmarks/adaptiveshop/schema.sql</code>. No constraint asserts that an order's address belongs to its customer.</p>
+</section>
+{% endblock %}

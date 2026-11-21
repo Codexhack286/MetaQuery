@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.sessions import SessionMiddleware
@@ -99,6 +99,44 @@ def create_app() -> FastAPI:
         from fastapi.templating import Jinja2Templates
 
         templates = Jinja2Templates(directory=BASE / "templates")
+        return templates.TemplateResponse(request, "dashboard.html", {})
+
+    @app.get("/shop", response_class=HTMLResponse)
+    async def shop_home(request: Request):
+        from fastapi.templating import Jinja2Templates
+
+        templates = Jinja2Templates(directory=BASE / "templates")
         return templates.TemplateResponse(request, "home.html", {})
+
+    @app.get("/architecture", response_class=HTMLResponse)
+    async def architecture(request: Request):
+        from fastapi.templating import Jinja2Templates
+
+        return Jinja2Templates(directory=BASE / "templates").TemplateResponse(
+            request, "architecture.html", {}
+        )
+
+    @app.get("/schema", response_class=HTMLResponse)
+    async def schema(request: Request):
+        from fastapi.templating import Jinja2Templates
+
+        return Jinja2Templates(directory=BASE / "templates").TemplateResponse(
+            request, "schema.html", {}
+        )
+
+    @app.get("/research", response_class=HTMLResponse)
+    async def research(request: Request):
+        from fastapi.templating import Jinja2Templates
+
+        return Jinja2Templates(directory=BASE / "templates").TemplateResponse(
+            request, "research.html", {}
+        )
+
+    @app.get("/research/paper")
+    async def research_paper():
+        return FileResponse(
+            BASE.parent / "docs" / "job-proof-of-concept-paper.md",
+            media_type="text/plain; charset=utf-8",
+        )
 
     return app

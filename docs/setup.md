@@ -53,6 +53,9 @@ Cart/checkout and admin pages can mutate demo data when used interactively.
 
 | Route | Purpose |
 |---|---|
+| `/` | Research overview and links to the demonstration |
+| `/shop` | Original AdaptiveShop home |
+| `/architecture`, `/schema`, `/research` | Framework data flow, shop schema/ER relationships, and sourced evaluation evidence |
 | `/products`, `/products/{id}` | Catalog/detail, stock/reviews |
 | `/cart`, `/orders` | Cart, checkout/order history |
 | `/customers`, `/admin/products`, `/inventory`, `/reviews` | Admin CRUD |
@@ -63,6 +66,11 @@ Cart/checkout and admin pages can mutate demo data when used interactively.
 The optimize page never writes primary or persists a policy. Research query
 choices require their fixtures on shadow. A page verdict is not a research
 promotion or a full-workload net result.
+
+The research pages render without reading local benchmark artifacts. Their
+figures and limitations are transcribed from `docs/job-proof-of-concept-paper.md`
+and `docs/experiments.md`; underlying JOB results are gitignored and must be
+preserved separately.
 
 ### Initial data, only when needed and approved
 

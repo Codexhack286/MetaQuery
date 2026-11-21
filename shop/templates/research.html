@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %} · Research evidence{% endblock %}
+{% block content %}
+<section class="research-page">
+  <p class="eyebrow">Research / Evidence</p>
+  <h1>Performance needs context</h1>
+  <p class="lead">A faster candidate is useful evidence, but discovering and validating it also costs time. These figures describe one bounded official JOB replay—not a general optimizer comparison.</p>
+  <h2>A candidate improvement, before costs</h2>
+  <p>For query <strong>15c</strong>, a correct candidate measured <strong>44.5% faster</strong> than its shadow validation baseline of approximately 1.02 seconds. This was an in-sample candidate observation, not a deployed or held-out policy.</p>
+  <div class="bar-chart" role="img" aria-label="Illustrative 15c comparison: approximately 9.0 seconds of gross saving across 20 executions versus 31.0 seconds of internal search cost">
+    <div><span>Estimated gross saving × 20</span><div class="bar-track"><div class="bar saving" style="width:29%">9.0 s</div></div></div>
+    <div><span>Controller internal search cost</span><div class="bar-track"><div class="bar cost" style="width:100%">31.0 s</div></div></div>
+  </div>
+  <p>The recorded internal net was approximately −22.0 seconds. The cost shown is the controller's internal measure, not full deployment-path cost. The candidate was rejected; the reported validation speedup is not a future savings guarantee.</p>
+  <h2>Official JOB: first controller round</h2>
+  <div class="evidence-grid">
+    <div><strong>113</strong><span>query identities</span></div>
+    <div><strong>0 promotions</strong><span>at the frozen H20 decision horizon</span></div>
+    <div><strong>26c</strong><span>admission timeout; censored</span></div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Outcome</th><th>Queries</th></tr></thead><tbody>
+    <tr><td>Gate skip</td><td>74</td></tr><tr><td>Heuristic skip</td><td>3</td></tr>
+    <tr><td>Rejected</td><td>35</td></tr><tr><td>Admission timeout</td><td>1</td></tr>
+  </tbody></table></div>
+  <p>Across 105 selected validation results, 34 exceeded 5% measured speedup. These are candidate results, not 34 distinct queries or deployed policies. Total admission and search wall costs were 652.6 s and 3,731.0 s; no held-out evaluation was performed because no policy was promoted.</p>
+  <aside class="research-note"><strong>Limitations.</strong> One block, synthetic query frequency, first search round, and a cold-cache admission start. The timeout prevents a whole-workload projection. These observations do not establish realized profitability, learned-model benefit, or superiority over other systems.</aside>
+  <p><a href="/research/paper">Read the proof-of-concept paper draft →</a></p>
+  <p class="source-note">Sources: <code>docs/job-proof-of-concept-paper.md</code>, <code>docs/experiments.md</code>, and <code>docs/research_log.md</code>. Raw benchmark artifacts are local and gitignored.</p>
+</section>
+{% endblock %}
