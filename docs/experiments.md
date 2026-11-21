@@ -1,6 +1,6 @@
 # MetaQuery experiments and evidence
 
-**Canonical results/protocol guide. Updated 2026-11-20.**
+**Canonical results/protocol guide. Updated 2026-11-21.**
 Interpretation and claim rules: [research context](research_context.md).
 Runtime: [architecture](architecture.md). Startup: [setup](setup.md).
 
@@ -14,13 +14,32 @@ Runtime: [architecture](architecture.md). Startup: [setup](setup.md).
 | Plan D v1 | Interrupted run, then nine complete queries and order-sensitive failure | Partial evidence only; one selective-join positive is not replicated proof |
 | Plan D ordered v2 | 11 complete queries, 11,000 correct fresh executions | Zero profitable accepted groups at H=100; no replication or model fitting |
 | Official JOB native diagnostic | 113 attempted, 112 completed, `26c` timed out at 30 seconds | Runnable locally; no candidate or net-benefit comparison yet |
+| Official JOB frozen-controller first round | One block: 113 identities, 112 evaluable, `26c` censored; 74 gate skips, 3 heuristic skips, 35 rejections, 0 promotions | No deployed-policy savings measured; P 652.6 s, S 3,731.0 s, E 0 s |
 | Application/tests | Latest unit+integration: 170 passed; prior full shop suite: 30 passed | Functional/test evidence, not optimizer superiority |
 
-No trained ML benefit, official JOB optimizer-comparison result or broad
+No trained ML benefit, realized official JOB improvement or broad
 native-PostgreSQL defeat is established. The authoritative detailed chronology
 remains [research_log.md](research_log.md).
 
 ## Benchmark status
+
+### Bounded frozen-controller JOB replay (2026-11-21)
+
+The completed run is locally preserved at
+`experiments/results/job-official/bounded-2026-11-21-r2/`; its verified offline
+summary is in the sibling `bounded-2026-11-21-r2-analysis/`. Both are
+gitignored. At the frozen H20 decision horizon no policy was promoted. Among
+105 selected candidate validation results, 34 exceeded 5% measured speedup;
+these are not distinct queries or held-out policy wins. `26c` timed out and
+prevents a whole-workload projection. Admission started after a WSL page-cache
+reset; this is a single-block, synthetic-frequency, first-round study.
+The [proof-of-concept paper draft](job-proof-of-concept-paper.md) documents
+the accounting, evidence, and limitations.
+
+The analyzer accepts `--assets data/job-official-v1` to authenticate the raw
+CRLF manifest and compare it with the run's normalized snapshot. It verifies
+collection source snapshots except its own post-collection analyzer source;
+review the current analyzer separately. Prior aborted output remains preserved.
 
 ### Official JOB preparation (2026-11-21)
 

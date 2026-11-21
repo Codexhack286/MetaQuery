@@ -1135,3 +1135,23 @@ This is implementation evidence, not performance evidence. The actual JOB
 comparison remains unlaunched until independent review, final source/protocol
 freeze and explicit launch approval. Earlier native-pilot evidence is retained
 separately and is not reused as admission or held-out samples.
+# 2026-11-21 — bounded official JOB replay
+
+The frozen first-round controller completed one 4,383.5-second collection
+across all 113 query identities: 74 gate skips, three heuristic skips, 35
+rejections, one admission timeout (`26c`), and no promotions. Paid P/S/E
+amounted to 652.562/3,730.953/0 seconds, respectively. The 112 evaluable
+unpromoted queries have zero projected recurring saving; the censored timeout
+precludes a whole-workload projection. Among 105 candidate validation results,
+34 exceeded 5% speedup; these are in-sample candidate observations, not
+held-out deployment evidence.
+
+The first collection root was preserved after an `invalid_checkpoint` abort
+caused by mutation of earlier event snapshots; event sealing was fixed before a
+fresh run. The host's WSL page cache was dropped before the completed run to
+pass the unchanged memory preflight. The offline analyzer subsequently needed
+a CRLF/raw-manifest authentication fix and requires the pinned asset directory
+for this older normalized snapshot. Its current source is not authenticated
+against the collection-time analyzer hash; other collection sources remain
+checked. Local raw evidence and summary are gitignored. See
+[paper draft](job-proof-of-concept-paper.md) for boundaries and limitations.

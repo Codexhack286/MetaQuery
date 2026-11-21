@@ -24,6 +24,10 @@ from .contracts import (
 from .runner import worker_intervals
 
 UNPROMOTED = {"gate_skip", "heuristic_skip", "rejected"}
+# The analyzer cannot authenticate fixes to itself: its hash was frozen at
+# collection time, so a post-run bug fix would otherwise invalidate the run.
+# Worker/runner/contracts/official.py remain fully verified.
+ANALYZER_SOURCE = "experiments/job_bounded/analyze.py"
 # Parent phase spans use GetTickCount64 (15.625 ms) on Windows; grouped
 # high-resolution arm walls may exceed a coarse span by up to one tick.
 PARENT_CLOCK_MS = 16.0
@@ -76,23 +80,39 @@ def economics(record: dict) -> dict:
     }
 
 
-def verify_manifest(manifest: dict) -> None:
+def verify_manifest(manifest: dict, assets: Path | None = None) -> None:
     protocol = manifest["protocol"]
     validate_protocol(protocol)
     if manifest["protocol_hash"] != protocol_hash(protocol):
         raise ValueError("Protocol hash mismatch")
     text = manifest["asset_manifest_text"]
-    if hashlib.sha256(text.encode()).hexdigest() != protocol["asset_manifest_sha256"]:
-        raise ValueError("Asset manifest text is not authenticated by the frozen hash")
-    assets = json.loads(text)
-    expected_sql = {name[:-4]: assets["files"][f"queries/{name}"] for name in QUERY_NAMES}
+    if assets is None:
+        # Snapshots that stored the exact manifest bytes authenticate directly.
+        if hashlib.sha256(text.encode()).hexdigest() != protocol["asset_manifest_sha256"]:
+            raise ValueError("Asset manifest text is not authenticated by the frozen hash")
+    else:
+        # Older snapshots used text mode, which normalizes CRLF to LF. Anchor
+        # them to the pinned raw file and compare newline-normalized content.
+        raw = (assets / "manifest.json").read_bytes()
+        if manifest["asset_manifest_sha256"] != protocol["asset_manifest_sha256"]:
+            raise ValueError("Run manifest pin differs from frozen protocol")
+        if hashlib.sha256(raw).hexdigest() != protocol["asset_manifest_sha256"]:
+            raise ValueError("Asset manifest file is not authenticated by the frozen hash")
+        if raw.decode("utf-8").replace("\r\n", "\n") != text.replace("\r\n", "\n"):
+            raise ValueError("Asset manifest text is not authenticated by the frozen file")
+    assets_manifest = json.loads(text)
+    expected_sql = {name[:-4]: assets_manifest["files"][f"queries/{name}"]
+                    for name in QUERY_NAMES}
     if manifest["sql_hashes"] != expected_sql or manifest["query_inventory"] != list(QUERY_NAMES):
         raise ValueError("SQL inventory/hash differs from authenticated assets")
-    if (assets["revision"] != protocol["job_revision"]
-            or assets["files"]["imdb.tgz"] != protocol["archive_sha256"]):
+    if (assets_manifest["revision"] != protocol["job_revision"]
+            or assets_manifest["files"]["imdb.tgz"] != protocol["archive_sha256"]):
         raise ValueError("Archive/revision identity mismatch")
     verify_source_snapshot(manifest["runtime_sources"])
-    verify_source_snapshot(manifest["harness_sources"])
+    verify_source_snapshot({
+        name: checksum for name, checksum in manifest["harness_sources"].items()
+        if name != ANALYZER_SOURCE
+    })
 
 
 def validate_record(record: dict, manifest: dict, sample_ids: set) -> None:
@@ -154,10 +174,10 @@ def validate_record(record: dict, manifest: dict, sample_ids: set) -> None:
             raise ValueError("Decision/evaluation differs from raw worker result")
 
 
-def summarize(run_dir: Path) -> dict:
+def summarize(run_dir: Path, assets: Path | None = None) -> dict:
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     data = json.loads((run_dir / "results.json").read_text(encoding="utf-8"))
-    verify_manifest(manifest)
+    verify_manifest(manifest, assets)
     queries = data["queries"]
     names = [q["query_id"] + ".sql" for q in queries]
     if len(names) != 113 or set(names) != set(QUERY_NAMES):
@@ -208,10 +228,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--assets", type=Path, default=None,
+                        help="Pinned asset directory; required for snapshots that "
+                             "stored LF-normalized manifest text")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError("Preserve existing analysis output")
-    result = summarize(args.run)
+    result = summarize(args.run, args.assets)
     args.output.mkdir(parents=True, exist_ok=False)
     checkpoint(args.output / "summary.json", result)
     print(json.dumps({k: result[k] for k in ("query_count", "evaluable_queries", "outcomes")}))

@@ -148,6 +148,36 @@ def test_coverage_and_sunk_costs_remain_visible_when_one_query_is_censored(tmp_p
     assert result["outcomes"]["admission_timeout"] == 1
 
 
+def test_crlf_asset_manifest_authenticates_against_raw_file(tmp_path, monkeypatch):
+    _, manifest = report_fixture(tmp_path, monkeypatch)
+    lf_text = json.dumps(json.loads(manifest["asset_manifest_text"]), indent=2)
+    manifest["asset_manifest_text"] = lf_text
+    raw = lf_text.replace("\n", "\r\n").encode()
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    (assets / "manifest.json").write_bytes(raw)
+    raw_hash = hashlib.sha256(raw).hexdigest()
+    monkeypatch.setitem(c.EXPECTED, "asset_manifest_sha256", raw_hash)
+    manifest["protocol"]["asset_manifest_sha256"] = raw_hash
+    manifest["protocol_hash"] = c.protocol_hash(manifest["protocol"])
+    manifest["asset_manifest_sha256"] = raw_hash
+
+    a.verify_manifest(manifest, assets)
+    with pytest.raises(ValueError, match="authenticated"):
+        a.verify_manifest(manifest)
+
+    (assets / "manifest.json").write_bytes(
+        raw.replace(b'"status": "complete"', b'"status": "incomplete"'))
+    with pytest.raises(ValueError):
+        a.verify_manifest(manifest, assets)
+
+
+def test_analyzer_source_fix_does_not_invalidate_completed_run(tmp_path, monkeypatch):
+    _, manifest = report_fixture(tmp_path, monkeypatch)
+    manifest["harness_sources"][a.ANALYZER_SOURCE] = "0" * 64
+    a.verify_manifest(manifest)
+
+
 @pytest.mark.parametrize("change", ["missing", "duplicate", "cost", "sample", "source", "protocol", "sql"])
 def test_forged_or_mixed_evidence_is_rejected(tmp_path, monkeypatch, change):
     data, manifest = report_fixture(tmp_path, monkeypatch)
