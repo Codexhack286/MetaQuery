@@ -34,7 +34,16 @@ destination; failed/partial imports are preserved, not automatically reset.
 Assets and hashes live under gitignored `data/job-official-v1/`; preparation
 evidence lives under `experiments/results/job-official/`.
 
-Preparation is in progress; no official JOB performance result is claimed yet.
+All assets are now verified: 113 queries, 21 CSV tables and 138 manifest files.
+The 1,263,193,115-byte archive SHA-256 is
+`25f9d893c54f903366e0c263f88db0d429dbc2b159d4987ebc1e203242a7e988`.
+A reset interrupted the initial transfer after 819,003,051 bytes. An ETag-guarded
+HTTP206 recovery into a separate file reconstructed an archive matching an
+independent complete HTTPS retrieval. Both partial artifacts remain preserved.
+The archive's additional `schematext.sql` is retained only inside the tar;
+it is not extracted or executed. The pinned repository schema is used.
+
+Database imports are in progress; no official JOB performance result is claimed yet.
 The initial native-only diagnostic is capped at 30 seconds per SQL statement,
 45 seconds per client worker (including process startup), and a soft 30-minute
 block launch deadline (a final worker can overrun by up to 45 seconds), with
@@ -55,7 +64,7 @@ it is not an independently published authentication checksum.
 | Cardinality misestimation | Controlled synthetic negative/correctness experiments |
 | AdaptiveShop | 11-table application, six analytical templates, live storefront |
 | TPC-H-compatible | Local synthetic loader and earlier baseline runs, not official TPC-H |
-| JOB/IMDB | Sweep code exists; local official assets absent in the last check; no completed official result |
+| JOB/IMDB | Official assets verified on 2026-11-21; isolated imports in progress; no completed performance result |
 | STATS, TPC-DS, JOB-Complex | Research references/backlog, not verified completed supported benchmark results |
 
 `benchmarks/job/setup.py --check` checks local CSV/CSV.GZ files; it is **not**

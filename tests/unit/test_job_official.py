@@ -72,6 +72,23 @@ def test_archive_inventory_and_extract_hashes(tmp_path):
         official.extract_archive(archive, out)
 
 
+def test_official_archive_schema_companion_is_preserved_only_inside_tar(tmp_path):
+    archive = tmp_path / "imdb.tgz"
+    make_archive(archive, "schematext.sql")
+    assert len(official.inspect_archive(archive)) == 21
+    out = tmp_path / "csv"
+    official.extract_archive(archive, out)
+    assert not (out / "schematext.sql").exists()
+    assert len(list(out.iterdir())) == 21
+
+
+def test_schema_companion_cannot_be_a_link(tmp_path):
+    archive = tmp_path / "imdb.tgz"
+    make_archive(archive, "schematext.sql", symlink=True)
+    with pytest.raises(ValueError):
+        official.inspect_archive(archive)
+
+
 def test_download_refuses_existing_or_partial_without_network(tmp_path, monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail("network must not run on existing files")

@@ -87,11 +87,15 @@ def download(url: str, target: Path) -> str:
 def inspect_archive(archive: Path) -> dict[str, int]:
     expected = {f"{table}.csv" for table in TABLES}
     found = {}
+    seen = set()
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar:
-            if member.name not in expected or not member.isfile() or member.name in found:
+            if (member.name not in expected | {"schematext.sql"}
+                    or not member.isfile() or member.name in seen):
                 raise ValueError(f"Unexpected/unsafe/duplicate archive member: {member.name}")
-            found[member.name] = member.size
+            seen.add(member.name)
+            if member.name in expected:
+                found[member.name] = member.size
     if set(found) != expected:
         raise ValueError("IMDb archive must contain exactly 21 expected CSVs")
     return found
@@ -103,6 +107,8 @@ def extract_archive(archive: Path, destination: Path) -> dict[str, str]:
     hashes = {}
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar:
+            if member.name == "schematext.sql":
+                continue  # Retain in the authenticated archive; never execute/extract.
             source = tar.extractfile(member)
             if source is None:
                 raise ValueError("Missing CSV payload")
