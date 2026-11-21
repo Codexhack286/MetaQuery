@@ -1,6 +1,7 @@
 # Official JOB: bounded frozen-controller comparison
 
-**Status:** Draft for user approval; no candidate runs authorized by this document.
+**Status:** Design approved in conversation; implementation plan pending review.
+No candidate runs are authorized until the separate launch gate.
 **Budget chosen by user:** bounded comparison, approximately 1–2 hours.
 **Proposed operational default:** one process block, seed42, hard7,200-second
 collection limit. Implementation/testing time is separate from idle benchmark time.
