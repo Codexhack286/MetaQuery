@@ -35,6 +35,18 @@ def test_median_paired_difference_not_difference_of_medians():
     assert result["production_outcome"] == "promoted"  # Do not retroactively veto.
 
 
+def test_high_resolution_arm_walls_tolerate_one_coarse_parent_clock_tick():
+    record = promoted()
+    walls = [4, 3, 4, 3, 4, 2]  # 20 ms of arms, paired saving stays 1 ms.
+    for sample, wall in zip(record["evaluation"]["samples"], walls, strict=True):
+        sample["wall_ms"] = wall
+    record["costs"]["E_ms"] = 10  # Coarse GetTickCount64 span may under-report.
+    assert a.economics(record)["saving_ms"] == 1
+    record["costs"]["E_ms"] = 0  # 20 ms of evaluations cannot be free.
+    with pytest.raises(ValueError, match="Evaluation wall"):
+        a.economics(record)
+
+
 @pytest.mark.parametrize("change", ["timeout", "missing_pair", "wrong_policy", "rollback", "inactive"])
 def test_unevaluable_evidence_never_becomes_zero_or_positive_savings(change):
     record = promoted()

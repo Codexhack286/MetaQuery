@@ -68,7 +68,9 @@ def runtime_sources() -> dict:
     if set(paths) != set(baseline):
         raise ValueError("Frozen runtime inventory changed")
     for name, path in paths.items():
-        if path.is_symlink() or path.read_bytes().replace(b"\r\n", b"\n") != baseline[name]:
+        current = path.read_bytes().replace(b"\r\n", b"\n")
+        frozen = baseline[name].replace(b"\r\n", b"\n")
+        if path.is_symlink() or current != frozen:
             raise ValueError(f"Frozen runtime content changed: {name}")
     return {name: digest(path) for name, path in sorted(paths.items())}
 

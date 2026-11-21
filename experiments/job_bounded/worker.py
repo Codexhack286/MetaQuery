@@ -95,7 +95,7 @@ def check_reference(rows: int, checksum: str, reference: tuple) -> None:
 
 
 async def primary_sample(runtime, sql, pattern, sample_id, emit, reference=None):
-    started = time.monotonic_ns()
+    started = time.perf_counter_ns()
     emit({"kind": "primary_start", "sample_id": sample_id})
     try:
         rows, _, observation = await runtime.execute_rows(sql, pattern)
@@ -112,7 +112,7 @@ async def primary_sample(runtime, sql, pattern, sample_id, emit, reference=None)
         sample = {"protocol_version": VERSION, "sample_id": sample_id,
                   "status": "statement_timeout", "error_type": type(exc).__name__,
                   "sqlstate": exc.sqlstate}
-    sample["wall_ms"] = (time.monotonic_ns() - started) / 1_000_000
+    sample["wall_ms"] = (time.perf_counter_ns() - started) / 1_000_000
     emit({"kind": "primary_end", "sample_id": sample_id, "sample": sample})
     return sample
 

@@ -97,6 +97,18 @@ def test_source_freeze_rejects_modified_and_extra_runtime_files(tmp_path, monkey
         c.runtime_sources()
 
 
+def test_source_freeze_compares_line_endings_symmetrically(tmp_path, monkeypatch):
+    """A checkout may normalize CRLF blobs to LF; git content is still identical."""
+    (tmp_path / "adaptivedb").mkdir()
+    (tmp_path / "adaptivedb/a.py").write_bytes(b"original\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(c, "baseline_runtime", lambda: {"adaptivedb/a.py": b"original\r\n"})
+    assert c.runtime_sources()["adaptivedb/a.py"]
+    (tmp_path / "adaptivedb/a.py").write_bytes(b"original \n")
+    with pytest.raises(ValueError, match="runtime"):
+        c.runtime_sources()
+
+
 def test_frozen_manifest_mismatch_stops_before_runtime_use(tmp_path, monkeypatch):
     protocol = json.loads(Path("experiments/job_bounded/protocol.json").read_text())
     (tmp_path / "manifest.json").write_text("{}")

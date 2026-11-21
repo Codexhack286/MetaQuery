@@ -24,6 +24,9 @@ from .contracts import (
 from .runner import worker_intervals
 
 UNPROMOTED = {"gate_skip", "heuristic_skip", "rejected"}
+# Parent phase spans use GetTickCount64 (15.625 ms) on Windows; grouped
+# high-resolution arm walls may exceed a coarse span by up to one tick.
+PARENT_CLOCK_MS = 16.0
 
 
 def economics(record: dict) -> dict:
@@ -62,7 +65,7 @@ def economics(record: dict) -> dict:
                 ids.add(expected_id)
                 pairs.setdefault(index, {})[branch] = sample["wall_ms"]
             if valid and len(pairs) == 3 and all(len(pair) == 2 for pair in pairs.values()):
-                if sum(s["wall_ms"] for s in samples) > costs["E_ms"] + .001:
+                if sum(s["wall_ms"] for s in samples) > costs["E_ms"] + PARENT_CLOCK_MS:
                     raise ValueError("Evaluation wall expense is missing")
                 saving = median(p["native"] - p["policy"] for p in pairs.values())
                 qualification = "evaluable"

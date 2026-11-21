@@ -1129,6 +1129,8 @@ the existing isolated fixtures, native hash convention and transaction rollback.
 No candidate SQL benchmark or seeded/reset dataset was used during testing.
 
 Pre-review source gate:218unit/integration tests passed; scoped Ruff clean.
+After the final freeze-clock and line-ending fixes,51focused bounded tests
+passed with scoped Ruff clean.
 This is implementation evidence, not performance evidence. The actual JOB
 comparison remains unlaunched until independent review, final source/protocol
 freeze and explicit launch approval. Earlier native-pilot evidence is retained

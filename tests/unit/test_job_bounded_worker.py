@@ -136,6 +136,22 @@ async def test_expired_policy_never_has_evaluable_fixed_policy_savings(tmp_path,
 
 
 @pytest.mark.asyncio
+async def test_wall_duration_uses_high_resolution_clock(monkeypatch):
+    class Runtime:
+        async def execute_rows(self, *args, **kwargs):
+            return [(1,)], ["value"], {"latency_ms": .5, "policy_id": None,
+                                       "rolled_back": False}
+
+    ticks = iter([1_000_000, 5_000_000])
+    monkeypatch.setattr(w.time, "perf_counter_ns", lambda: next(ticks))
+    monkeypatch.setattr(w.time, "monotonic_ns", lambda: 0)
+    sample = await w.primary_sample(Runtime(), "SELECT 1", "admission",
+                                    "1a/admission/0", lambda _: None)
+    assert sample["status"] == "ok"
+    assert sample["wall_ms"] == 4.0
+
+
+@pytest.mark.asyncio
 async def test_partial_arm_observer_preserves_returns_and_stops_on_mismatch():
     class Executor:
         async def _run_query(self, *args, **kwargs):
