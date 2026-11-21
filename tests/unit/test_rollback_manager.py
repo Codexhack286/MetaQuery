@@ -28,12 +28,10 @@ async def test_regression_rolls_back_active_policy(settings):
         },
     )()
 
-    rolled_back = await RollbackManager(settings).check_and_rollback(
-        controller,
-        "pattern-1",
-        observed_latency_ms=130.0,
-        expected_latency_ms=100.0,
-    )
+    manager = RollbackManager(settings)
+    for _ in range(settings.controller.rollback_consecutive_observations - 1):
+        assert not await manager.check_and_rollback(controller, "pattern-1", 130.0, 100.0)
+    rolled_back = await manager.check_and_rollback(controller, "pattern-1", 130.0, 100.0)
 
     assert rolled_back is True
     assert policy.status == PolicyStatus.ROLLED_BACK

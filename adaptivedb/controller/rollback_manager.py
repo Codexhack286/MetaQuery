@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from adaptivedb.controller.models import PolicyStatus, RollbackEvent
@@ -31,13 +31,14 @@ class RollbackManager:
     Phase 2: SLA constraint monitoring + uncertainty-gated rollback.
     """
 
-    def __init__(self, settings: "Settings") -> None:
+    def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self._rollback_history: list[RollbackEvent] = []
+        self._regression_counts: dict[str, tuple[str, int]] = {}
 
     async def check_and_rollback(
         self,
-        promotion_controller: "PromotionController",
+        promotion_controller: PromotionController,
         query_pattern_id: str,
         observed_latency_ms: float,
         expected_latency_ms: float,
@@ -52,7 +53,18 @@ class RollbackManager:
             return False
 
         regression_ratio = (observed_latency_ms - expected_latency_ms) / expected_latency_ms
+        policy = promotion_controller._active_policies.get(query_pattern_id)
+        if not policy or policy.status != PolicyStatus.ACTIVE:
+            self._regression_counts.pop(query_pattern_id, None)
+            return False
         if regression_ratio <= _REGRESSION_THRESHOLD:
+            self._regression_counts.pop(query_pattern_id, None)
+            return False
+
+        previous_id, previous_count = self._regression_counts.get(query_pattern_id, (policy.policy_id, 0))
+        count = previous_count + 1 if previous_id == policy.policy_id else 1
+        self._regression_counts[query_pattern_id] = (policy.policy_id, count)
+        if count < self.settings.controller.rollback_consecutive_observations:
             return False
 
         logger.warning(
@@ -67,9 +79,10 @@ class RollbackManager:
         policy = promotion_controller._active_policies.get(query_pattern_id)
         if policy and policy.status == PolicyStatus.ACTIVE:
             policy.status = PolicyStatus.ROLLED_BACK
-            policy.rolled_back_at = datetime.now(timezone.utc)
+            policy.rolled_back_at = datetime.now(UTC)
             policy.rollback_reason = f"regression_ratio={regression_ratio:.3f}"
             del promotion_controller._active_policies[query_pattern_id]
+            self._regression_counts.pop(query_pattern_id, None)
 
             event = RollbackEvent(
                 rollback_id=str(uuid.uuid4()),

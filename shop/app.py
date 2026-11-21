@@ -52,8 +52,25 @@ async def lifespan(app: FastAPI):
     from shop.db import close_pool, open_pool
 
     await open_pool(app)
-    yield
-    await close_pool(app)
+    task = None
+    if os.getenv("SHOP_ADAPTIVE", "0") == "1":
+        from adaptivedb.config import get_settings
+        from adaptivedb.orchestrator import Orchestrator
+        app.state.optimizer = Orchestrator(get_settings())
+        for query in analytics.QUERIES:
+            app.state.optimizer.register_query(query["sql"])
+        task = _asyncio.create_task(app.state.optimizer.run())
+    try:
+        yield
+    finally:
+        if task is not None:
+            await app.state.optimizer.stop()
+            task.cancel()
+            try:
+                await task
+            except _asyncio.CancelledError:
+                pass
+        await close_pool(app)
 
 
 def create_app() -> FastAPI:

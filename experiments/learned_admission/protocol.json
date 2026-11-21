@@ -1,0 +1,21 @@
+{
+  "purpose": "evaluation",
+  "fixture_paths": [
+    "benchmarks/scan_selectivity/queries/sample.json",
+    "benchmarks/join_crossover/queries/sample.json",
+    "benchmarks/adaptiveshop/queries/analytics.json"
+  ],
+  "primary_horizon": 100,
+  "horizons": [20, 100, 500],
+  "fresh_repetitions": 500,
+  "probe_count": 3,
+  "discovery_budget_ms": 2000,
+  "reference_horizon": 100,
+  "confirmation_count": 10,
+  "block_limit_seconds": 1800,
+  "static_threshold_ms": 50,
+  "economic_saving_fraction": 0.15,
+  "economic_fixed_cost_ms": 2000,
+  "economic_confirmation_factor": 20,
+  "model_probability_threshold": 0.5
+}

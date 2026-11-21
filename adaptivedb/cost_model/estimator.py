@@ -15,7 +15,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from adaptivedb.cost_model.models import BenefitPrediction
-from adaptivedb.opportunity.models import Opportunity
+from adaptivedb.opportunity.models import NetBenefitEstimate, Opportunity
 
 if TYPE_CHECKING:
     from adaptivedb.candidate_search.models import Candidate
@@ -30,13 +30,13 @@ class CostBenefitEstimator:
     Exposes a single `estimate(opportunity, candidate)` interface used by the orchestrator.
     """
 
-    def __init__(self, settings: "Settings") -> None:
+    def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self._model = None          # XGBoost / LightGBM model (loaded on first use)
         self._model_version = "v0.1-heuristic"
         logger.info("CostBenefitEstimator initialized (mode: %s).", self._model_version)
 
-    async def estimate(self, opportunity: Opportunity, candidate: "Candidate") -> "NetBenefitEstimate":
+    async def estimate(self, opportunity: Opportunity, candidate: Candidate) -> NetBenefitEstimate:
         """
         Estimate the net benefit of applying `candidate` to `opportunity`.
 
@@ -58,7 +58,7 @@ class CostBenefitEstimator:
         )
         return net_benefit
 
-    async def _predict(self, opportunity: Opportunity, candidate: "Candidate") -> BenefitPrediction:
+    async def _predict(self, opportunity: Opportunity, candidate: Candidate) -> BenefitPrediction:
         """
         Predict latency/resource delta for a candidate.
         Phase 1: heuristic placeholder.

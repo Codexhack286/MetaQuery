@@ -20,8 +20,7 @@ class CorrectnessChecker:
     """
     Checks that shadow execution produces semantically equivalent results.
 
-    Phase 1: Row count check (fast, catches plan-level cardinality mismatches).
-    Phase 2 (TODO): Result hash comparison for full correctness guarantee.
+    Requires exact row counts and nonempty matching result hashes.
 
     The PRD is explicit: correctness must never be bypassed.
     """
@@ -39,10 +38,13 @@ class CorrectnessChecker:
             result.correctness_notes = f"Validation did not pass: {result.status.value}"
             return False
 
-        # Phase 1: Row count parity check
-        # Allow small tolerance for EXPLAIN ANALYZE row estimates
         baseline_rows = result.baseline_rows
         shadow_rows = result.shadow_rows
+
+        if not result.baseline_result_hash or not result.shadow_result_hash:
+            result.is_correct = False
+            result.correctness_notes = "Missing result hash."
+            return False
 
         if baseline_rows == 0 and shadow_rows == 0:
             if result.baseline_result_hash == result.shadow_result_hash:
@@ -61,13 +63,12 @@ class CorrectnessChecker:
             logger.warning("Correctness check FAILED: %s", result.correctness_notes)
             return False
 
-        # Row count ratio check: within 1% tolerance
         ratio = abs(shadow_rows - baseline_rows) / max(baseline_rows, 1)
-        if ratio > 0.01:
+        if baseline_rows != shadow_rows:
             result.is_correct = False
             result.correctness_notes = (
                 f"Row count mismatch: baseline={baseline_rows}, shadow={shadow_rows} "
-                f"(ratio={ratio:.4f} > 0.01)"
+                f"(ratio={ratio:.4f})"
             )
             logger.warning("Correctness check FAILED: %s", result.correctness_notes)
             return False

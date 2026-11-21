@@ -63,6 +63,8 @@ class ControllerSettings(BaseSettings):
     max_validation_candidates: int = Field(default=3)
     validation_repetitions: int = Field(default=3)
     expected_repetitions: int = Field(default=20)
+    rollback_consecutive_observations: int = Field(default=3, ge=1)
+    policy_ttl_sec: float = Field(default=600.0, gt=0)
 
 
 class OpportunityGateSettings(BaseSettings):

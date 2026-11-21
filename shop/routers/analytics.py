@@ -17,9 +17,14 @@ QUERIES = json.loads(Path("benchmarks/adaptiveshop/queries/analytics.json").read
 async def analytics(request: Request, conn=Depends(get_conn)):  # noqa: B008
     sections = []
     for q in QUERIES:
-        cur = await conn.execute(q["sql"])
-        cols = [d[0] for d in cur.description]
-        rows = await cur.fetchall()
+        optimizer = getattr(request.app.state, "optimizer", None)
+        if optimizer is not None:
+            pattern = optimizer.register_query(q["sql"])
+            rows, cols, _ = await optimizer.promotion_controller.execute_rows(q["sql"], pattern)
+        else:
+            cur = await conn.execute(q["sql"])
+            cols = [d[0] for d in cur.description]
+            rows = await cur.fetchall()
         sections.append(
             {
                 "id": q["query_id"],

@@ -1,0 +1,11 @@
+{
+  "methods": ["native", "static-fixed3", "fixed3", "fixed10", "budgeted"],
+  "fixture_paths": [
+    "benchmarks/scan_selectivity/queries/sample.json",
+    "benchmarks/join_crossover/queries/sample.json"
+  ],
+  "discovery_budget_ms": 2000.0,
+  "reference_horizon": 100,
+  "horizons": [20, 50, 100, 250, 500],
+  "confirmation_count": 10
+}

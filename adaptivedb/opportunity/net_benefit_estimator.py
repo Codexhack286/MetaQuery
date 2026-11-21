@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING
 from adaptivedb.opportunity.models import NetBenefitEstimate, Opportunity
 
 if TYPE_CHECKING:
-    from adaptivedb.candidate_search.models import Candidate
     from adaptivedb.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -36,7 +35,7 @@ class NetBenefitEstimator:
     and filter below-threshold ones early.
     """
 
-    def __init__(self, settings: "Settings") -> None:
+    def __init__(self, settings: Settings) -> None:
         self.settings = settings
 
     def estimate(
@@ -61,10 +60,11 @@ class NetBenefitEstimator:
         # P(improvement) ≈ confidence when delta < 0, else (1 - confidence)
         prob_improvement = predicted_confidence if predicted_delta_latency_ms < 0 else (1.0 - predicted_confidence)
 
-        expected_savings = prob_improvement * abs(predicted_delta_latency_ms)
+        repetitions = max(1, self.settings.controller.expected_repetitions)
+        expected_savings = prob_improvement * max(-predicted_delta_latency_ms, 0) * repetitions
         risk_penalty = _RISK_PENALTY_FACTOR * baseline_ms
 
-        net_benefit = (expected_savings - optimization_cost_ms - risk_penalty) / baseline_ms
+        net_benefit = (expected_savings - optimization_cost_ms - risk_penalty) / (baseline_ms * repetitions)
         ci_margin = (1.0 - predicted_confidence) * abs(predicted_delta_latency_ms) / baseline_ms
 
         return NetBenefitEstimate(

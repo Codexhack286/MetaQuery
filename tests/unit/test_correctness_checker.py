@@ -34,3 +34,15 @@ async def test_matching_row_counts_with_different_hashes_fail():
     result = _result(shadow_result_hash="different")
 
     assert await CorrectnessChecker(None).check(result) is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("rows,baseline_hash,shadow_hash", [
+    (100, "", ""),
+    (0, "", ""),
+    (101, "same", "same"),
+])
+async def test_missing_hash_or_row_count_mismatch_fails(rows, baseline_hash, shadow_hash):
+    result = _result(baseline_rows=100 if rows == 101 else rows, shadow_rows=rows,
+                     baseline_result_hash=baseline_hash, shadow_result_hash=shadow_hash)
+    assert await CorrectnessChecker(None).check(result) is False

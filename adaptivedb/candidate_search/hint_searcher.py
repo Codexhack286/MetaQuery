@@ -36,6 +36,7 @@ class HintSearcher:
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        self._rounds: dict[str, int] = {}
 
 
     async def search(self, opportunity: Opportunity) -> list[Candidate]:
@@ -45,19 +46,18 @@ class HintSearcher:
         """
         candidates = self._enumerate_hint_combinations(opportunity)
         portfolio_size = max(1, self.settings.controller.candidate_portfolio_size)
-        max_per_family = 1
-        if len(candidates) <= portfolio_size:
-            return candidates
-        portfolio = []
-        family_counts: dict[str, int] = {}
+        round_index = self._rounds.get(opportunity.query_pattern_id, 0)
+        self._rounds[opportunity.query_pattern_id] = round_index + 1
+        families: dict[str, list[Candidate]] = {}
         for candidate in candidates:
             family = candidate.description.split(":", 1)[0]
-            if family_counts.get(family, 0) >= max_per_family:
-                continue
-            portfolio.append(candidate)
-            family_counts[family] = family_counts.get(family, 0) + 1
-            if len(portfolio) == portfolio_size:
-                break
+            families.setdefault(family, []).append(candidate)
+        names = list(families)
+        offset = round_index % len(names)
+        names = names[offset:] + names[:offset]
+        cycle = round_index // len(names)
+        portfolio = [families[name][cycle % len(families[name])] for name in names]
+        portfolio = portfolio[:portfolio_size]
         logger.debug(
             "HintSearcher: generated portfolio of %d/%d candidates for pattern=%s",
             len(portfolio),

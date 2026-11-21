@@ -1,7 +1,7 @@
 """Optimization opportunity data models."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 
 from pydantic import BaseModel, Field
@@ -20,6 +20,7 @@ class Opportunity(BaseModel):
     opportunity_id: str
     query_pattern_id: str
     normalized_query: str
+    parameters: list | None = None
     target_layer: OptimizationLayer = OptimizationLayer.QUERY_HINTS
     avg_latency_ms: float
     frequency_per_min: float
@@ -27,7 +28,7 @@ class Opportunity(BaseModel):
     estimated_optimization_cost_ms: float = 0.0
     expected_net_benefit: float = 0.0  # (savings − cost) / baseline
     confidence: float = 0.0            # 0–1
-    detected_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    detected_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class NetBenefitEstimate(BaseModel):
@@ -44,4 +45,4 @@ class NetBenefitEstimate(BaseModel):
     expected_net_benefit: float
     confidence_interval_low: float
     confidence_interval_high: float
-    estimated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    estimated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

@@ -15,6 +15,7 @@ import json
 import logging
 import time
 import uuid
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 import psycopg
@@ -56,16 +57,16 @@ class ShadowExecutor:
 
         try:
             async with asyncio.timeout(self.settings.shadow.timeout_sec):
-                (
-                    baseline_ms,
-                    baseline_rows,
-                    baseline_hash,
-                    baseline_plan_hash,
-                ) = await self._run_query(opportunity.normalized_query, hint_cmds=[])
-                hint_cmds = candidate.hint_set.to_local_set_commands() if candidate.hint_set else []
-                shadow_ms, shadow_rows, shadow_hash, shadow_plan_hash = await self._run_query(
-                    opportunity.normalized_query, hint_cmds=hint_cmds
-                )
+                async with await psycopg.AsyncConnection.connect(
+                    self.settings.shadow_postgres.dsn, autocommit=False, connect_timeout=5
+                ) as conn:
+                    async with conn.transaction():
+                        await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+                        baseline_ms, baseline_rows, baseline_hash, baseline_plan_hash = await self._run_query(
+                            opportunity.normalized_query, [], conn, opportunity.parameters)
+                        hint_cmds = candidate.hint_set.to_local_set_commands() if candidate.hint_set else []
+                        shadow_ms, shadow_rows, shadow_hash, shadow_plan_hash = await self._run_query(
+                            opportunity.normalized_query, hint_cmds, conn, opportunity.parameters)
 
             result.baseline_latency_ms = baseline_ms
             result.baseline_rows = baseline_rows
@@ -133,22 +134,29 @@ class ShadowExecutor:
             json.dumps(plan_signature(root), sort_keys=True).encode()
         ).hexdigest()[:16]
 
-    async def _run_query(self, query: str, hint_cmds: list[str]) -> tuple[float, int, str, str]:
+    async def _run_query(self, query: str, hint_cmds: list[str], connection=None,
+                         parameters=None) -> tuple[float, int, str, str]:
         """
         Run a query on the shadow DB with optional SET commands.
         Returns (execution_time_ms, rows_returned, result_hash, plan_hash).
         """
         dsn = self.settings.shadow_postgres.dsn
-        async with await psycopg.AsyncConnection.connect(dsn, autocommit=False) as conn:
-            # Apply hints within a transaction (auto-rolled back)
+        context = nullcontext(connection) if connection is not None else await psycopg.AsyncConnection.connect(
+            dsn, autocommit=False, connect_timeout=5)
+        async with context as conn:
+            # PostgreSQL enforces read-only execution, including EXPLAIN ANALYZE.
             async with conn.transaction():
+                if connection is None:
+                    await conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+                await conn.execute("SELECT set_config('statement_timeout', %s, true)",
+                                   (str(int(self.settings.shadow.timeout_sec * 1000)),))
                 for cmd in hint_cmds:
                     await conn.execute(cmd)
 
                 # Use EXPLAIN ANALYZE to get execution time and plan structure
                 explain_query = f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {query}"
                 t0 = time.perf_counter()
-                cur = await conn.execute(explain_query)
+                cur = await conn.execute(explain_query, parameters)
                 row = await cur.fetchone()
                 elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
@@ -157,10 +165,10 @@ class ShadowExecutor:
                     if isinstance(plan, list) and plan:
                         root = plan[0].get("Plan", {})
                         exec_time = plan[0].get("Execution Time", elapsed_ms)
-                        rows = root.get("Actual Rows", 0)
                         plan_hash = self._compute_plan_hash(root)
-                        result_cursor = await conn.execute(query)
+                        result_cursor = await conn.execute(query, parameters)
                         result_rows = await result_cursor.fetchall()
+                        rows = len(result_rows)
                         result_hash = hashlib.sha256(
                             json.dumps(result_rows, default=str, separators=(",", ":")).encode()
                         ).hexdigest()

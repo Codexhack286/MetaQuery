@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from dataclasses import dataclass
 from statistics import median
 from typing import TYPE_CHECKING
@@ -58,9 +59,18 @@ class Orchestrator:
         self.settings = settings
         self.state = OrchestratorState()
         self._stop_event = asyncio.Event()
+        self.registered_queries: dict[str, str] = {}
+        self.last_decision: dict = {}
 
         # Lazy imports to avoid circular deps at module level
         self._init_components()
+
+    def register_query(self, query: str) -> str:
+        """Allow a trusted, executable query to be selected by aggregate telemetry."""
+        from adaptivedb.telemetry.collector import _normalize_query, _query_pattern_id
+        pattern = _query_pattern_id(_normalize_query(query))
+        self.registered_queries[pattern] = query
+        return pattern
 
     def _init_components(self) -> None:
         """Initialize all intelligence plane components."""
@@ -148,28 +158,10 @@ class Orchestrator:
             )
             # Invalidate cached policies in the knowledge base
             await self.knowledge_base.mark_stale(drift_signal)
+            self.promotion_controller.invalidate_all("workload drift")
 
-        # Heuristic post-promotion safety check using observed pattern latency.
-        for stats in telemetry_snapshot.pattern_stats:
-            policy = next(
-                (
-                    active
-                    for active in self.promotion_controller.active_policies
-                    if active.query_pattern_id == stats.pattern_id
-                ),
-                None,
-            )
-            if policy is None:
-                continue
-            expected_latency = stats.avg_latency_ms * max(1.0 - policy.shadow_speedup, 0.01)
-            rolled_back = await self.rollback_manager.check_and_rollback(
-                self.promotion_controller,
-                stats.pattern_id,
-                stats.avg_latency_ms,
-                expected_latency,
-            )
-            if rolled_back:
-                self.state.total_rollbacks += 1
+        # Aggregate pg_stat_statements latency cannot be attributed to an active
+        # policy. Rollback needs policy-attributed observations from a replay path.
 
     # ── Deep Loop ─────────────────────────────────────────────────────────
 
@@ -210,6 +202,11 @@ class Orchestrator:
 
         # 3. For each opportunity: search → estimate → validate → promote/reject
         for opp in opportunities:
+            query = self.registered_queries.get(opp.query_pattern_id)
+            if query is None:
+                logger.debug("Skipping unregistered pattern %s", opp.query_pattern_id)
+                continue
+            opp = opp.model_copy(update={"normalized_query": query})
             await self._process_opportunity(opp)
 
     async def _process_opportunity(self, opportunity) -> None:
@@ -218,6 +215,13 @@ class Orchestrator:
           Candidate Search → Net Benefit Estimation → Shadow Validation → Promote / Reject
         """
         logger.info("Processing opportunity: query_pattern=%s", opportunity.query_pattern_id)
+        started = time.perf_counter()
+        self.last_decision = {"pattern": opportunity.query_pattern_id, "outcome": "skipped", "validations": []}
+        from adaptivedb.controller.promotion_controller import query_digest
+        if self.promotion_controller.get_hints_for_pattern(opportunity.query_pattern_id):
+            policy = self.promotion_controller._find_existing_policy(opportunity.query_pattern_id)
+            if policy.query_digest == query_digest(opportunity.normalized_query, opportunity.parameters):
+                return
 
         # 4. Search for candidate plans / configs
         candidates = await self.hint_searcher.search(opportunity)
@@ -228,6 +232,8 @@ class Orchestrator:
         # 5. Estimate net benefit for each candidate
         ranked = []
         for candidate in candidates:
+            if candidate.description == "baseline:native":
+                continue  # Every validation already measures native; never promote a no-op.
             benefit = await self.cost_estimator.estimate(opportunity, candidate)
             ranked.append((benefit, candidate))
         ranked.sort(key=lambda x: x[0].expected_net_benefit, reverse=True)
@@ -244,8 +250,12 @@ class Orchestrator:
 
         # 6. Repeatedly validate a small, family-diverse candidate portfolio.
         validations = []
+        validation_cost_ms = 0.0
         for _, candidate in selected:
             validation = await self._validate_repeated(opportunity, candidate)
+            self.last_decision["validations"].append({"candidate": candidate.description,
+                "result": validation.model_dump(mode="json")})
+            validation_cost_ms += validation.validation_overhead_ms
             if validation.is_correct:
                 validations.append((validation, candidate))
         if not validations:
@@ -254,25 +264,32 @@ class Orchestrator:
             return
 
         validation_result, best_candidate = max(
-            validations, key=lambda item: item[0].measured_speedup
+            validations, key=lambda item: item[0].baseline_latency_ms - item[0].shadow_latency_ms
         )
+        # Wall time includes search, ranking, failed validations, and correctness checks.
+        validation_cost_ms = (time.perf_counter() - started) * 1000.0
         expected_repetitions = max(1, self.settings.controller.expected_repetitions)
         saving_per_rep = (
             validation_result.baseline_latency_ms - validation_result.shadow_latency_ms
         )
         net_benefit_ms = (
             saving_per_rep * expected_repetitions
-            - validation_result.validation_overhead_ms
+            - validation_cost_ms
         )
+        self.last_decision.update(search_cost_ms=validation_cost_ms, net_benefit_ms=net_benefit_ms,
+                                  outcome="rejected")
 
         # 7. Promotion requires repeated correctness, measured effect, and net benefit.
         if (
             validation_result.measured_speedup > self.settings.gate.min_net_benefit_ratio
             and net_benefit_ms > 0
         ):
+            opportunity = opportunity.model_copy(update={"expected_net_benefit":
+                net_benefit_ms / max(validation_result.baseline_latency_ms * expected_repetitions, 1.0)})
             await self.promotion_controller.promote(opportunity, best_candidate, validation_result)
             await self.knowledge_base.record_promotion(opportunity, best_candidate, validation_result)
             self.state.total_promotions += 1
+            self.last_decision["outcome"] = "promoted"
             logger.info(
                 "✓ Promoted candidate for %s (speedup=%.3f net_benefit_ms=%.1f)",
                 opportunity.query_pattern_id,
