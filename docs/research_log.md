@@ -1110,3 +1110,26 @@ hash and the asset-manifest hash still matches. Machine-readable summary:
 Native feasibility is established under the declared limits. Candidate/full-cost
 evaluation needs a separately approved protocol; no Bao/Lero reproduction,
 learned training or profitability claim is made.
+
+### Bounded JOB comparison implementation (launch pending)
+
+User approved the two-hour bounded production-controller comparison design,
+then its implementation plan and native execution on the current branch without
+a worktree. New experiment-only `experiments/job_bounded/` adds frozen contracts,
+isolated production replay workers, parent-enforced deadlines, durable raw events
+and an offline projection analyzer. No production optimizer/shop/earlier protocol
+source was modified.
+
+TDD covered protocol/provenance, strict paid-wall costs, both projection
+boundaries, original gate/ranking/repetitions, primary/shadow result parity,
+validator-versus-client timeout distinctions, held-out censoring, policy
+attribution/lifecycle, deterministic ordering, full113-query reporting and
+non-cooperative worker termination. Read-only integration diagnostics checked
+the existing isolated fixtures, native hash convention and transaction rollback.
+No candidate SQL benchmark or seeded/reset dataset was used during testing.
+
+Pre-review source gate:218unit/integration tests passed; scoped Ruff clean.
+This is implementation evidence, not performance evidence. The actual JOB
+comparison remains unlaunched until independent review, final source/protocol
+freeze and explicit launch approval. Earlier native-pilot evidence is retained
+separately and is not reused as admission or held-out samples.

@@ -120,6 +120,7 @@ def verify_frozen_inputs(protocol: dict, assets: Path) -> dict:
     return {
         "protocol": protocol, "protocol_hash": protocol_hash(protocol),
         "asset_manifest_sha256": digest(assets / "manifest.json"),
+        "asset_manifest_text": (assets / "manifest.json").read_text(encoding="utf-8"),
         "query_inventory": list(QUERY_NAMES),
         "sql_hashes": {name[:-4]: manifest["files"][f"queries/{name}"] for name in QUERY_NAMES},
         "runtime_sources": runtime_sources(), "harness_sources": harness_sources(),

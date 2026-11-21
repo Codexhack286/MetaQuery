@@ -96,6 +96,33 @@ The CWI HTTPS chain failed Python's trust check on this host; Windows
 flag or HTTP downgrade is allowed. Local archive SHA-256 records provenance;
 it is not an independently published authentication checksum.
 
+### Bounded frozen-controller comparison — not launched
+
+The approved [design](superpowers/specs/2026-11-21-job-bounded-comparison-design.md)
+and [implementation plan](superpowers/plans/2026-11-21-job-bounded-comparison.md)
+define a new experiment under `experiments/job_bounded/`.
+This replays the unchanged production first-round search, **not** Plan D's
+two-arm action or the legacy six-arm JOB sweep.
+
+The frozen production gate, portfolio8, validation limit3/repetitions3,
+effect>5%, H20 decision horizon, whole-validation30-second timeout and policy
+lifecycle are unchanged. Three new primary samples feed the gate; a promoted
+policy receives three fresh paired primary observations. Frequency60/min is
+an explicit hypothetical replay input, not measured traffic.
+
+The parent enforces45-second primary-arm watchdogs, an opportunity watchdog
+and a hard7,200-second collection cap, with separately recorded backend cleanup.
+All113queries remain in the report even if the cap leaves work unfinished.
+Deployment costP+S and study costP+S+E are distinct; E pays for fresh verification.
+Any future H20/H100/H500 net benefit is a projection, not observed amortization.
+The analyzer rejects missing/duplicated queries/samples, changed provenance,
+inconsistent costs and unsupported whole-workload inference from partial coverage.
+
+Implementation source gate:218unit/integration tests passed; scoped Ruff clean.
+The three new database diagnostics were read-only and did not execute candidate
+search. Independent review and the final launch package precede a separate
+explicit launch approval. No JOB candidate-performance result exists yet.
+
 | Workload | Actual status |
 |---|---|
 | Scan-selectivity | Deterministic synthetic fixture; 200k and 1M historical runs |
@@ -373,7 +400,7 @@ Do not present the legacy dashboard as the final complete experimental report.
 | `experiments/results/validation-budget/evaluation-2026-11-19/report/summary.json` | Five-block A+B full-cost analysis |
 | `experiments/results/learned-admission/ordered-v2-pilot-2026-11-20/run-42/feasibility-summary.json` | Final Plan D pilot |
 
-Latest source verification: **170 unit/integration tests passed**, new scoped
+Latest source verification: **218 unit/integration tests passed**, new scoped
 Ruff clean. The prior Docker-backed shop suite passed30 tests; it was not
 rerun after experiment-only changes because it reseeds data. Repository-wide
 Ruff has inherited debt and is not claimed clean.

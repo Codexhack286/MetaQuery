@@ -318,9 +318,11 @@ def collect(assets: Path, output: Path, protocol_path: Path) -> dict:
     cursor = started
     deadline = started + 7200 * 10**9
     stopped = None
+    last_work = None
 
     def execute(qid, mode, index=0):
-        nonlocal cursor
+        nonlocal cursor, last_work
+        last_work = qid, mode
         record = records[qid]
         request = {
             "mode": mode, "query_id": qid, "assets": str(assets.resolve()),
@@ -401,9 +403,17 @@ def collect(assets: Path, output: Path, protocol_path: Path) -> dict:
         report.update(status="incomplete", stop_reason=type(exc).__name__)
         raise
     finally:
-        report["elapsed_seconds"] = (time.monotonic_ns() - started) / 10**9
+        finished = time.monotonic_ns()
+        if last_work and cursor < finished:
+            qid, mode = last_work
+            tail = {"query_id": qid, "bucket": "P" if mode == "admission" else "S",
+                    "start_ns": cursor, "end_ns": finished}
+            records[qid].setdefault("parent_intervals", []).append(tail)
+            records[qid]["intervals"].append(tail)
+            records[qid]["costs"] = reconcile_costs(records[qid]["intervals"])
+        report["elapsed_seconds"] = (finished - started) / 10**9
         report["collection_start_ns"] = started
-        report["collection_end_ns"] = time.monotonic_ns()
+        report["collection_end_ns"] = finished
         report["cleanup_seconds"] = sum(
             run["cleanup"]["elapsed_seconds"] for record in records.values()
             for run in record["worker_runs"]

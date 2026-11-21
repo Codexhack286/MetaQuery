@@ -54,15 +54,18 @@ def test_cost_partition_includes_open_evaluation_until_worker_exit():
     assert costs == {"P_ms": 0, "S_ms": 40, "E_ms": 60, "attributed_ms": 100}
 
 
-def fake_collection(tmp_path, monkeypatch, timeout_first=False, crash=False, cap=False):
+def fake_collection(tmp_path, monkeypatch, timeout_first=False, crash=False, cap=False, overhead=False):
     calls, written = [], {}
     tick = [0]
     monkeypatch.setattr(r.time, "monotonic_ns", lambda: tick[0])
     snapshot = {"protocol": EXPECTED, "query_inventory": list(QUERY_NAMES),
                 "sql_hashes": {name[:-4]: "hash" for name in QUERY_NAMES}}
     monkeypatch.setattr(r, "preflight", lambda *a: copy.deepcopy(snapshot))
-    monkeypatch.setattr(r, "checkpoint",
-                        lambda path, obj: written.update({str(path): copy.deepcopy(obj)}))
+    def save(path, obj):
+        written.update({str(path): copy.deepcopy(obj)})
+        if overhead:
+            tick[0] += 1_000_000
+    monkeypatch.setattr(r, "checkpoint", save)
 
     def supervise(request, *args):
         calls.append((request["mode"], request["query_id"]))
@@ -183,3 +186,10 @@ def test_worker_without_durable_sidecar_is_not_accepted(tmp_path, monkeypatch):
     ))
     result = r.supervise(request(), tmp_path / "worker", time.monotonic_ns() + 5 * 10**9)
     assert result["status"] == "invalid_checkpoint"
+
+
+def test_final_parent_checkpoint_expense_is_not_left_cost_free(tmp_path, monkeypatch):
+    report, _, _ = fake_collection(tmp_path, monkeypatch, overhead=True)
+    paid = sum(q["costs"]["attributed_ms"] for q in report["queries"])
+    actual = (report["collection_end_ns"] - report["collection_start_ns"]) / 1_000_000
+    assert paid == actual
