@@ -1,0 +1,26 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-11-21-official-job-preparation.md
+
+- Task 1: in progress.
+- Task 2: pending.
+- Task 3: pending.
+- Pre-flight: Tasks 1/2 share validated assets/manifest; Tasks 1/3 share query inventory. Both must verify hashes before consuming assets.
+- Ruling: User explicitly declined a worktree; work in-place on new feat/official-job-benchmarks. All pre-existing changes committed/pushed in e6130df with 131 passing unit/integration tests.
+- Ruling: Use Windows curl.exe with its verified TLS trust when Python cannot verify the CWI chain. curl HEAD returned HTTPS200 and Content-Length1263193115 without bypass flags. Cost if wrong: download fails closed, never downgrade transport.
+- Upstream pinned revision: a39603662e023e449cb2121997a5034df9e02ebf.
+- Spec authority: approved conversation scope and plan; no separate design file.
+- Task 1: offline RED→GREEN: 14 safety tests passed; scoped Ruff clean. Asset download launched with verified HTTPS.
+- Task 2: loader guards RED→GREEN: 18 combined asset/import tests passed. Actual import waits for completed asset preparation.
+- Ruling: Pilot uses the existing structural-plan hash implementation (16 hexadecimal characters), not a new 64-character signature. Corrected a test assumption after inspecting the hash function; production correctness-result hashes remain full SHA-256. Cost if wrong: plan-identity collision risk inherited from the existing signature, not acceptance based on that hash.
+- Ruling: A subprocess per query enforces the 45-second client bound on Windows, including startup/connect time; query and EXPLAIN clocks remain separate inside it. Cost if wrong: conservative worker failure on very slow startup, preserved as incomplete rather than a timing result.
+- Task 3: mocked process/SQL boundaries RED→GREEN: seven pilot tests passed. Combined new tests25; all Dockerless unit tests132 passed; scoped Ruff clean. Worker and imports await verified assets/review.
+- Live preflight: host and Docker backing filesystem exceed100GiB reserve; no competing active queries. Both existing DBs retain120products/200customers/1309orders/1Mscan/1Mcrossover rows. Baseline recorded in gitignored preparation-2026-11-21/before.json.
+- Whole-tooling independent safety review dispatched before imports.
+- Final: important route-override finding reproduced by eight RED tests (DSN hostaddr/service and environment routing). Shared guard now rejects unsupported libpq options and PGHOSTADDR/PGSERVICE/PGSERVICEFILE before any I/O.
+- Final: Ruling: Regraded inherited curl configuration as Important because mandatory TLS verification must not depend on user config. Ninth RED test requires --disable first; fixed. Existing background acquisition must be independently authenticated with a --disable HTTPS hash before import. Cost if wrong: another download, not weaker verification.
+- Final: minor (deferred): worker stderr and import failure phase diagnostics are minimal; checkpoint/data remain preserved.
+- Final: minor (deferred): block deadline is a soft launch deadline; a final worker may overrun by up to45seconds. Disclose explicitly rather than implying a hard30minute cap.
+- Final: Ruling: Count matching and unchanged-source checks remain explicit operational gates before pilot, not a production optimizer feature. Successful real COPY/index/marker/rollback checks are still required on isolated JOB data; offline rejection tests alone do not establish them. Cost if wrong: stop before pilot and preserve partial imports.
+- Final: fixed route override + curl-config findings: nine regression tests RED→GREEN. Additional coverage verifies a fully populated manifest, modified query hashes, valid-revision unexpected paths and failed transfer preservation.
+- Fresh source verification:168 unit/integration tests passed; scoped Ruff clean; git diff --check clean (CRLF advisory only). Shop tests intentionally not run: they reseed existing data.
+- Graph refresh rebuilt1408nodes/2500edges; missing tree_sitter_sql and stale community-label warnings remain.
+- Assets download and independent --disable HTTPS stream authentication are both background jobs. No database created/imported and no pilot launched yet. Resume on completion notifications; do not poll.

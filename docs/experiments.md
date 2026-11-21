@@ -20,6 +20,34 @@ established. The authoritative detailed chronology remains [research_log.md](res
 
 ## Benchmark status
 
+### Official JOB preparation (2026-11-21)
+
+The approved [preparation plan](superpowers/plans/2026-11-21-official-job-preparation.md)
+uses the original IMDb snapshot and all 113 published JOB queries, pinned to
+upstream revision `a39603662e023e449cb2121997a5034df9e02ebf`. New tooling is
+`benchmarks/job/official.py` and `experiments/job_native_pilot.py`; the legacy
+sample/sweep remains unchanged and is not the full official evaluation.
+
+Destinations are new databases `metaquery_job_primary_v1` and
+`metaquery_job_shadow_v1` on the existing instances. Import refuses an existing
+destination; failed/partial imports are preserved, not automatically reset.
+Assets and hashes live under gitignored `data/job-official-v1/`; preparation
+evidence lives under `experiments/results/job-official/`.
+
+Preparation is in progress; no official JOB performance result is claimed yet.
+The initial native-only diagnostic is capped at 30 seconds per SQL statement,
+45 seconds per client worker (including process startup), and a soft 30-minute
+block launch deadline (a final worker can overrun by up to 45 seconds), with
+per-query checkpoints. Timeouts remain failures, never speedups.
+One pass does not establish statistical significance, correctness equivalence,
+candidate benefit or full-cost profitability. Candidate evaluation requires a
+separately approved protocol after the diagnostic.
+
+The CWI HTTPS chain failed Python's trust check on this host; Windows
+`curl.exe` successfully verified it using the OS trust store. No insecure TLS
+flag or HTTP downgrade is allowed. Local archive SHA-256 records provenance;
+it is not an independently published authentication checksum.
+
 | Workload | Actual status |
 |---|---|
 | Scan-selectivity | Deterministic synthetic fixture; 200k and 1M historical runs |
