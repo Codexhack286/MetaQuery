@@ -13,10 +13,12 @@ Runtime: [architecture](architecture.md). Startup: [setup](setup.md).
 | A+B | Five process blocks, 62,500 correct fresh executions | All searching methods lost to native in the equal-query mixture at all declared horizons |
 | Plan D v1 | Interrupted run, then nine complete queries and order-sensitive failure | Partial evidence only; one selective-join positive is not replicated proof |
 | Plan D ordered v2 | 11 complete queries, 11,000 correct fresh executions | Zero profitable accepted groups at H=100; no replication or model fitting |
-| Application/tests | Latest unit+integration: 131 passed; prior full shop suite: 30 passed | Functional/test evidence, not optimizer superiority |
+| Official JOB native diagnostic | 113 attempted, 112 completed, `26c` timed out at 30 seconds | Runnable locally; no candidate or net-benefit comparison yet |
+| Application/tests | Latest unit+integration: 170 passed; prior full shop suite: 30 passed | Functional/test evidence, not optimizer superiority |
 
-No trained ML result, official JOB result or broad native-PostgreSQL defeat is
-established. The authoritative detailed chronology remains [research_log.md](research_log.md).
+No trained ML benefit, official JOB optimizer-comparison result or broad
+native-PostgreSQL defeat is established. The authoritative detailed chronology
+remains [research_log.md](research_log.md).
 
 ## Benchmark status
 
@@ -43,7 +45,44 @@ independent complete HTTPS retrieval. Both partial artifacts remain preserved.
 The archive's additional `schematext.sql` is retained only inside the tar;
 it is not extracted or executed. The pinned repository schema is used.
 
-Database imports are in progress; no official JOB performance result is claimed yet.
+Both isolated imports are complete: **74,190,187 rows across 21 tables** and
+**44 valid indexes per database**. Database sizes after loading were
+9,122,890,255 bytes (primary) and 9,123,349,007 bytes (shadow); setup took
+274.53 and 171.14 seconds respectively, not query-performance measurements.
+Exact counts match across instances, original shop/synthetic fixture counts
+are unchanged, and frozen optimizer/application/earlier experiment code matches
+checkpoint `e6130df`. An initial preflight detected shadow autovacuum; the pilot
+was held until a subsequent gate found no competing active queries. Read-only
+enforcement and timeout rollback were verified on the isolated primary fixture.
+
+The native-only pilot finished under
+`experiments/results/job-official/native-pilot-2026-11-21/`.
+All 113 queries were attempted in **253.36 seconds**: **112 completed**, while
+**`26c` hit its 30-second statement timeout**. The checkpoint retains the failure;
+it is not counted as a completed 30-second query.
+
+Across the **112 successful queries only**, client query/fetch latency was:
+
+| Metric | Latency |
+|---|---:|
+| Minimum | 7.12 ms |
+| Median | 298.06 ms |
+| P95 (nearest rank) | 7,235.28 ms |
+| Maximum (`6d`) | 12,282.27 ms |
+
+Successful query/fetch time sums to 163.22 seconds; separate successful
+EXPLAIN time sums to 2.06 seconds. Block wall time additionally includes the
+timeout, fresh Python workers/connections, result/plan processing and scheduling.
+These are one-observation-per-query workload distributions, not repeated-query
+latency estimates. They exclude the timeout and must not be presented as
+unconditional full-workload percentiles. Cache state was uncontrolled/warming.
+Every completed query returned one aggregate result row and a recorded hash;
+this is not cross-plan correctness equivalence.
+
+`diagnostic-summary.json` records the exact inventory, outcomes and timings.
+Manifest-recorded runtime/runner source hashes and asset-manifest hash remain
+unchanged. This establishes **local feasibility**, not optimization success.
+Candidate evaluation and full-cost profitability remain unmeasured.
 The initial native-only diagnostic is capped at 30 seconds per SQL statement,
 45 seconds per client worker (including process startup), and a soft 30-minute
 block launch deadline (a final worker can overrun by up to 45 seconds), with
@@ -64,7 +103,7 @@ it is not an independently published authentication checksum.
 | Cardinality misestimation | Controlled synthetic negative/correctness experiments |
 | AdaptiveShop | 11-table application, six analytical templates, live storefront |
 | TPC-H-compatible | Local synthetic loader and earlier baseline runs, not official TPC-H |
-| JOB/IMDB | Official assets verified on 2026-11-21; isolated imports in progress; no completed performance result |
+| JOB/IMDB | Official matching imports verified; native diagnostic112/113completed,1timeout; no optimization comparison |
 | STATS, TPC-DS, JOB-Complex | Research references/backlog, not verified completed supported benchmark results |
 
 `benchmarks/job/setup.py --check` checks local CSV/CSV.GZ files; it is **not**
@@ -334,7 +373,7 @@ Do not present the legacy dashboard as the final complete experimental report.
 | `experiments/results/validation-budget/evaluation-2026-11-19/report/summary.json` | Five-block A+B full-cost analysis |
 | `experiments/results/learned-admission/ordered-v2-pilot-2026-11-20/run-42/feasibility-summary.json` | Final Plan D pilot |
 
-Latest source verification: **131 unit/integration tests passed**, new scoped
+Latest source verification: **170 unit/integration tests passed**, new scoped
 Ruff clean. The prior Docker-backed shop suite passed30 tests; it was not
 rerun after experiment-only changes because it reseeds data. Repository-wide
 Ruff has inherited debt and is not claimed clean.

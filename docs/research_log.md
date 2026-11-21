@@ -1047,3 +1047,66 @@ A+B's five-query workload totals are averaged across blocks, not per-query
 means. A proposed Windows CLI warning was checked against source: package init
 does install WindowsSelectorEventLoopPolicy, so the command remains valid with
 that dependency documented rather than incorrectly marking it Unix-only.
+
+## 2026-11-21: Official JOB preparation and native feasibility pilot
+
+User approved official research workloads runnable locally, starting with JOB;
+AdaptiveShop remains the application demo. User explicitly declined a worktree
+and requested a new branch plus commit/push of all previously uncommitted work.
+Branch `feat/official-job-benchmarks` checkpoints prior controller/experiment/
+research assets at `e6130df`; isolated tooling followed at `75b624e`, with an
+authenticated-archive metadata compatibility fix at `74d552f`.
+
+Official SQL/schema/index assets are pinned to JOB repository revision
+`a39603662e023e449cb2121997a5034df9e02ebf`: all113 queries, not the three-query
+legacy sample plus synthetic placeholder. Original IMDb archive is1263193115
+bytes; SHA-256 `25f9d893c54f903366e0c263f88db0d429dbc2b159d4987ebc1e203242a7e988`.
+The initial TLS transfer reset after819003051bytes; ETag-guarded HTTP206 recovery
+into a separate tail file reconstructed an archive matching an independent full
+verified HTTPS retrieval. Failed partials/headers and recovery evidence remain.
+The archive's `schematext.sql` companion stays inside the tar and is never run.
+
+New allowlisted databases `metaquery_job_primary_v1` and
+`metaquery_job_shadow_v1` each contain74190187rows across21tables with44valid
+indexes. Exact cross-instance counts and fixture markers match. Sizes after
+import:9122890255/9123349007bytes; setup wall times274.53/171.14seconds.
+Original shop/synthetic counts remain unchanged. Frozen optimizer/application/
+earlier experiment sources match checkpointe6130df.
+
+Independent review found a libpq hostaddr/service routing gap; regression tests
+failed before the shared strict-route fix. Curl now ignores local config to
+preserve verified-TLS requirements. New tests also cover archive companions,
+unsafe members, manifest tampering, partial-file preservation and pilot bounds.
+Pre-pilot verification:170unit/integration tests passed; scoped Ruff clean.
+Shop tests were not run because they reseed data.
+
+The first idle gate caught shadow autovacuum and held the pilot. A later gate
+found no competing active queries. The primary native-only pilot is now running:
+one pass over113queries,30-second statement bound,45-second child bound and a
+soft30-minute launch deadline. Raw root:
+`experiments/results/job-official/native-pilot-2026-11-21/`.
+This is a diagnostic, not candidate evaluation or evidence of optimizer benefit.
+Complete results and any timeouts must be recorded after the job finishes.
+
+### JOB native pilot completed
+
+All113queries were attempted in253.36seconds.112completed;26c failed with its
+30-second statement timeout (wall30.04seconds), retained without trimming or
+reclassifying it as a completed latency. Every completed query returned one
+aggregate result row and a recorded hash. No alternative plan was executed,
+so this is not evidence of cross-plan correctness or optimization benefit.
+
+Successful-query client query/fetch latency only: minimum7.12ms, median298.06ms,
+nearest-rank P957235.28ms, maximum12282.27ms(6d). Successful query time totals
+163.22seconds; separate successful EXPLAIN time totals2.06seconds. Block elapsed
+also includes the timeout, worker startup/connections and processing. One
+observation per query with uncontrolled/warming cache is a feasibility
+distribution, not a replicated benchmark-performance estimate; the timeout
+must remain visible alongside successful-only percentiles.
+
+The saved113-query inventory is exact; every recorded runtime/runner source
+hash and the asset-manifest hash still matches. Machine-readable summary:
+`experiments/results/job-official/native-pilot-2026-11-21/diagnostic-summary.json`.
+Native feasibility is established under the declared limits. Candidate/full-cost
+evaluation needs a separately approved protocol; no Bao/Lero reproduction,
+learned training or profitability claim is made.

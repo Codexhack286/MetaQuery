@@ -131,7 +131,7 @@ uv run pytest tests/integration -q
 
 Unit tests are Dockerless. Integration tests require running PostgreSQL and some
 existing fixtures, but the added read-only checks do not reload datasets.
-Latest combined unit/integration source verification:131 passed.
+Latest combined unit/integration source verification:170 passed.
 
 ```powershell
 uv run pytest tests/shop -q

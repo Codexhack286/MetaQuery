@@ -1,8 +1,8 @@
 # SDD ledger — plan: docs/superpowers/plans/2026-11-21-official-job-preparation.md
 
-- Task 1: in progress.
-- Task 2: pending.
-- Task 3: pending.
+- Task 1: complete (verified official assets).
+- Task 2: complete (matching isolated imports).
+- Task 3: complete (113attempted,112ok,1retained statement timeout).
 - Pre-flight: Tasks 1/2 share validated assets/manifest; Tasks 1/3 share query inventory. Both must verify hashes before consuming assets.
 - Ruling: User explicitly declined a worktree; work in-place on new feat/official-job-benchmarks. All pre-existing changes committed/pushed in e6130df with 131 passing unit/integration tests.
 - Ruling: Use Windows curl.exe with its verified TLS trust when Python cannot verify the CWI chain. curl HEAD returned HTTPS200 and Content-Length1263193115 without bypass flags. Cost if wrong: download fails closed, never downgrade transport.
@@ -31,3 +31,12 @@
 - Ruling: Authenticated original tar contains21CSV files plus one regular schematext.sql metadata file. Initial21-only archive guard stopped before extraction as designed. Allow that exact optional regular metadata name (still reject links/duplicates); retain it only inside tar, never execute or extract it. Pinned repository schema remains authoritative. Cost if wrong: metadata ignored, not arbitrary SQL execution. Added failing companion regression plus link rejection.
 - Task 1: complete. 138 verified manifest files,113official queries,21CSV tables extracted. Manifest SHA2567ebf2ffe7c5ced3e1f985ea3717e0383df0c19c14aad17815e80d58fc8ea876a. Archive companion test RED→GREEN;39new offline tests/146all-unit tests passed; scoped Ruff clean.
 - Task 2: primary-only loader launched after verified assets. It moved to background after120seconds; do not poll or start duplicate loaders. Shadow remains pending; no pilot until both complete and exact21table counts match.
+- Primary import complete:21public tables,74190187total rows,44valid indexes,9122890255database bytes,274.53seconds setup wall time. Fixture marker matches manifest/revision. Explicit isolated read-only-DDL rejection and statement-timeout rollback/reusable connection checks passed; evidence primary-verification.json.
+- Shadow import launched serially after primary completion; wait for completion notification. No pilot until exact cross-instance counts/source gates pass.
+- Shadow import complete:21tables,74190187rows,44valid indexes,9123349007bytes,171.14seconds setup wall time.
+- Task 2: complete. Recomputed exact counts of all21tables match across instances and import records; both fixture markers match asset manifest and pinned revision. Original fixtures unchanged; frozen runtime/shop/A+B/PlanD/legacy JOB sweep git diff againste6130df empty. Cross-instance-verification.json records evidence.
+- Initial idle gate correctly blocked on shadow autovacuum(movie_info); maintenance was not disabled. Later gate found no competing active queries. Before pilot170unit/integration tests passed, scoped Ruff clean.
+- Task 3: primary native-only pilot launched at new native-pilot-2026-11-21 root. No source changes/test/DB traffic during measurement; wait for background completion notification.
+- Task 3: complete. Pilot attempted all113 in253.36seconds;112ok,26cstatement_timeout(30040.61mswall). No worker/connection/block-deadline failure. Success-only client timings min7.12/median298.06/P95nearest-rank7235.28/max12282.27ms; query sum163.22s,EXPLAIN sum2.06s. All successful queries returned one row with hashes. Source/asset hashes match. Diagnostic-summary.json saved; no candidate/net-benefit claim.
+- Next approval gate: separately frozen candidate/full-cost evaluation; do not automatically run legacy six-arm sweep or extend timeout.
+- Post-pilot final verification:170unit/integration tests passed; no shop reseeding. Documentation now distinguishes112successful-query distributions from the113-query workload and retained timeout.

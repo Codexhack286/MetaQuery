@@ -19,8 +19,10 @@ Candidate-level latency improvements are real on selected controlled workloads.
   methods lost against native in the equal-query mixture at every declared horizon.
 - Plan D ordered v2: eleven queries, 11,000 correct fresh executions; no profitable
   accepted groups at H=100, so the learned-gate stage stopped before fitting.
+- Official JOB native diagnostic: 112 of 113 queries completed, one timed out
+  at 30 seconds. No candidate comparison has run on JOB yet.
 - The controller estimator is heuristic and its ML gate is a stub. No trained
-  model benefit, official JOB result or production-ready autonomy is claimed.
+  model benefit, official JOB optimization gain or production-ready autonomy is claimed.
 
 See [experiment evidence](docs/experiments.md) and
 [research context](docs/research_context.md) for cost boundaries and limitations.
@@ -80,7 +82,7 @@ uv run pytest tests/unit -q
 uv run pytest tests/integration -q
 ```
 
-Latest combined unit/integration source gate: **131 passed**. Prior full shop
+Latest combined unit/integration source gate: **170 passed**. Prior full shop
 suite:30 passed; it reseeds data and needs care. New experiment-scoped Ruff is
 clean; repository-wide lint has inherited debt.
 

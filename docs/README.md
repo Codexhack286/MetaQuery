@@ -1,6 +1,6 @@
 # MetaQuery documentation
 
-**Current as of 2026-11-20.** Start here rather than combining historical plans.
+**Current as of 2026-11-21.** Start here rather than combining historical plans.
 
 | Guide | Purpose |
 |---|---|
@@ -16,6 +16,8 @@
 - Query-level latency savings and full-search net profitability are separate.
 - A+B produced a negative full-cost result; Plan D's complete v2 pilot lacked
   positive action diversity, so no learned gate was fitted.
+- Official JOB is loaded in isolated databases. Its native-only diagnostic
+  completed112queries with one timeout; no candidate comparison has run yet.
 - Older `ML READY` counters and gross sweep `promoted` flags are not current
   permission to train a profitability model.
 - `experiments/results/` contains gitignored local evidence, not source files.
