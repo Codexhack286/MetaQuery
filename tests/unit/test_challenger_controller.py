@@ -52,3 +52,15 @@ def test_mismatched_admission_result_never_accepts():
     result = optimize(mismatch, ["a"], 20, 500, lambda: clock[0])
     assert result["status"] == "reference_mismatch"
     assert result["selected"] is None
+
+
+def test_controller_emits_started_and_completed_operations():
+    clock = [0]
+    events = []
+    result = optimize(Backend(clock).run, ["a"], 20, 500, lambda: clock[0],
+                      observe=events.append)
+    assert result["status"] == "accepted"
+    assert events[0] == {"phase": "start", "kind": "admission", "name": None}
+    assert events[1]["phase"] == "end"
+    assert events[1]["status"] == "ok"
+    assert len(events) == 12

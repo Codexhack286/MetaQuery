@@ -6,7 +6,7 @@ from .policy import choose_challenger, decide
 
 
 def optimize(run, candidates: list[str], horizon: int, cap_ms: float,
-             now_ms=lambda: perf_counter() * 1000) -> dict:
+             now_ms=lambda: perf_counter() * 1000, observe=None) -> dict:
     """Run one admission, plan comparison, then up to three paired trials.
 
     `run(kind, name, remaining_ms)` must enforce its own client deadline,
@@ -30,11 +30,19 @@ def optimize(run, candidates: list[str], horizon: int, cap_ms: float,
         remaining = limit - elapsed()
         if remaining <= 0:
             return None, "budget_exhausted"
+        if observe:
+            observe({"phase": "start", "kind": kind, "name": name})
+        remaining = limit - elapsed()
+        if remaining <= 0:
+            return None, "budget_exhausted"
         try:
             response = run(kind, name, remaining)
         except Exception as exc:
-            events.append({"kind": kind, "name": name, "status": "error",
-                           "error": str(exc)})
+            event = {"kind": kind, "name": name, "status": "error",
+                     "error_type": type(exc).__name__}
+            events.append(event)
+            if observe:
+                observe({"phase": "end", **event})
             return None, "error"
         if not isinstance(response, dict):
             return None, "invalid_response"
@@ -42,6 +50,8 @@ def optimize(run, candidates: list[str], horizon: int, cap_ms: float,
         if "sample" in event:
             event["sample"] = event["sample"].to_dict()
         events.append(event)
+        if observe:
+            observe({"phase": "end", **event})
         if elapsed() >= limit:
             return None, "budget_exhausted"
         if response.get("status") != "ok":

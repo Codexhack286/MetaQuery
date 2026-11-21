@@ -3,6 +3,8 @@ import json
 import math
 import re
 import sys
+from contextlib import nullcontext
+from pathlib import Path
 
 import psycopg
 
@@ -14,6 +16,7 @@ from experiments.validation_budget.models import PairSample
 
 from .adapter import FIXTURES, explain_fixture
 from .controller import optimize
+from .journal import Journal
 
 CANDIDATES = {name: HintSet(**settings) for name, settings in CANDIDATE_TEMPLATES[:3]}
 
@@ -37,7 +40,8 @@ def execute_operation(conn, query_id: str, kind: str, name: str | None,
     return execute_fresh(conn, FIXTURES[query_id], hints, timeout_ms)
 
 
-def execute_opportunity(primary, shadow, query_id: str, horizon: int, cap_ms: float) -> dict:
+def execute_opportunity(primary, shadow, query_id: str, horizon: int, cap_ms: float,
+                        observe=None) -> dict:
     """Run the controller in one worker; the parent enforces the hard deadline."""
     index = 0
 
@@ -55,7 +59,7 @@ def execute_opportunity(primary, shadow, query_id: str, horizon: int, cap_ms: fl
             result["sample"] = PairSample(**values)
         return result
 
-    return optimize(run, list(CANDIDATES), horizon, cap_ms)
+    return optimize(run, list(CANDIDATES), horizon, cap_ms, observe=observe)
 
 
 def main() -> int:
@@ -72,12 +76,20 @@ def main() -> int:
             if role != "shadow" or request.get("query_id") not in FIXTURES:
                 print(json.dumps({"status": "invalid_request"}))
                 return 2
-            with (psycopg.connect(settings.postgres.dsn, autocommit=True, connect_timeout=5,
-                                  application_name=tag) as primary,
-                  psycopg.connect(settings.shadow_postgres.dsn, autocommit=True, connect_timeout=5,
-                                  application_name=tag) as shadow):
-                result = execute_opportunity(primary, shadow, request["query_id"],
-                                             request["horizon"], request["cap_ms"])
+            journal_path = request.get("journal_path")
+            manager = Journal(Path(journal_path)) if journal_path else nullcontext(None)
+            with manager as journal:
+                if journal:
+                    journal.append({"kind": "opportunity_start", "query_id": request["query_id"]})
+                with (psycopg.connect(settings.postgres.dsn, autocommit=True, connect_timeout=5,
+                                      application_name=tag) as primary,
+                      psycopg.connect(settings.shadow_postgres.dsn, autocommit=True,
+                                      connect_timeout=5, application_name=tag) as shadow):
+                    result = execute_opportunity(primary, shadow, request["query_id"],
+                                                 request["horizon"], request["cap_ms"],
+                                                 observe=journal.append if journal else None)
+                if journal:
+                    journal.append({"kind": "opportunity_result", "result": result})
             print(json.dumps(result, default=str, allow_nan=False))
             return 0
         dsn = settings.postgres.dsn if role == "primary" else settings.shadow_postgres.dsn

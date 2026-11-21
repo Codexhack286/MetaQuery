@@ -3,6 +3,7 @@ import json
 import math
 import re
 import sys
+from pathlib import Path
 from time import perf_counter
 
 import psycopg
@@ -10,6 +11,7 @@ import psycopg
 from adaptivedb.config import get_settings
 from experiments.validation_budget.models import PairSample
 
+from .journal import read_journal
 from .watchdog import run_process
 
 
@@ -68,7 +70,8 @@ def run_operation(query_id: str, role: str, kind: str, name: str | None,
     return result
 
 
-def run_opportunity(query_id: str, horizon: int, cap_ms: float, tag: str) -> dict:
+def run_opportunity(query_id: str, horizon: int, cap_ms: float, tag: str,
+                    journal_path: Path | None = None) -> dict:
     """Supervise one entire opportunity and charge startup and both cleanup checks."""
     started = perf_counter()
     if (not isinstance(tag, str) or not re.fullmatch(r"mqch_[0-9a-f]{24}", tag)
@@ -78,6 +81,11 @@ def run_opportunity(query_id: str, horizon: int, cap_ms: float, tag: str) -> dic
         return {"status": "invalid_request", "selected": None}
     request = {"query_id": query_id, "role": "shadow", "kind": "opportunity",
                "horizon": horizon, "cap_ms": cap_ms, "tag": tag}
+    if journal_path is not None:
+        journal_path = Path(journal_path)
+        if journal_path.exists():
+            raise FileExistsError("preserve existing evidence journal")
+        request["journal_path"] = str(journal_path.resolve())
     child = run_process([sys.executable, "-m", "experiments.challenger.worker"],
                         cap_ms / 1000, input_text=json.dumps(request))
     clean_primary = session_quiescent("primary", tag)
@@ -85,15 +93,47 @@ def run_opportunity(query_id: str, horizon: int, cap_ms: float, tag: str) -> dic
     total_ms = max(child["wall_ms"], (perf_counter() - started) * 1000)
     result = {"status": child["status"], "selected": None, "cost_ms": total_ms,
               "worker_wall_ms": child["wall_ms"]}
+
+    def finish():
+        result["cost_ms"] = max(child["wall_ms"], (perf_counter() - started) * 1000)
+        if result["status"] == "accepted" and (
+            result["cost_ms"] >= cap_ms
+            or result["worker_result"]["decision"]["saving_ms"] * horizon <= result["cost_ms"]
+        ):
+            result["status"] = "nonpositive_full_cost"
+            result["selected"] = None
+        return result
+
+    if journal_path is not None:
+        try:
+            result["journal"] = read_journal(journal_path)
+        except (OSError, ValueError):
+            result["journal_error"] = "unavailable_or_invalid"
     if not clean_primary or not clean_shadow:
         result["status"] = "cleanup_unverified"
-        return result
+        return finish()
+    if child["status"] == "ok" and "journal_error" in result:
+        result["status"] = "invalid_checkpoint"
+        return finish()
     if child["status"] != "ok":
-        return result
+        return finish()
     try:
         payload = json.loads(child["stdout"])
         if not isinstance(payload, dict) or not isinstance(payload.get("status"), str):
             raise ValueError("invalid result")
+        if journal_path is not None:
+            records = result["journal"]
+            if (not records or records[0]["event"] !=
+                    {"kind": "opportunity_start", "query_id": query_id}
+                    or records[-1]["event"] !=
+                    {"kind": "opportunity_result", "result": payload}):
+                result["status"] = "invalid_checkpoint"
+                return finish()
+            completed = [{k: v for k, v in r["event"].items() if k != "phase"}
+                         for r in records[1:-1] if r["event"].get("phase") == "end"]
+            if completed != payload.get("events", []):
+                result["status"] = "invalid_checkpoint"
+                return finish()
         result["worker_result"] = payload
         result["status"] = payload["status"]
         if payload["status"] == "accepted":
@@ -101,6 +141,7 @@ def run_opportunity(query_id: str, horizon: int, cap_ms: float, tag: str) -> dic
             if (not isinstance(saving, (int, float)) or isinstance(saving, bool)
                     or not math.isfinite(saving) or saving <= 0):
                 raise ValueError("invalid saving")
+            total_ms = max(child["wall_ms"], (perf_counter() - started) * 1000)
             if total_ms >= cap_ms or saving * horizon <= total_ms:
                 result["status"] = "nonpositive_full_cost"
             else:
@@ -108,4 +149,4 @@ def run_opportunity(query_id: str, horizon: int, cap_ms: float, tag: str) -> dic
     except (ValueError, TypeError, KeyError):
         result["status"] = "invalid_response"
         result["selected"] = None
-    return result
+    return finish()
