@@ -26,8 +26,8 @@ def test_one_challenger_and_full_cost_are_counted():
     result = optimize(backend.run, ["a", "b"], 20, 500, lambda: clock[0])
     assert result["status"] == "accepted"
     assert result["selected"] == "a"
-    assert result["cost_ms"] == 60
-    assert backend.calls == [("admission", None), ("plan", None), ("plan", "a"),
+    assert result["cost_ms"] == 70
+    assert backend.calls == [("admission", None), ("plan", None), ("plan", "a"), ("plan", "b"),
                              ("pair", "a"), ("pair", "a"), ("pair", "a")]
 
 

@@ -11,17 +11,18 @@ def _nonnegative(value: object) -> bool:
 
 
 def choose_challenger(native_hash: str, plans: list[dict]) -> str | None:
-    """Return the first valid distinct plan in the predeclared candidate order."""
+    """Choose the lowest estimated-cost distinct plan; ties retain input order."""
     if not native_hash:
         return None
+    eligible = []
     for plan in plans:
         name = plan.get("name")
         plan_hash = plan.get("plan_hash")
         if (isinstance(name, str) and name and isinstance(plan_hash, str)
                 and plan_hash and plan_hash != native_hash
                 and _nonnegative(plan.get("cost"))):
-            return name
-    return None
+            eligible.append((plan["cost"], name))
+    return min(eligible, key=lambda item: item[0])[1] if eligible else None
 
 
 def trial_budget(native_ms: float, horizon: int, spent_ms: float, cap_ms: float) -> float:

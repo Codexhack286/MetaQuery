@@ -69,14 +69,13 @@ def optimize(run, candidates: list[str], horizon: int, cap_ms: float,
     native_hash = native.get("plan_hash")
     if not isinstance(native_hash, str) or not native_hash:
         return finish("invalid_plan")
-    selected = None
+    plans = []
     for name in candidates:
         plan, error = invoke("plan", name)
         if error:
             return finish(error)
-        if choose_challenger(native_hash, [{"name": name, **plan}]):
-            selected = name
-            break
+        plans.append({**plan, "name": name})
+    selected = choose_challenger(native_hash, plans)
     if selected is None:
         return finish("no_distinct_plan")
     samples = []
