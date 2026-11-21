@@ -89,6 +89,21 @@ def rows_hash(rows: list) -> str:
     ).hexdigest()
 
 
+def sealed_event(payload: dict) -> dict:
+    """Freeze an event in its exact wire form before it is shared or retained."""
+    return json.loads(json.dumps(payload, default=str, allow_nan=False))
+
+
+def log_event(events: list, payload: dict, path: Path) -> dict:
+    """Append an immutable event and durably rewrite the sidecar with it."""
+    event = sealed_event({
+        **payload, "seq": len(events) + 1, "monotonic_ns": time.monotonic_ns(),
+    })
+    events.append(event)
+    checkpoint(path, {"events": events})
+    return event
+
+
 def check_reference(rows: int, checksum: str, reference: tuple) -> None:
     if not checksum or (rows, checksum) != reference:
         raise IntegrityStop("Exact fetched row count/hash differs from primary reference")
@@ -301,11 +316,10 @@ def main() -> None:
         nonlocal phase
         if payload["kind"] == "evaluation_start":
             phase = "evaluation"
-        event = {"protocol_version": VERSION, "seq": len(events) + 1,
-                 "query_id": query_id, "phase": phase,
-                 "monotonic_ns": time.monotonic_ns(), **payload}
-        events.append(event)
-        checkpoint(args.request.parent / "sidecar.json", {"events": events})
+        event = log_event(events, {
+            "protocol_version": VERSION, "query_id": query_id, "phase": phase,
+            **payload,
+        }, args.request.parent / "sidecar.json")
         print(json.dumps(event, default=str, allow_nan=False), flush=True)
     try:
         query = query_path.read_text(encoding="utf-8")

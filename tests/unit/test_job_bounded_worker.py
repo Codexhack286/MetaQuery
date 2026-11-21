@@ -1,5 +1,6 @@
 """Real controller behavior with database execution replaced at its I/O boundary."""
 import asyncio
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -133,6 +134,22 @@ async def test_expired_policy_never_has_evaluable_fixed_policy_savings(tmp_path,
                                      admissions(), lambda _: None)
     assert result["status"] == "promoted"
     assert result["evaluation"]["status"] == "policy_unavailable"
+
+
+def test_sidecar_rewrites_cannot_retroactively_change_earlier_events(tmp_path):
+    events = []
+    record = {"status": "running", "validations": []}
+    w.log_event(events, {"kind": "portfolio", "record": record},
+                tmp_path / "sidecar.json")
+    record["status"] = "rejected"
+    record["validations"].append("late")
+    w.log_event(events, {"kind": "result", "record": record},
+                tmp_path / "sidecar.json")
+    saved = json.loads((tmp_path / "sidecar.json").read_text(encoding="utf-8"))["events"]
+    assert saved[0]["record"] == {"status": "running", "validations": []}
+    assert saved[1]["record"]["status"] == "rejected"
+    assert [event["seq"] for event in saved] == [1, 2]
+    assert saved == events
 
 
 @pytest.mark.asyncio
