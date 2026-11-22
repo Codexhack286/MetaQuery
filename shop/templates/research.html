@@ -73,6 +73,23 @@
   <div class="study-timeline">
     <article class="study-card">
       <header>
+        <div><span class="study-number">DS</span><b>TPC-DS scale-1 held-out confirmation</b></div>
+        <span class="evidence-status candidate">Potential promotion</span>
+      </header>
+      {% if tpcds_heldout %}
+      <div class="metric-strip">
+        <div><strong>{{ "%.3f"|format(tpcds_heldout.median_saving_ms / 1000) }} s</strong><span>median paired saving</span></div>
+        <div><strong>5 / 5</strong><span>correct held-out pairs</span></div>
+        <div><strong>5 / 5</strong><span>plan-divergent pairs</span></div>
+        <div><strong>q95 + hash-only</strong><span>candidate arm</span></div>
+      </div>
+      {% endif %}
+      <p>TPC-DS query 95 native and hash-only candidate plans differed and matched exact result hashes across five balanced fresh pairs. The median saving was <strong>9.110 s</strong>.</p>
+      <p>This is a candidate promotion opportunity, not yet an accepted production policy: complete search/confirmation overhead, H20/H100 economics, and process replication are still required.</p>
+    </article>
+
+    <article class="study-card">
+      <header>
         <div><span class="study-number">JC</span><b>JOB-Complex candidate pilot</b></div>
         <span class="evidence-status candidate">Full candidate sweep</span>
       </header>

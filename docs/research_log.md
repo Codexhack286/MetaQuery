@@ -48,6 +48,22 @@ observation was `22 + hash-only`: native median 20.092 s, candidate median
 0.970 s, paired saving 19.122 s. This is candidate-only evidence without
 process replication, held-out confirmation, or complete search-cost accounting.
 
+## 2026-11-22: TPC-DS scale-1 held-out confirmation
+
+TPC-DS scale 1 was generated with DuckDB and loaded identically into isolated
+PostgreSQL primary and shadow databases. Ten official-query templates and
+seven candidate arms were measured in a candidate pilot. Query 95 hash-only
+showed 9.092 s median paired saving.
+
+Five fresh balanced held-out pairs were then run. Savings were 9.137 s,
+8.918 s, 9.015 s, 9.110 s and 9.181 s; median saving was 9.110 s. All five
+pairs matched exact row counts and result hashes and changed the structural
+plan hash.
+
+This establishes a strong candidate promotion opportunity, not an accepted
+policy. Full three-repetition confirmation, search/validation overhead,
+amortization and process replication remain required.
+
 ## 2026-11-22: TPC-H-compatible negative control
 
 The existing synthetic TPC-H-compatible generator was loaded at scale 10

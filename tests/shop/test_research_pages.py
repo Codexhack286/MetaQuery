@@ -62,6 +62,8 @@ def test_research_page_contains_detailed_evidence_studies():
         "192",
         "64",
         "TPC-H-compatible negative control",
+        "TPC-DS scale-1 held-out confirmation",
+        "Potential promotion",
         "Latest official-JOB controller replay",
         "4,676.031 seconds",
         "324",

@@ -192,6 +192,10 @@ def create_app() -> FastAPI:
             "experiments/results/job-complex/"
             "candidate-sweep-2026-11-22-r3-analysis.json"
         )
+        tpcds_heldout = _load_evidence_json(
+            "experiments/results/tpcds/"
+            "heldout-q95-hash-2026-11-22-r1.json"
+        )
         evidence_report = None
         if root is not None:
             try:
@@ -222,6 +226,7 @@ def create_app() -> FastAPI:
                 "job_complex_native": job_complex_native,
                 "job_complex_candidates": job_complex_candidates,
                 "job_complex_full": job_complex_full,
+                "tpcds_heldout": tpcds_heldout,
             },
         )
 

@@ -35,6 +35,34 @@ or full-cost profitability. The raw result and summary are preserved under
 
 ## Benchmark status
 
+### TPC-DS scale-1 held-out confirmation (2026-11-22)
+
+A DuckDB-generated TPC-DS scale-1 fixture was imported into isolated
+`metaquery_tpcds_primary_v1` and `metaquery_tpcds_shadow_v1` PostgreSQL
+databases. A ten-query, seven-arm candidate pilot found query `95` as the
+strongest candidate, with hash-only median native 11.343 s and candidate
+2.251 s (9.092 s paired saving).
+
+Five fresh balanced held-out pairs then confirmed:
+
+| Pair | Saving |
+|---:|---:|
+| 1 | 9.137 s |
+| 2 | 8.918 s |
+| 3 | 9.015 s |
+| 4 | 9.110 s |
+| 5 | 9.181 s |
+
+Median held-out saving was **9.110 s**. All five pairs matched exact row counts
+and result hashes, and all five changed the structural plan hash.
+
+This is a **potential promotion**, not an accepted policy: full search,
+three-repetition confirmation, complete validation overhead and H20/H100/H500
+net-benefit accounting have not yet been applied. At least it provides the first
+candidate dataset where fresh held-out evidence strongly supports native-plan
+divergence and repeated gross benefit. Raw evidence is
+`experiments/results/tpcds/heldout-q95-hash-2026-11-22-r1.json`.
+
 ### TPC-H-compatible final negative control (2026-11-22)
 
 The existing local TPC-H-compatible generator was loaded at scale 10:
