@@ -61,6 +61,7 @@ def test_research_page_contains_detailed_evidence_studies():
         "210",
         "192",
         "64",
+        "TPC-H-compatible negative control",
         "Latest official-JOB controller replay",
         "4,676.031 seconds",
         "324",

@@ -102,6 +102,20 @@
 
     <article class="study-card">
       <header>
+        <div><span class="study-number">TH</span><b>TPC-H-compatible negative control</b></div>
+        <span class="evidence-status negative">No promotion</span>
+      </header>
+      <div class="metric-strip">
+        <div><strong>scale 10</strong><span>30k orders / 150k lineitems</span></div>
+        <div><strong>3 queries</strong><span>5 trials per arm</span></div>
+        <div><strong>0 divergent wins</strong><span>all row/hash checks passed</span></div>
+        <div><strong>0 promotions</strong><span>candidate sweep only</span></div>
+      </div>
+      <p>The synthetic TPC-H-compatible fixture produced small savings for default/hash-only/seq-only arms, but those arms retained the native plan hash. Every divergent join/scan candidate tested was slower. This is a specificity/negative control, not an official TPC-H benchmark or a promotion result.</p>
+    </article>
+
+    <article class="study-card">
+      <header>
         <div><span class="study-number">B</span><b>Latest official-JOB controller replay</b></div>
         <span class="evidence-status negative">0 promotions</span>
       </header>

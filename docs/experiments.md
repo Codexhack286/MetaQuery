@@ -35,6 +35,28 @@ or full-cost profitability. The raw result and summary are preserved under
 
 ## Benchmark status
 
+### TPC-H-compatible final negative control (2026-11-22)
+
+The existing local TPC-H-compatible generator was loaded at scale 10:
+30,000 orders and 150,000 lineitems. It was not the official TPC-H data or
+official TPC-H dbgen workload.
+
+Three analytical queries were run with five trials per arm on the shadow
+database. All row counts and result hashes matched native. The observed fast
+arms did not create a divergent plan:
+
+| Query | Fastest correctness-matching arm | Native median | Arm median | Saving |
+|---|---|---:|---:|---:|
+| revenue_by_nation | default / hash-only | 37.897 ms | 35.344 / 35.823 ms | 2.553 / 2.074 ms |
+| customer_orders | hash-only | 12.998 ms | 12.058 ms | 0.940 ms |
+| part_supplier | seq-only | 29.514 ms | 29.355 ms | 0.158 ms |
+
+Merge-only, nested-only, index-only, and bitmap-only plans diverged but were
+slower. Therefore this is a negative/full-specificity control: no divergent
+correct candidate is a promotion candidate, and no current architecture result
+establishes a TPC-H-compatible full-workload win. The raw output is
+`experiments/results/tpch-candidate-sweep-2026-11-22-r1.json`.
+
 ### JOB-Complex native and bounded candidate pilot (2026-11-22)
 
 The public 30-query JOB-Complex workload was downloaded at upstream revision

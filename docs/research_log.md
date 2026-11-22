@@ -48,6 +48,22 @@ observation was `22 + hash-only`: native median 20.092 s, candidate median
 0.970 s, paired saving 19.122 s. This is candidate-only evidence without
 process replication, held-out confirmation, or complete search-cost accounting.
 
+## 2026-11-22: TPC-H-compatible negative control
+
+The existing synthetic TPC-H-compatible generator was loaded at scale 10
+(30,000 orders and 150,000 lineitems). It is not an official TPC-H dbgen
+dataset. Three queries were run with five trials per arm on the shadow database.
+All candidates matched native rows and result hashes.
+
+For `revenue_by_nation`, default and hash-only were 2.553 ms and 2.074 ms
+faster but retained the native plan hash. `customer_orders` hash-only saved
+0.940 ms without plan divergence, and `part_supplier` seq-only saved 0.158 ms
+without plan divergence. Merge-only, nested-only, index-only, and bitmap-only
+diverged where tested but were slower.
+
+There were no divergent-correct candidate wins. This run is a negative control
+for promotion diversity, not evidence of a TPC-H full-workload MetaQuery win.
+
 ## 2026-11-08: Wrap-up benchmark pass
 
 The repository was cleaned without changing the AdaptiveShop schema or ER
