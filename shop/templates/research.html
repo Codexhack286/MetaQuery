@@ -69,6 +69,74 @@
     </article>
   </div>
 
+  <h2>Benchmark comparison</h2>
+  <p>These benchmarks answer different questions. Only TPC-DS currently includes a fresh held-out candidate confirmation; the other positive observations are candidate or gross-savings evidence, while full replay negatives are system-level controls.</p>
+  <div class="benchmark-chart" role="img" aria-label="Benchmark evidence status and strongest candidate savings">
+    {% for benchmark in benchmark_dashboard.comparisons %}
+    <article class="benchmark-row">
+      <div class="benchmark-label">
+        <b>{{ benchmark.name }}</b>
+        <span>{{ benchmark.type }}</span>
+      </div>
+      <div class="benchmark-bar-area">
+        {% if benchmark.saving_ms is not none %}
+        <div class="benchmark-bar-track">
+          <div class="benchmark-bar {{ benchmark.status|replace(' ', '-') }}"
+               style="--bar-width: {{ (benchmark.saving_ms / benchmark_dashboard.max_saving_ms * 100) | round(1) }}%;">
+            <span>{{ "%.3f"|format(benchmark.saving_ms / 1000) }} s</span>
+          </div>
+        </div>
+        {% else %}
+        <div class="benchmark-no-bar">No candidate saving plotted</div>
+        {% endif %}
+      </div>
+      <div class="benchmark-status">
+        <strong>{{ benchmark.status }}</strong>
+        <span>{{ benchmark.detail }}</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <h2>How the system becomes relevant</h2>
+  <div class="relevance-flow" aria-label="MetaQuery relevance and decision flow">
+    <article>
+      <span>1</span>
+      <b>Observe</b>
+      <p>Separate candidate results from native baselines and classify the workload.</p>
+    </article>
+    <article>
+      <span>2</span>
+      <b>Admit carefully</b>
+      <p>Skip expensive search when recurrence, latency, or gate evidence does not justify it.</p>
+    </article>
+    <article>
+      <span>3</span>
+      <b>Validate structurally</b>
+      <p>Require divergent plans, exact row counts, hashes, medians, and repeated stability.</p>
+    </article>
+    <article>
+      <span>4</span>
+      <b>Amortize</b>
+      <p>Compare recurring saving with complete search, validation, and infrastructure cost.</p>
+    </article>
+    <article>
+      <span>5</span>
+      <b>Promote or reject</b>
+      <p>Keep the native authority as the fast path; reuse only exact, correct, positive-net policies.</p>
+    </article>
+  </div>
+  <div class="claim-table relevance-claims">
+    <div class="claim-row claim-established">
+      <b>Where benchmark evidence helps</b>
+      <p>TPC-DS shows the strongest held-out opportunity, JOB-Complex shows a broad candidate family and false-negative pattern, and JOB/TPC-H/A+B show when the controller should reject or abstain.</p>
+    </div>
+    <div class="claim-row claim-supported">
+      <b>What MetaQuery contributes</b>
+      <p>The contribution is not a universal faster plan catalogue. It is an end-to-end evidence and economics boundary that can retain positive candidates, expose negative controls, account for overhead, and prevent a wrong or uneconomic candidate from becoming policy.</p>
+    </div>
+  </div>
+
   <h2>Completed evidence by study</h2>
   <div class="study-timeline">
     <article class="study-card">

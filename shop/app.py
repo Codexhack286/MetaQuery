@@ -209,6 +209,56 @@ def create_app() -> FastAPI:
                     "results": [],
                     "claim": {"cost_complete_improvement": False},
                 }
+        benchmark_dashboard = {
+            "comparisons": [
+                {
+                    "name": "TPC-DS 95",
+                    "type": "Held-out candidate",
+                    "status": "potential promotion",
+                    "saving_ms": (
+                        tpcds_heldout["median_saving_ms"]
+                        if tpcds_heldout else None
+                    ),
+                    "detail": "5/5 correct + divergent pairs",
+                },
+                {
+                    "name": "JOB-Complex 22",
+                    "type": "Candidate sweep",
+                    "status": "candidate only",
+                    "saving_ms": 19122.372049998376,
+                    "detail": "Single strongest arm/query observation",
+                },
+                {
+                    "name": "JOB-Complex sweep",
+                    "type": "Complete candidate sweep",
+                    "status": "candidate only",
+                    "saving_ms": None,
+                    "detail": "64 positive correct arm/query pairs across 14 queries",
+                },
+                {
+                    "name": "Official JOB",
+                    "type": "Frozen full replay",
+                    "status": "negative",
+                    "saving_ms": None,
+                    "detail": "0 promotions; 4,676.031 s paid action cost",
+                },
+                {
+                    "name": "TPC-H compatible",
+                    "type": "Synthetic negative control",
+                    "status": "negative",
+                    "saving_ms": 2553.2,
+                    "detail": "0 divergent-correct wins",
+                },
+                {
+                    "name": "A+B replay",
+                    "type": "Full-cost replay",
+                    "status": "negative",
+                    "saving_ms": None,
+                    "detail": "0 accepted configurations; native won all horizons",
+                },
+            ],
+            "max_saving_ms": 19122.372049998376,
+        }
         return Jinja2Templates(directory=BASE / "templates").TemplateResponse(
             request,
             "research.html",
@@ -227,6 +277,7 @@ def create_app() -> FastAPI:
                 "job_complex_candidates": job_complex_candidates,
                 "job_complex_full": job_complex_full,
                 "tpcds_heldout": tpcds_heldout,
+                "benchmark_dashboard": benchmark_dashboard,
             },
         )
 

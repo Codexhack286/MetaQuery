@@ -81,6 +81,10 @@ def test_research_page_contains_detailed_evidence_studies():
         "AdaptiveShop application",
         "62,500",
         "11,000",
+        "Benchmark comparison",
+        "How the system becomes relevant",
+        "TPC-DS 95",
+        "Full-cost replay",
     ):
         assert text in response.text
 
