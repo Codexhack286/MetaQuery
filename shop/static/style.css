@@ -414,7 +414,7 @@
   overflow: hidden;
 }
 .benchmark-bar {
-  width: var(--bar-width);
+  width: var(--bar-width, 50%);
   min-width: 70px;
   height: 38px;
   display: flex;

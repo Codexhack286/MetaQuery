@@ -21,10 +21,16 @@ async def open_pool(app) -> None:
 
 
 async def close_pool(app) -> None:
-    await app.state.pool.close()
+    pool = getattr(app.state, "pool", None)
+    if pool is not None:
+        await pool.close()
 
 
 async def get_conn(request: Request) -> AsyncGenerator:
-    pool: AsyncConnectionPool = request.app.state.pool
+    pool: AsyncConnectionPool | None = getattr(request.app.state, "pool", None)
+    if pool is None:
+        pool = AsyncConnectionPool(PostgresSettings().dsn, open=False)
+        await pool.open()
+        request.app.state.pool = pool
     async with pool.connection() as conn:
         yield conn

@@ -82,7 +82,7 @@
         {% if benchmark.saving_ms is not none %}
         <div class="benchmark-bar-track">
           <div class="benchmark-bar {{ benchmark.status|replace(' ', '-') }}"
-               style="--bar-width: {{ (benchmark.saving_ms / benchmark_dashboard.max_saving_ms * 100) | round(1) }}%;">
+               style="width: {{ (benchmark.saving_ms / benchmark_dashboard.max_saving_ms * 100) | round(1) }}%;">
             <span>{{ "%.3f"|format(benchmark.saving_ms / 1000) }} s</span>
           </div>
         </div>
