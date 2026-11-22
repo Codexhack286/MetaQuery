@@ -182,6 +182,12 @@ def create_app() -> FastAPI:
         join_matrix = _load_evidence_json(
             "experiments/results/join-crossover-matrix/summary.json"
         )
+        job_complex_native = _load_evidence_json(
+            "experiments/results/job-complex/native-pilot-2026-11-22-r2.json"
+        )
+        job_complex_candidates = _load_evidence_json(
+            "experiments/results/job-complex/candidate-sweep-2026-11-22-r2.json"
+        )
         evidence_report = None
         if root is not None:
             try:
@@ -209,6 +215,8 @@ def create_app() -> FastAPI:
                 "job_native": job_native,
                 "job_bounded": job_bounded,
                 "join_matrix": join_matrix,
+                "job_complex_native": job_complex_native,
+                "job_complex_candidates": job_complex_candidates,
             },
         )
 

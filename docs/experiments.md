@@ -35,6 +35,34 @@ or full-cost profitability. The raw result and summary are preserved under
 
 ## Benchmark status
 
+### JOB-Complex native and bounded candidate pilot (2026-11-22)
+
+The public 30-query JOB-Complex workload was downloaded at upstream revision
+`3c02814a0374072825caba67c8cd909c80c4a5e4` and the SQL inventory was verified
+as exactly 30 unique statements. A three-repetition native pilot on the
+isolated JOB primary completed 28 queries and timed out `5` and `12` at 30
+seconds.
+
+A bounded candidate pilot covered native timeouts `5` and `12` plus slow
+native query `23`, with three repetitions of seven hint/configuration arms.
+The most promising query was `23`: native median latency was 14.785 ms, while
+correctness-matching candidates had:
+
+| Candidate | Median latency | Median saving |
+|---|---:|---:|
+| merge-only | 9.434 ms | 5.351 ms |
+| index-only | 2.074 ms | 12.710 ms |
+| seq-only | 1.514 ms | 13.270 ms |
+| work_mem 256 MB | 1.453 ms | 13.332 ms |
+| random_page_cost 1.1 | 1.426 ms | 13.359 ms |
+
+Candidate hashes matched native rows and SHA-256 result hashes for these five
+arms. This is candidate-level evidence from a 3-query subset, not a promotion,
+held-out deployment, or whole-workload speedup. Query `12` had no native
+median because all native trials timed out; candidate successes there cannot
+be attributed a native saving. Hash-only and nested-only had incomplete or
+negative evidence in the subset.
+
 ### Bounded frozen-controller JOB replay (2026-11-22)
 
 A new complete replay ran the unchanged H20 first-round production controller

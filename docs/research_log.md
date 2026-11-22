@@ -10,6 +10,33 @@
 
 This document records implementation decisions, environments, experimental methodology, measured results, and limitations for future research-paper writing. It is intentionally chronological and evidence-oriented. Update it after each substantive experiment or architecture change.
 
+## 2026-11-22: JOB-Complex candidate pilot
+
+The public JOB-Complex repository was pinned locally at revision
+`3c02814a0374072825caba67c8cd909c80c4a5e4`. Its SQL file contained exactly
+30 unique statements. A native three-repetition pilot against the isolated
+official JOB primary completed 28 queries; native PostgreSQL hit the 30-second
+statement timeout on queries `5` and `12`.
+
+A bounded seven-arm candidate sweep evaluated native timeouts `5` and `12`
+plus slow native query `23`, with three repetitions per arm. Query `23`
+native median was 14.785 ms. Correctness-matching candidates were:
+
+- merge-only: 9.434 ms, 5.351 ms saving;
+- index-only: 2.074 ms, 12.710 ms saving;
+- seq-only: 1.514 ms, 13.270 ms saving;
+- work_mem 256 MB: 1.453 ms, 13.332 ms saving;
+- random_page_cost 1.1: 1.426 ms, 13.359 ms saving.
+
+Candidate row counts and result hashes matched native for these arms. Query
+`12` had no native median because all native trials timed out, so its candidate
+times cannot be presented as native-vs-candidate savings. Hash-only and
+nested-only did not establish a win in this subset.
+
+This is a 3-query candidate pilot, not a promotion or whole-workload result.
+It identifies JOB-Complex as a promising next benchmark for a frozen,
+held-out candidate/profitability protocol.
+
 ## 2026-11-08: Wrap-up benchmark pass
 
 The repository was cleaned without changing the AdaptiveShop schema or ER
