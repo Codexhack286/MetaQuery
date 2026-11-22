@@ -57,6 +57,10 @@ def test_research_page_contains_detailed_evidence_studies():
     response = TestClient(create_app()).get("/research")
     assert response.status_code == 200
     for text in (
+        "Latest official-JOB controller replay",
+        "4,676.031 seconds",
+        "324",
+        "No policy was promoted",
         "Uniqueness, novelty, and proof of concept",
         "Established by this proof of concept",
         "Not yet established",

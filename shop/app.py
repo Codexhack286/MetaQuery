@@ -173,6 +173,9 @@ def create_app() -> FastAPI:
             "diagnostic-summary.json"
         )
         job_bounded = _load_evidence_json(
+            "experiments/results/job-official/bounded-2026-11-22-r1-analysis/"
+            "summary.json"
+        ) or _load_evidence_json(
             "experiments/results/job-official/bounded-2026-11-21-r2-analysis/"
             "summary.json"
         )

@@ -73,6 +73,22 @@
   <div class="study-timeline">
     <article class="study-card">
       <header>
+        <div><span class="study-number">B</span><b>Latest official-JOB controller replay</b></div>
+        <span class="evidence-status negative">0 promotions</span>
+      </header>
+      <div class="metric-strip">
+        <div><strong>113</strong><span>JOB identities completed or censored</span></div>
+        <div><strong>36 rejected</strong><span>after the frozen first search</span></div>
+        <div><strong>324</strong><span>candidate validation records</span></div>
+        <div><strong>107</strong><span>candidate repeats above 5%</span></div>
+      </div>
+      <p>The 2026-11-22 replay ran the unchanged H20 first-round controller against the official JOB databases. It finished in <strong>4,676.031 seconds</strong>: admission <strong>710.188 s</strong>, search <strong>3,965.843 s</strong>, held-out evaluation <strong>0 s</strong>.</p>
+      <p>There were <strong>72 gate skips</strong>, <strong>36 rejections</strong>, <strong>4 heuristic skips</strong>, and one <strong>26c admission timeout</strong>. No policy was promoted. Of 324 repeated candidate-validation records, 194 showed positive measured speedup and 107 exceeded 5%; these remain candidate measurements, not held-out policies or realized gains.</p>
+      <p class="study-caveat">The authoritative result is the negative full-controller replay, not the raw candidate count. The 4,676-second search/admission cost was paid even though no policy was promoted.</p>
+    </article>
+
+    <article class="study-card">
+      <header>
         <div><span class="study-number">01</span><b>Official JOB native diagnostic</b></div>
         <span class="evidence-status completed">Completed</span>
       </header>

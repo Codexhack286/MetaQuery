@@ -35,6 +35,29 @@ or full-cost profitability. The raw result and summary are preserved under
 
 ## Benchmark status
 
+### Bounded frozen-controller JOB replay (2026-11-22)
+
+A new complete replay ran the unchanged H20 first-round production controller
+on the 113 official JOB identities, seed 42, against the isolated primary and
+shadow databases. It completed in 4,676.031 seconds:
+
+| Boundary | Cost |
+|---|---:|
+| P: admission | 710.188 s |
+| S: gate and search | 3,965.843 s |
+| E: held-out evaluation | 0 s |
+| **Attributed total** | **4,676.031 s** |
+
+Outcomes were 72 gate skips, 36 rejections, 4 heuristic skips, and 1
+admission timeout (`26c`). No policy was promoted and no held-out policy
+evaluation was performed. Among 324 repeated candidate-validation records,
+194 were positive and 107 exceeded 5%; these are in-sample candidate
+measurements, not promotions or realized policy savings. The offline analyzer
+authenticated 112 evaluable identities and preserved the timeout as censored.
+Raw evidence is under
+`experiments/results/job-official/bounded-2026-11-22-r1/`, with its verified
+summary in `bounded-2026-11-22-r1-analysis/`.
+
 ### Bounded frozen-controller JOB replay (2026-11-21)
 
 The completed run is locally preserved at
