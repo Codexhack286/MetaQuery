@@ -53,6 +53,15 @@ def test_research_and_architecture_render_live_diagrams():
     assert "Results unavailable" in research.text
 
 
+def test_research_chart_uses_browser_widths_and_cache_busting():
+    client = TestClient(create_app())
+    research = client.get("/research")
+    assert research.status_code == 200
+    assert 'class="benchmark-chart"' in research.text
+    assert 'style="width:' in research.text
+    assert "/static/style.css?v=20261122-charts-fixed" in research.text
+
+
 def test_research_page_contains_detailed_evidence_studies():
     response = TestClient(create_app()).get("/research")
     assert response.status_code == 200

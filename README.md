@@ -63,6 +63,7 @@ Start at [docs/README.md](docs/README.md):
 | [Research context](docs/research_context.md) | Claims, cost model, prior art and optional backlog |
 | [Experiments](docs/experiments.md) | Results, protocol distinctions, commands and artifacts |
 | [Research log](docs/research_log.md) | Preserved session history |
+| [Architecture, evidence, and future opportunity](docs/MetaQuery_Architecture_Evidence_and_Future_Opportunity.md) | Detailed system architecture, benchmark interpretation and future-project opportunities |
 
 Overlapping old guides now point to these canonical documents.
 [Archived sources](docs/archive/README.md), dated plans and original proposals

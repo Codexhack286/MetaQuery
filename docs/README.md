@@ -7,6 +7,7 @@
 | [Research context](research_context.md) | Current conclusions, decision/cost model, claim boundaries, related work and optional next steps |
 | [Experiments](experiments.md) | Canonical results, protocol differences, benchmark availability and reproducibility |
 | [Architecture](architecture.md) | What the current code implements, safety boundaries and known runtime limitations |
+| [Architecture, evidence, and future opportunity](MetaQuery_Architecture_Evidence_and_Future_Opportunity.md) | Detailed architecture/evidence synthesis and a claim-bounded roadmap |
 | [Setup](setup.md) | Frontend, Docker, tests, optional controller and operational warnings |
 | [Research log](research_log.md) | Preserved chronological evidence; earlier statuses are historical |
 
