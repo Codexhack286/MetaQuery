@@ -1,0 +1,15 @@
+================================================================
+  FINAL LOW-OVERHEAD EXPERIMENT - RESULTS SUMMARY
+================================================================
+
+  Per-query/Horizon Results
+----------------------------------------------------------------
+  No registered 3-block evidence root was supplied.
+  Pass --root to render verified analyzer output.
+
+  Claim: UNAVAILABLE
+  Gross/net values: NOT AVAILABLE
+
+  H20 and H100 are separate decisions and are not additive.
+
+================================================================

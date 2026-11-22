@@ -37,6 +37,43 @@ def test_research_evidence_explains_candidate_and_workload_limits():
     assert "docs/job-proof-of-concept-paper.md" in response.text
 
 
+def test_research_and_architecture_render_live_diagrams():
+    client = TestClient(create_app())
+    architecture = client.get("/architecture")
+    assert architecture.status_code == 200
+    assert "Experiment architecture" in architecture.text
+    assert "experiment-flow" in architecture.text
+    assert "Offline analysis" in architecture.text
+
+    research = client.get("/research")
+    assert research.status_code == 200
+    assert "Final-attempt coverage" in research.text
+    assert "coverage-grid" in research.text
+    assert "No registered three-block claim" in research.text
+    assert "Results unavailable" in research.text
+
+
+def test_research_page_contains_detailed_evidence_studies():
+    response = TestClient(create_app()).get("/research")
+    assert response.status_code == 200
+    for text in (
+        "Uniqueness, novelty, and proof of concept",
+        "Established by this proof of concept",
+        "Not yet established",
+        "Evidence overview",
+        "Official JOB native diagnostic",
+        "Frozen-controller JOB replay",
+        "A+B full-cost replay",
+        "Plan D learned-admission feasibility",
+        "Join-crossover controls",
+        "Replicated scan sweeps",
+        "AdaptiveShop application",
+        "62,500",
+        "11,000",
+    ):
+        assert text in response.text
+
+
 def test_navigation_has_accessible_mobile_toggle_and_research_links():
     response = TestClient(create_app()).get("/")
     assert 'aria-expanded="false"' in response.text

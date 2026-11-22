@@ -8,8 +8,10 @@ import sys as _sys
 if _sys.platform == "win32" and hasattr(_asyncio, "WindowsSelectorEventLoopPolicy"):
     _asyncio.set_event_loop_policy(_asyncio.WindowsSelectorEventLoopPolicy())
 
+import importlib.util
 import os
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -32,6 +34,28 @@ from shop.routers import (
 )
 
 BASE = Path(__file__).parent
+
+
+def _load_evidence_json(relative_path: str) -> dict | None:
+    path = BASE.parent / relative_path
+    if not path.exists():
+        return None
+    try:
+        import json
+
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+@lru_cache
+def _workspace_renderer(module_name: str, function_name: str):
+    spec = importlib.util.spec_from_file_location(module_name, BASE.parent / f"{module_name}.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load {module_name}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return getattr(module, function_name)
 
 
 class MetricsMiddleware(BaseHTTPMiddleware):
@@ -112,8 +136,14 @@ def create_app() -> FastAPI:
     async def architecture(request: Request):
         from fastapi.templating import Jinja2Templates
 
+        render_architecture = _workspace_renderer(
+            "diagram_architecture", "render"
+        )
+
         return Jinja2Templates(directory=BASE / "templates").TemplateResponse(
-            request, "architecture.html", {}
+            request,
+            "architecture.html",
+            {"architecture_diagram": render_architecture()},
         )
 
     @app.get("/schema", response_class=HTMLResponse)
@@ -128,8 +158,52 @@ def create_app() -> FastAPI:
     async def research(request: Request):
         from fastapi.templating import Jinja2Templates
 
+        from experiments.final_attempt.protocol import HORIZONS, QUERIES, SEEDS
+
+        render_coverage = _workspace_renderer("diagram_coverage", "render")
+        render_results = _workspace_renderer("diagram_results", "render")
+
+        evidence_root = os.getenv("FINAL_ATTEMPT_ROOT")
+        root = Path(evidence_root) if evidence_root else None
+        job_native = _load_evidence_json(
+            "experiments/results/job-official/native-pilot-2026-11-21/"
+            "diagnostic-summary.json"
+        )
+        job_bounded = _load_evidence_json(
+            "experiments/results/job-official/bounded-2026-11-21-r2-analysis/"
+            "summary.json"
+        )
+        join_matrix = _load_evidence_json(
+            "experiments/results/join-crossover-matrix/summary.json"
+        )
+        evidence_report = None
+        if root is not None:
+            try:
+                from experiments.final_attempt.analyze import summarize
+
+                evidence_report = summarize(root)
+            except Exception:
+                evidence_report = {
+                    "status": "invalid",
+                    "censored": [{"reason": "evidence_failed_verification"}],
+                    "results": [],
+                    "claim": {"cost_complete_improvement": False},
+                }
         return Jinja2Templates(directory=BASE / "templates").TemplateResponse(
-            request, "research.html", {}
+            request,
+            "research.html",
+            {
+                "coverage_diagram": render_coverage(root),
+                "results_diagram": render_results(root),
+                "registered_identity_count": len(QUERIES) * len(HORIZONS),
+                "registered_block_count": len(SEEDS),
+                "registered_horizons": list(HORIZONS),
+                "registered_queries": list(QUERIES),
+                "evidence_report": evidence_report,
+                "job_native": job_native,
+                "job_bounded": job_bounded,
+                "join_matrix": join_matrix,
+            },
         )
 
     @app.get("/research/paper")

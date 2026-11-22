@@ -20,6 +20,44 @@
     <div><b>Decision</b><span>Promote or reject</span></div>
   </div>
   <p>Repeated read-only shadow comparisons check result counts and hashes, measured effect, and projected benefit against search cost. The candidate predictor is heuristic, not a trained model. Policies expire and can be rolled back.</p>
+  <h2>Experiment architecture</h2>
+  <div class="experiment-flow" aria-label="Final low-overhead experiment architecture">
+    <article>
+      <span class="node-index">1</span>
+      <b>Protocol</b>
+      <small>3 queries x 2 horizons x 3 seeds</small>
+    </article>
+    <span class="flow-arrow" aria-hidden="true"></span>
+    <article>
+      <span class="node-index">2</span>
+      <b>Preflight</b>
+      <small>Endpoints, indexes, settings, result references</small>
+    </article>
+    <span class="flow-arrow" aria-hidden="true"></span>
+    <article>
+      <span class="node-index">3</span>
+      <b>Opportunity</b>
+      <small>5-second deadline; ranked challenger</small>
+    </article>
+    <span class="flow-arrow" aria-hidden="true"></span>
+    <article>
+      <span class="node-index">4</span>
+      <b>Persistent worker</b>
+      <small>Read-only primary, tagged cleanup, fsync journal</small>
+    </article>
+    <span class="flow-arrow" aria-hidden="true"></span>
+    <article>
+      <span class="node-index">5</span>
+      <b>Offline analysis</b>
+      <small>Source checks, coverage, cost, correctness</small>
+    </article>
+  </div>
+  <div class="diagram-constants" aria-label="Experiment limits">
+    <span><b>Opportunity</b> 5,000 ms</span>
+    <span><b>Statement</b> 3,000 ms</span>
+    <span><b>Evaluation</b> 120,000 ms</span>
+    <span><b>Horizons</b> H20 / H100</span>
+  </div>
   <aside class="research-note"><strong>Scope matters.</strong> The background controller is opt-in and its telemetry-to-query matching has a known limitation. The shop's <a href="/optimize">optimize page</a> is a shadow-only demonstration; its verdict is not a research promotion.</aside>
   <p class="source-note">Source: <code>docs/architecture.md</code> and <code>adaptivedb/orchestrator.py</code>.</p>
 </section>

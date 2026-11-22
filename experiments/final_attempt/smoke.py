@@ -6,11 +6,10 @@ from pathlib import Path
 
 from experiments.challenger.journal import Journal
 from experiments.challenger.worker import CANDIDATES
-
-from . import preflight as preflight_module
-from .evaluation import schedule
-from .protocol import HORIZONS, QUERIES, SEEDS, source_hashes
-from .supervisor import run_worker
+from experiments.final_attempt import preflight as preflight_module
+from experiments.final_attempt.evaluation import schedule
+from experiments.final_attempt.protocol import HORIZONS, QUERIES, SEEDS, source_hashes
+from experiments.final_attempt.supervisor import run_worker
 
 UNPROMOTED = {"nonpositive_net", "nonpositive_full_cost", "no_distinct_plan"}
 SMOKE_HORIZON = HORIZONS[0]

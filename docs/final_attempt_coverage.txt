@@ -1,0 +1,21 @@
+================================================================
+  FINAL LOW-OVERHEAD EXPERIMENT - BLOCK COVERAGE
+================================================================
+
+  Protocol: 3 blocks x 6 identities
+  Seeds: 52, 53, 54
+
+
+  Registered identities:
+  - join_selective  H20
+  - join_selective  H100
+  - join_broad      H20
+  - join_broad      H100
+  - join_range      H20
+  - join_range      H100
+
+  Coverage: UNAVAILABLE
+  Pass --root to an existing final-attempt evidence root.
+  No block-complete or zero-censor claim may be inferred.
+
+================================================================

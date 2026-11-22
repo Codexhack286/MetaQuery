@@ -5,6 +5,187 @@
   <p class="eyebrow">Research / Evidence</p>
   <h1>Performance needs context</h1>
   <p class="lead">A faster candidate is useful evidence, but discovering and validating it also costs time. These figures describe one bounded official JOB replay—not a general optimizer comparison.</p>
+
+  <h2>Uniqueness, novelty, and proof of concept</h2>
+  <div class="novelty-grid">
+    <article>
+      <span class="novelty-index">1</span>
+      <b>Full-cost decision framing</b>
+      <p>MetaQuery treats query adaptation as an economic decision: gate cost, search cost, shadow validation, recurrence horizon, and correctness are considered together rather than reporting a candidate’s one-shot speedup alone.</p>
+    </article>
+    <article>
+      <span class="novelty-index">2</span>
+      <b>Shadow-first safety boundary</b>
+      <p>The system validates exact result rows and hashes, stable native baselines, plan divergence, and transaction-local settings before a policy can be considered. The shop demo remains display-only and cannot persist policy or write to primary data.</p>
+    </article>
+    <article>
+      <span class="novelty-index">3</span>
+      <b>Cost-aware search evidence</b>
+      <p>The project preserves rejected searches, failed validations, overhead, and uncensored timeout evidence. This makes unsuccessful optimization visible instead of hiding it behind the fastest successful candidate.</p>
+    </article>
+    <article>
+      <span class="novelty-index">4</span>
+      <b>Reproducible workload controls</b>
+      <p>Join crossover, scan selectivity, official JOB, AdaptiveShop, validation-budget, and learned-admission studies use fixtures, source manifests, seeds, journals, and offline analyzers to expose replication and accounting limits.</p>
+    </article>
+  </div>
+
+  <div class="claim-table">
+    <div class="claim-row claim-established">
+      <b>Established by this proof of concept</b>
+      <p>PostgreSQL planner estimates can miss faster distinct plans in repeated selective-join controls. Cost-constant and parallel plan changes can improve gross scan latency. Correctness can be checked repeatedly on shadow databases. Failed and expensive searches can dominate apparent end-to-end benefit.</p>
+    </div>
+    <div class="claim-row claim-supported">
+      <b>Supported, with limited scope</b>
+      <p>The controller framework can gate, select, validate, reject, promote, and record an exact-query policy. The bounded official JOB replay provides a credible negative whole-block measurement of first-round adaptation cost. T1/T5-style candidate wins are not realized policy gains.</p>
+    </div>
+    <div class="claim-row claim-open">
+      <b>Not yet established</b>
+      <p>No broad realized workload speedup, no trained-model superiority, no verified long-horizon deployment benefit, and no independent three-block final-attempt win is currently proven. The project is a measurement and control prototype, not a production optimizer.</p>
+    </div>
+  </div>
+
+  <h2>Evidence overview</h2>
+  <div class="evidence-scoreboard">
+    <article>
+      <span class="evidence-status verified">Verified replay</span>
+      <b>113 / 113</b>
+      <p>Official JOB identities attempted in the bounded first-round replay.</p>
+    </article>
+    <article>
+      <span class="evidence-status negative">No promotion</span>
+      <b>0 policies</b>
+      <p>Promoted by the completed frozen H20 JOB replay.</p>
+    </article>
+    <article>
+      <span class="evidence-status candidate">Candidate signal</span>
+      <b>34 / 105</b>
+      <p>Selected validations exceeded 5% measured speedup; they were not deployments.</p>
+    </article>
+    <article>
+      <span class="evidence-status negative">Negative full-cost study</span>
+      <b>62,500</b>
+      <p>Fresh executions across five complete A+B replay blocks; zero accepted configurations.</p>
+    </article>
+  </div>
+
+  <h2>Completed evidence by study</h2>
+  <div class="study-timeline">
+    <article class="study-card">
+      <header>
+        <div><span class="study-number">01</span><b>Official JOB native diagnostic</b></div>
+        <span class="evidence-status completed">Completed</span>
+      </header>
+      {% if job_native %}
+      <div class="metric-strip">
+        <div><strong>{{ job_native.outcomes.ok }}</strong><span>queries completed</span></div>
+        <div><strong>{{ job_native.outcomes.statement_timeout }}</strong><span>statement timeout</span></div>
+        <div><strong>{{ "%.2f"|format(job_native.successful_latency_ms.median) }} ms</strong><span>median successful latency</span></div>
+        <div><strong>{{ "%.2f"|format(job_native.successful_latency_ms.p95_nearest_rank) }} ms</strong><span>P95 successful latency</span></div>
+      </div>
+      {% endif %}
+      <p>112 of 113 queries completed once. Query <strong>26c</strong> hit the 30-second timeout and remains a failure, not a measured 30-second result. The successful P95 is 7,235.28 ms and excludes the timeout.</p>
+      <p class="study-caveat">One pass: uncontrolled warming, one observation per query, no candidate comparison, and no correctness-equivalence claim across plans.</p>
+    </article>
+
+    <article class="study-card">
+      <header>
+        <div><span class="study-number">02</span><b>Frozen-controller JOB replay</b></div>
+        <span class="evidence-status negative">0 promotions</span>
+      </header>
+      {% if job_bounded %}
+      <div class="metric-strip">
+        <div><strong>{{ job_bounded.query_count }}</strong><span>JOB identities</span></div>
+        <div><strong>{{ job_bounded.outcomes.rejected }}</strong><span>rejected after search</span></div>
+        <div><strong>{{ job_bounded.outcomes.gate_skip }}</strong><span>gate skipped</span></div>
+        <div><strong>652.6 s</strong><span>admission cost</span></div>
+      </div>
+      {% endif %}
+      <p>One complete block reported 74 gate skips, 3 heuristic skips, 35 rejected searches, 1 admission timeout, and no promoted policy. Paid admission plus search time was <strong>4,383.5 seconds</strong>; held-out evaluation cost was zero because no policy was promoted.</p>
+      <p>Across 105 selected validation results, 69 were positive and 34 exceeded 5%, but these are in-sample candidate observations rather than 34 policies or 34 realized gains.</p>
+    </article>
+
+    <article class="study-card">
+      <header>
+        <div><span class="study-number">03</span><b>A+B full-cost replay</b></div>
+        <span class="evidence-status negative">Negative result</span>
+      </header>
+      <div class="metric-strip">
+        <div><strong>62,500</strong><span>fresh executions</span></div>
+        <div><strong>5</strong><span>complete process blocks</span></div>
+        <div><strong>150</strong><span>confirmation pairs</span></div>
+        <div><strong>0</strong><span>accepted configurations</span></div>
+      </div>
+      <p>Native, static-fixed3, fixed3, fixed10, and budgeted searches were replayed across scan and join fixtures. At the H=500 equal-query reference, additional mean workload time versus native was:</p>
+      <div class="comparison-bars">
+        <div><span>static-fixed3</span><b>+4,484 ms</b><i style="--bar:28%"></i></div>
+        <div><span>fixed3</span><b>+9,173 ms</b><i style="--bar:58%"></i></div>
+        <div><span>budgeted</span><b>+10,164 ms</b><i style="--bar:64%"></i></div>
+        <div><span>fixed10</span><b>+10,888 ms</b><i style="--bar:69%"></i></div>
+      </div>
+      <p class="study-caveat">The equal-query mixture lost to native at every declared horizon. Budgeted search was exploratory, not a successful sequential algorithm.</p>
+    </article>
+
+    <article class="study-card">
+      <header>
+        <div><span class="study-number">04</span><b>Plan D learned-admission feasibility</b></div>
+        <span class="evidence-status negative">No profitable action</span>
+      </header>
+      <div class="metric-strip">
+        <div><strong>11</strong><span>complete ordered queries</span></div>
+        <div><strong>11,000</strong><span>correct fresh executions</span></div>
+        <div><strong>H=100</strong><span>evaluated horizon</span></div>
+        <div><strong>0</strong><span>profitable accepted groups</span></div>
+      </div>
+      <p>The ordered v2 pilot evaluated admission and search under the feasibility protocol. It is a negative/diagnostic study: no model or action should be interpreted as a deployed learned optimizer.</p>
+    </article>
+
+    <article class="study-card">
+      <header>
+        <div><span class="study-number">05</span><b>Join-crossover controls</b></div>
+        <span class="evidence-status candidate">Repeated candidate phenomenon</span>
+      </header>
+      <div class="metric-strip">
+        <div><strong>20/20</strong><span>latest swept cells with nested wins</span></div>
+        <div><strong>5 trials</strong><span>large sweeps</span></div>
+        <div><strong>1.3–9.4x</strong><span>observed speedup range</span></div>
+        <div><strong>1 promotion</strong><span>family in historical full-arm runs</span></div>
+      </div>
+      <p>Nested-loop plans were repeatedly faster in selective regimes and had matching correctness while planner estimates were higher. Broad joins remained a guard against promotion. This establishes candidate-level false negatives, not broad workload superiority.</p>
+      {% if join_matrix %}
+      <p>Latest matrix native total: <strong>{{ "%.3f"|format(join_matrix.native.total_query_time_ms) }} ms</strong>; heuristic end-to-end: <strong>{{ "%.3f"|format(join_matrix.heuristic_adaptive.end_to_end_time_ms) }}</strong>; net: <strong>{{ "%.1f"|format(join_matrix.heuristic_adaptive.net_speedup * 100) }}%</strong>; promotions: <strong>{{ join_matrix.heuristic_adaptive.promotions }}</strong>.</p>
+      {% endif %}
+    </article>
+
+    <article class="study-card">
+      <header>
+        <div><span class="study-number">06</span><b>Replicated scan sweeps</b></div>
+        <span class="evidence-status candidate">Scale-dependent gross gains</span>
+      </header>
+      <div class="metric-strip">
+        <div><strong>6.423 ms</strong><span>scan_common worker-4 median saving</span></div>
+        <div><strong>6.430 ms</strong><span>scan_common worker-8 median saving</span></div>
+        <div><strong>22.101 ms</strong><span>scan_medium setup/worker-4 median saving</span></div>
+        <div><strong>50 trials</strong><span>per arm/query in review</span></div>
+      </div>
+      <p>At 1M rows, worker/setup arms showed repeatable gross savings with correctness and plan divergence. The same study did not establish controller profitability: the arm/net field and robust-winner logic are not a complete search-cost result.</p>
+    </article>
+
+    <article class="study-card">
+      <header>
+        <div><span class="study-number">07</span><b>AdaptiveShop application</b></div>
+        <span class="evidence-status completed">Application evidence</span>
+      </header>
+      <div class="metric-strip">
+        <div><strong>11 tables</strong><span>normalized shop schema</span></div>
+        <div><strong>6 queries</strong><span>analytics templates</span></div>
+        <div><strong>all correct</strong><span>five-trial candidate sweep</span></div>
+        <div><strong>0 promotions</strong><span>in current sweep</span></div>
+      </div>
+      <p>The five-trial shop sweep verified every candidate result against native row counts and hashes. Hash-join candidate observations included <strong>customer_spending</strong> (0.324 vs 0.369 ms) and <strong>inventory_turnover</strong> (0.655 vs 0.780 ms). These were candidate measurements, not deployments.</p>
+    </article>
+  </div>
+
   <h2>A candidate improvement, before costs</h2>
   <p>For query <strong>15c</strong>, a correct candidate measured <strong>44.5% faster</strong> than its shadow validation baseline of approximately 1.02 seconds. This was an in-sample candidate observation, not a deployed or held-out policy.</p>
   <div class="bar-chart" role="img" aria-label="Illustrative 15c comparison: approximately 9.0 seconds of gross saving across 20 executions versus 31.0 seconds of internal search cost">
@@ -23,6 +204,55 @@
     <tr><td>Rejected</td><td>35</td></tr><tr><td>Admission timeout</td><td>1</td></tr>
   </tbody></table></div>
   <p>Across 105 selected validation results, 34 exceeded 5% measured speedup. These are candidate results, not 34 distinct queries or deployed policies. Total admission and search wall costs were 652.6 s and 3,731.0 s; no held-out evaluation was performed because no policy was promoted.</p>
+  <h2>Final-attempt coverage</h2>
+  <p>The {{ registered_block_count }} registered blocks cover {{ registered_identity_count }} query/horizon identities. Coverage and results are shown only when a complete evidence root passes the offline analyzer.</p>
+  <div class="coverage-grid" aria-label="Final low-overhead experiment coverage">
+    {% for query in registered_queries %}
+      {% for horizon in registered_horizons %}
+      <article class="coverage-cell">
+        <b>{{ query }}</b>
+        <span>H{{ horizon }}</span>
+        <strong>{% if evidence_report and evidence_report.status == 'complete' %}VERIFIED{% else %}NOT VERIFIED{% endif %}</strong>
+      </article>
+      {% endfor %}
+    {% endfor %}
+  </div>
+  {% if evidence_report and evidence_report.status == 'complete' %}
+  <div class="evidence-grid">
+    <div><strong>{{ evidence_report.results | length }}</strong><span>verified identities</span></div>
+    <div><strong>{{ evidence_report.blocks | length }}</strong><span>verified blocks</span></div>
+    <div><strong>{{ evidence_report.censored | length }}</strong><span>censored entries</span></div>
+  </div>
+  {% else %}
+  <aside class="research-note">
+    <strong>No registered three-block claim.</strong>
+    Set <code>FINAL_ATTEMPT_ROOT</code> only to an analyzer-valid evidence root.
+  </aside>
+  {% endif %}
+  <h2>Final-attempt results</h2>
+  {% if evidence_report and evidence_report.status == 'complete' %}
+  <div class="results-grid">
+    {% for row in evidence_report.results %}
+    <article>
+      <b>{{ row.query_id }}</b>
+      <span>H{{ row.horizon }} / {{ row.blocks }} blocks</span>
+      <div class="result-bars">
+        <span>Gross</span>
+        <strong>{{ "%.1f"|format(row.gross_saving_ms) }} ms</strong>
+      </div>
+      <div class="result-bars">
+        <span>Deployment net</span>
+        <strong>{{ "%.1f"|format(row.net_deployment_ms) }} ms</strong>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="unavailable-result" role="status">
+    <strong>Results unavailable</strong>
+    <span>No verified gross/net values are being displayed.</span>
+  </div>
+  {% endif %}
   <aside class="research-note"><strong>Limitations.</strong> One block, synthetic query frequency, first search round, and a cold-cache admission start. The timeout prevents a whole-workload projection. These observations do not establish realized profitability, learned-model benefit, or superiority over other systems.</aside>
   <p><a href="/research/paper">Read the proof-of-concept paper draft →</a></p>
   <p class="source-note">Sources: <code>docs/job-proof-of-concept-paper.md</code>, <code>docs/experiments.md</code>, and <code>docs/research_log.md</code>. Raw benchmark artifacts are local and gitignored.</p>
