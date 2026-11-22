@@ -166,6 +166,9 @@ def create_app() -> FastAPI:
         evidence_root = os.getenv("FINAL_ATTEMPT_ROOT")
         root = Path(evidence_root) if evidence_root else None
         job_native = _load_evidence_json(
+            "experiments/results/job-official/native-pilot-2026-11-22-r1/"
+            "diagnostic-summary.json"
+        ) or _load_evidence_json(
             "experiments/results/job-official/native-pilot-2026-11-21/"
             "diagnostic-summary.json"
         )

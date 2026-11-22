@@ -21,6 +21,18 @@ No trained ML benefit, realized official JOB improvement or broad
 native-PostgreSQL defeat is established. The authoritative detailed chronology
 remains [research_log.md](research_log.md).
 
+### Fresh million-scale native diagnostic (2026-11-22)
+
+A second native-only pass ran all 113 published JOB identities against the
+isolated primary database. It completed 112 queries and timed out `26c` at
+30 seconds. Across successful queries only, median client query/fetch latency
+was 323.33 ms, P95 was 7.575 s, and maximum was 16.221 s. The successful
+query/fetch total was 179.377 s and the complete block elapsed 272.959 s.
+This is a large-workload feasibility run, not an optimizer comparison:
+it establishes no candidate saving, policy promotion, correctness equivalence,
+or full-cost profitability. The raw result and summary are preserved under
+`experiments/results/job-official/native-pilot-2026-11-22-r1/`.
+
 ## Benchmark status
 
 ### Bounded frozen-controller JOB replay (2026-11-21)

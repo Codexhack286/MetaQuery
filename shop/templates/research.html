@@ -84,7 +84,7 @@
         <div><strong>{{ "%.2f"|format(job_native.successful_latency_ms.p95_nearest_rank) }} ms</strong><span>P95 successful latency</span></div>
       </div>
       {% endif %}
-      <p>112 of 113 queries completed once. Query <strong>26c</strong> hit the 30-second timeout and remains a failure, not a measured 30-second result. The successful P95 is 7,235.28 ms and excludes the timeout.</p>
+      <p>The fresh 2026-11-22 run completed 112 of 113 official JOB queries once. Query <strong>26c</strong> hit the 30-second timeout and remains a failure, not a measured 30-second result. The successful median was <strong>323.33 ms</strong>, P95 was <strong>7.575 s</strong>, and the block elapsed <strong>272.96 s</strong>.</p>
       <p class="study-caveat">One pass: uncontrolled warming, one observation per query, no candidate comparison, and no correctness-equivalence claim across plans.</p>
     </article>
 
