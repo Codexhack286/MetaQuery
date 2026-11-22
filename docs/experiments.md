@@ -63,6 +63,30 @@ median because all native trials timed out; candidate successes there cannot
 be attributed a native saving. Hash-only and nested-only had incomplete or
 negative evidence in the subset.
 
+The complete all-30-query r3 sweep expanded the candidate evidence: 210 arm
+evaluations, 192 correctness-verified arms, and 64 positive correct arm/query
+pairs across 14 queries. Native trials had at least one timeout for `11`, `12`,
+and `22`. Correct-positive counts by candidate family were:
+
+| Candidate | Correct arms | Positive correct queries | Median positive saving |
+|---|---:|---:|---:|
+| hash-only | 27 | 13 | 5856.889 ms |
+| merge-only | 28 | 8 | 5456.565 ms |
+| nested-only | 26 | 8 | 3785.104 ms |
+| index-only | 28 | 9 | 4487.323 ms |
+| seq-only | 27 | 9 | 4487.885 ms |
+| work_mem 256 MB | 28 | 8 | 5663.565 ms |
+| random_page_cost 1.1 | 28 | 9 | 4432.242 ms |
+
+The largest single arm/query observation was `22 + hash-only`, with median
+native 20.092 s and median candidate 0.970 s, a 19.122 s paired saving. This
+result is candidate-only: the sweep used three repetitions per arm, not
+process replication, and did not run held-out confirmation or charge complete
+search/validation cost. Raw output is
+`experiments/results/job-complex/candidate-sweep-2026-11-22-r3.json`;
+aggregate output is
+`experiments/results/job-complex/candidate-sweep-2026-11-22-r3-analysis.json`.
+
 ### Bounded frozen-controller JOB replay (2026-11-22)
 
 A new complete replay ran the unchanged H20 first-round production controller

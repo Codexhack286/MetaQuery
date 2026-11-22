@@ -74,24 +74,30 @@
     <article class="study-card">
       <header>
         <div><span class="study-number">JC</span><b>JOB-Complex candidate pilot</b></div>
-        <span class="evidence-status candidate">Candidate only</span>
+        <span class="evidence-status candidate">Full candidate sweep</span>
       </header>
+      {% if job_complex_full %}
       <div class="metric-strip">
-        <div><strong>28 / 30</strong><span>native queries completed</span></div>
-        <div><strong>2</strong><span>native 30-second timeouts</span></div>
-        <div><strong>14.785 ms</strong><span>query 23 native median</span></div>
-        <div><strong>1.426 ms</strong><span>query 23 cost-constant median</span></div>
+        <div><strong>30</strong><span>JOB-Complex queries</span></div>
+        <div><strong>210</strong><span>candidate arm evaluations</span></div>
+        <div><strong>192</strong><span>correctness-verified arms</span></div>
+        <div><strong>64</strong><span>positive correct arm/query pairs</span></div>
       </div>
-      <p>The public JOB-Complex benchmark is likely the strongest next-fit workload: native PostgreSQL timed out `5` and `12`, and a bounded 3-query candidate pilot found large correctness-verified gross savings on `23`.</p>
+      {% endif %}
+      <p>The complete 30-query pilot covered seven arms with three repetitions each. Native/candidate result rows and hashes verified 192 of 210 arms. Sixty-four correct positive arm/query pairs appeared across 14 of 30 queries.</p>
       <div class="comparison-bars">
-        <div><span>native q23</span><b>14.785 ms</b><i style="--bar:100%"></i></div>
-        <div><span>merge-only</span><b>9.434 ms</b><i style="--bar:64%"></i></div>
-        <div><span>index-only</span><b>2.074 ms</b><i style="--bar:14%"></i></div>
-        <div><span>seq-only</span><b>1.514 ms</b><i style="--bar:10%"></i></div>
-        <div><span>256 MB work_mem</span><b>1.453 ms</b><i style="--bar:10%"></i></div>
-        <div><span>low random_page_cost</span><b>1.426 ms</b><i style="--bar:10%"></i></div>
+        <div><span>hash-only</span><b>13 positive queries</b><i style="--bar:100%"></i></div>
+        <div><span>merge-only</span><b>8 positive queries</b><i style="--bar:62%"></i></div>
+        <div><span>nested-only</span><b>8 positive queries</b><i style="--bar:62%"></i></div>
+        <div><span>index-only</span><b>9 positive queries</b><i style="--bar:69%"></i></div>
+        <div><span>seq-only</span><b>9 positive queries</b><i style="--bar:69%"></i></div>
+        <div><span>256 MB work_mem</span><b>8 positive queries</b><i style="--bar:62%"></i></div>
+        <div><span>low random_page_cost</span><b>9 positive queries</b><i style="--bar:69%"></i></div>
       </div>
-      <p class="study-caveat">Candidate-level evidence only: 3 queries, 7 arms, 3 repetitions. No held-out promotion, no complete search-cost accounting, and no whole-workload claim.</p>
+      {% if job_complex_full %}
+      <p>Native trials timed out on at least one repetition for <strong>q11, q12, and q22</strong>. The strongest single correctness-verified observation was <strong>q22 + hash-only</strong>, with a median paired saving of <strong>19.122 s</strong>, though one-query candidate results remain unreplicated across processes.</p>
+      {% endif %}
+      <p class="study-caveat">Candidate-level evidence only: three repetitions, no held-out promotion, no complete search-cost accounting, and no whole-workload claim.</p>
     </article>
 
     <article class="study-card">

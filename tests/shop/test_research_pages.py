@@ -58,7 +58,9 @@ def test_research_page_contains_detailed_evidence_studies():
     assert response.status_code == 200
     for text in (
         "JOB-Complex candidate pilot",
-        "14.785 ms",
+        "210",
+        "192",
+        "64",
         "Latest official-JOB controller replay",
         "4,676.031 seconds",
         "324",

@@ -37,6 +37,17 @@ This is a 3-query candidate pilot, not a promotion or whole-workload result.
 It identifies JOB-Complex as a promising next benchmark for a frozen,
 held-out candidate/profitability protocol.
 
+The complete r3 candidate sweep then covered all 30 queries and seven arms
+with three repetitions. It produced 210 arm evaluations and 192
+correctness-verified arms. Sixty-four correct positive arm/query pairs occurred
+across 14 queries. Native trials had at least one timeout for queries `11`,
+`12`, and `22`.
+
+Hash-only had the largest positive-query count (13). The strongest single
+observation was `22 + hash-only`: native median 20.092 s, candidate median
+0.970 s, paired saving 19.122 s. This is candidate-only evidence without
+process replication, held-out confirmation, or complete search-cost accounting.
+
 ## 2026-11-08: Wrap-up benchmark pass
 
 The repository was cleaned without changing the AdaptiveShop schema or ER
