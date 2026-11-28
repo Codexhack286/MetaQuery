@@ -1,0 +1,26 @@
+[
+  {
+    "query_id": "smoke_constant",
+    "method": "native",
+    "latencies_ms": [
+      0.006,
+      0.005,
+      0.006,
+      0.007,
+      0.012
+    ],
+    "avg_ms": 0.007200000000000001
+  },
+  {
+    "query_id": "smoke_join",
+    "method": "native",
+    "latencies_ms": [
+      0.028,
+      0.018,
+      0.018,
+      0.016,
+      0.035
+    ],
+    "avg_ms": 0.023
+  }
+]

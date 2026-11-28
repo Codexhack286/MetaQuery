@@ -1,0 +1,3962 @@
+[
+  {
+    "query_id": "scan_rare",
+    "process_run": 1,
+    "trials": 5,
+    "seed": 42,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "2fe945af4a0b2d73",
+    "baseline_rows": 1,
+    "baseline_result_hash": "a83324fb47fb1f6261c6334efb0dd5022fdc86215cf1caeff43701af99ac90f2",
+    "native_median_latency_ms": 0.093,
+    "native_latencies_ms": [
+      0.102,
+      0.091,
+      0.095,
+      0.084,
+      0.093
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.093,
+        "latencies_ms": [
+          0.102,
+          0.091,
+          0.095,
+          0.084,
+          0.093
+        ],
+        "validation_overhead_ms": 1.3153999971109442,
+        "explain_ms": 0.40410000292467885,
+        "analyze_call_ms": 0.5144999995536637,
+        "fetch_ms": 0.40839999928721227,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.3153999971109442,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.114,
+        "latencies_ms": [
+          0.158,
+          0.089,
+          0.114,
+          0.099,
+          0.144
+        ],
+        "validation_overhead_ms": 1.735900001222035,
+        "explain_ms": 0.4810999998881016,
+        "analyze_call_ms": 0.662200000078883,
+        "fetch_ms": 0.50560000090627,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -2.155900001222035,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.113,
+        "latencies_ms": [
+          0.169,
+          0.098,
+          0.152,
+          0.092,
+          0.113
+        ],
+        "validation_overhead_ms": 1.5660000026400667,
+        "explain_ms": 0.4474000015761703,
+        "analyze_call_ms": 0.5670999998983461,
+        "fetch_ms": 0.5515000011655502,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.9660000026400668,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.1,
+        "latencies_ms": [
+          0.1,
+          0.09,
+          0.1,
+          0.099,
+          0.142
+        ],
+        "validation_overhead_ms": 1.4865000011923257,
+        "explain_ms": 0.44189999971422367,
+        "analyze_call_ms": 0.569200001336867,
+        "fetch_ms": 0.4989000008208677,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.6265000011923259,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.092,
+        "latencies_ms": [
+          0.091,
+          0.092,
+          0.096,
+          0.088,
+          0.15
+        ],
+        "validation_overhead_ms": 1.279100000829203,
+        "explain_ms": 0.3756000005523674,
+        "analyze_call_ms": 0.5292999994708225,
+        "fetch_ms": 0.4269999990356155,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.259100000829203,
+        "break_even_repetitions": 1280,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.103,
+        "latencies_ms": [
+          0.103,
+          0.207,
+          0.273,
+          0.097,
+          0.097
+        ],
+        "validation_overhead_ms": 1.4123000000836328,
+        "explain_ms": 0.42860000030486844,
+        "analyze_call_ms": 0.558299998374423,
+        "fetch_ms": 0.43250000089756213,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.6123000000836327,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.121,
+        "latencies_ms": [
+          0.113,
+          0.146,
+          0.121,
+          0.134,
+          0.117
+        ],
+        "validation_overhead_ms": 1.5641000027244445,
+        "explain_ms": 0.4698000011558179,
+        "analyze_call_ms": 0.6068999973649625,
+        "fetch_ms": 0.48740000056568533,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -2.1241000027244445,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.155,
+        "latencies_ms": [
+          0.218,
+          0.103,
+          0.113,
+          0.155,
+          0.18
+        ],
+        "validation_overhead_ms": 1.816200001485413,
+        "explain_ms": 0.5515999982890207,
+        "analyze_call_ms": 0.7623999990755692,
+        "fetch_ms": 0.4867000025114976,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -3.056200001485413,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.098,
+        "latencies_ms": [
+          31.93,
+          0.097,
+          0.088,
+          0.098,
+          0.114
+        ],
+        "validation_overhead_ms": 1.5416999995068181,
+        "explain_ms": 0.4377000004751608,
+        "analyze_call_ms": 0.5633000000671018,
+        "fetch_ms": 0.47369999811053276,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.6416999995068182,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.108,
+        "latencies_ms": [
+          0.19,
+          0.108,
+          0.158,
+          0.105,
+          0.1
+        ],
+        "validation_overhead_ms": 1.3704999946639873,
+        "explain_ms": 0.4131999994569924,
+        "analyze_call_ms": 0.5617999995592982,
+        "fetch_ms": 0.42239999675075524,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.6704999946639874,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.093,
+        "latencies_ms": [
+          0.135,
+          0.1,
+          0.085,
+          0.093,
+          0.089
+        ],
+        "validation_overhead_ms": 1.2587999990500975,
+        "explain_ms": 0.3843000013148412,
+        "analyze_call_ms": 0.5006999999750406,
+        "fetch_ms": 0.3901999989466276,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.2587999990500975,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.105,
+        "latencies_ms": [
+          0.083,
+          0.119,
+          0.1,
+          0.105,
+          0.11
+        ],
+        "validation_overhead_ms": 1.5421000025526155,
+        "explain_ms": 0.43110000115120783,
+        "analyze_call_ms": 0.5937999994785059,
+        "fetch_ms": 0.5310999986249954,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.7821000025526155,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.123,
+        "latencies_ms": [
+          0.123,
+          0.118,
+          0.126,
+          0.169,
+          0.102
+        ],
+        "validation_overhead_ms": 1.4761000020371284,
+        "explain_ms": 0.43739999819081277,
+        "analyze_call_ms": 0.6266000018513296,
+        "fetch_ms": 0.4833999992115423,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -2.0761000020371285,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.102,
+        "latencies_ms": [
+          0.184,
+          0.103,
+          0.09,
+          0.101,
+          0.102
+        ],
+        "validation_overhead_ms": 1.4456000026257243,
+        "explain_ms": 0.4363000007288065,
+        "analyze_call_ms": 0.5683000017597806,
+        "fetch_ms": 0.4347000030975323,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.6256000026257242,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "d6f9c2fecbab2366",
+        "plan_hashes": [
+          "d6f9c2fecbab2366"
+        ],
+        "estimated_cost": 648.26,
+        "median_latency_ms": 0.171,
+        "latencies_ms": [
+          0.234,
+          0.183,
+          0.141,
+          0.156,
+          0.171
+        ],
+        "validation_overhead_ms": 1.7489999954705127,
+        "explain_ms": 0.43340000047464855,
+        "analyze_call_ms": 0.7526000008510891,
+        "fetch_ms": 0.5392999992182013,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": true,
+        "net_benefit_ms": -3.308999995470513,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  },
+  {
+    "query_id": "scan_medium",
+    "process_run": 1,
+    "trials": 5,
+    "seed": 42,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "780265c7641e0e82",
+    "baseline_rows": 1,
+    "baseline_result_hash": "dad98405853109baf801ad51468028f8f9a8a885dfa26c7de461b22dd84001fd",
+    "native_median_latency_ms": 6.068,
+    "native_latencies_ms": [
+      5.775,
+      5.655,
+      6.068,
+      6.494,
+      6.839
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 6.068,
+        "latencies_ms": [
+          5.775,
+          5.655,
+          6.068,
+          6.494,
+          6.839
+        ],
+        "validation_overhead_ms": 13.128400001733098,
+        "explain_ms": 0.553300000319723,
+        "analyze_call_ms": 6.970700000238139,
+        "fetch_ms": 5.546600001252955,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -13.128400001733098,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.869,
+        "latencies_ms": [
+          5.741,
+          5.892,
+          5.444,
+          6.192,
+          5.869
+        ],
+        "validation_overhead_ms": 12.632699999812758,
+        "explain_ms": 0.5426999996416271,
+        "analyze_call_ms": 6.581400000868598,
+        "fetch_ms": 5.805900000268593,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -8.65269999981276,
+        "break_even_repetitions": 64,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.841,
+        "latencies_ms": [
+          6.405,
+          6.287,
+          5.549,
+          5.841,
+          5.594
+        ],
+        "validation_overhead_ms": 12.5886999994691,
+        "explain_ms": 0.5036000002291985,
+        "analyze_call_ms": 6.651499999861699,
+        "fetch_ms": 5.684899999323534,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -8.048699999469111,
+        "break_even_repetitions": 56,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.736,
+        "latencies_ms": [
+          5.952,
+          5.462,
+          5.796,
+          5.7,
+          5.736
+        ],
+        "validation_overhead_ms": 12.546799996925984,
+        "explain_ms": 0.5138000014994759,
+        "analyze_call_ms": 6.537699999171309,
+        "fetch_ms": 5.448399999295361,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -5.906799996925987,
+        "break_even_repetitions": 38,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.842,
+        "latencies_ms": [
+          5.9,
+          5.914,
+          5.842,
+          5.655,
+          5.839
+        ],
+        "validation_overhead_ms": 12.328599997999845,
+        "explain_ms": 0.5511999988812022,
+        "analyze_call_ms": 6.5467999993416015,
+        "fetch_ms": 5.278399999951944,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -7.8085999979998455,
+        "break_even_repetitions": 55,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.953,
+        "latencies_ms": [
+          5.953,
+          6.147,
+          5.337,
+          6.392,
+          5.554
+        ],
+        "validation_overhead_ms": 13.38709999981802,
+        "explain_ms": 0.5750999989686534,
+        "analyze_call_ms": 6.720000001223525,
+        "fetch_ms": 5.818699999508681,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -11.087099999818033,
+        "break_even_repetitions": 117,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 6.047,
+        "latencies_ms": [
+          6.176,
+          6.204,
+          6.047,
+          5.99,
+          5.495
+        ],
+        "validation_overhead_ms": 13.077600004180567,
+        "explain_ms": 0.5707000018446706,
+        "analyze_call_ms": 6.784000001061941,
+        "fetch_ms": 5.5085999993025325,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -12.65760000418057,
+        "break_even_repetitions": 623,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 6.126,
+        "latencies_ms": [
+          6.357,
+          6.126,
+          5.662,
+          5.213,
+          6.401
+        ],
+        "validation_overhead_ms": 13.550499996199505,
+        "explain_ms": 0.54430000091088,
+        "analyze_call_ms": 7.220600000437116,
+        "fetch_ms": 5.793800002720673,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -14.71049999619952,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 6.054,
+        "latencies_ms": [
+          502.245,
+          6.223,
+          5.812,
+          6.054,
+          5.297
+        ],
+        "validation_overhead_ms": 13.0167999996047,
+        "explain_ms": 0.5204999979468994,
+        "analyze_call_ms": 6.8998000024294015,
+        "fetch_ms": 6.192500000906875,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -12.736799999604713,
+        "break_even_repetitions": 930,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.867,
+        "latencies_ms": [
+          6.131,
+          5.848,
+          6.073,
+          5.578,
+          5.867
+        ],
+        "validation_overhead_ms": 12.488099993788637,
+        "explain_ms": 0.46939999811002053,
+        "analyze_call_ms": 6.6002000021399,
+        "fetch_ms": 5.606999999145046,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -8.468099993788645,
+        "break_even_repetitions": 63,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 6.092,
+        "latencies_ms": [
+          6.079,
+          7.18,
+          5.459,
+          6.681,
+          6.092
+        ],
+        "validation_overhead_ms": 13.259700001071906,
+        "explain_ms": 0.5025999998906627,
+        "analyze_call_ms": 7.143500002712244,
+        "fetch_ms": 5.5065000015019905,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -13.739700001071906,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.893,
+        "latencies_ms": [
+          6.715,
+          5.826,
+          5.893,
+          6.966,
+          5.55
+        ],
+        "validation_overhead_ms": 13.784099999611499,
+        "explain_ms": 0.5046000005677342,
+        "analyze_call_ms": 6.657099998847116,
+        "fetch_ms": 5.453800000395859,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -10.284099999611502,
+        "break_even_repetitions": 79,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.588,
+        "latencies_ms": [
+          5.617,
+          6.038,
+          5.588,
+          5.571,
+          5.455
+        ],
+        "validation_overhead_ms": 12.432200001057936,
+        "explain_ms": 0.48600000081933104,
+        "analyze_call_ms": 6.384199998137774,
+        "fetch_ms": 5.754199999500997,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -2.832200001057945,
+        "break_even_repetitions": 26,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.555,
+        "latencies_ms": [
+          6.025,
+          6.155,
+          5.459,
+          5.529,
+          5.555
+        ],
+        "validation_overhead_ms": 12.15260000390117,
+        "explain_ms": 0.5006999999750406,
+        "analyze_call_ms": 6.221600000571925,
+        "fetch_ms": 5.469000003358815,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.8926000039011726,
+        "break_even_repetitions": 24,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.827,
+        "latencies_ms": [
+          5.86,
+          5.827,
+          5.599,
+          6.315,
+          5.445
+        ],
+        "validation_overhead_ms": 12.627799998881528,
+        "explain_ms": 0.49930000022868626,
+        "analyze_call_ms": 6.475199999840697,
+        "fetch_ms": 5.7148000014422,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -7.807799998881535,
+        "break_even_repetitions": 53,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  },
+  {
+    "query_id": "scan_common",
+    "process_run": 1,
+    "trials": 5,
+    "seed": 42,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "6ef1f2b2ef477b8b",
+    "baseline_rows": 1,
+    "baseline_result_hash": "a6549ca437262f6216f130ce4c5ecf4fa05ebf19c00852b672ce1637d8f8209a",
+    "native_median_latency_ms": 17.511,
+    "native_latencies_ms": [
+      16.591,
+      17.786,
+      17.757,
+      17.511,
+      17.304
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.511,
+        "latencies_ms": [
+          16.591,
+          17.786,
+          17.757,
+          17.511,
+          17.304
+        ],
+        "validation_overhead_ms": 33.40470000330242,
+        "explain_ms": 0.7345999983954243,
+        "analyze_call_ms": 18.505200001527555,
+        "fetch_ms": 14.34499999959371,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -33.40470000330242,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.81,
+        "latencies_ms": [
+          16.568,
+          16.603,
+          17.111,
+          16.86,
+          16.81
+        ],
+        "validation_overhead_ms": 32.49800000048708,
+        "explain_ms": 0.6794000000809319,
+        "analyze_call_ms": 17.76120000067749,
+        "fetch_ms": 14.206299998477334,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -18.47800000048707,
+        "break_even_repetitions": 47,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.593,
+        "latencies_ms": [
+          16.993,
+          16.593,
+          16.543,
+          16.541,
+          16.668
+        ],
+        "validation_overhead_ms": 32.124499997735256,
+        "explain_ms": 0.5722000023524743,
+        "analyze_call_ms": 17.46650000131922,
+        "fetch_ms": 13.84419999885722,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -13.764499997735271,
+        "break_even_repetitions": 35,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.712,
+        "latencies_ms": [
+          16.662,
+          19.42,
+          17.038,
+          16.609,
+          16.712
+        ],
+        "validation_overhead_ms": 32.60729999965406,
+        "explain_ms": 0.5177999992156401,
+        "analyze_call_ms": 17.878300001029857,
+        "fetch_ms": 14.174599997204496,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -16.62729999965407,
+        "break_even_repetitions": 41,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 10.933,
+        "latencies_ms": [
+          10.937,
+          10.821,
+          10.973,
+          10.933,
+          10.747
+        ],
+        "validation_overhead_ms": 27.566000000661006,
+        "explain_ms": 0.5839000004925765,
+        "analyze_call_ms": 11.88209999963874,
+        "fetch_ms": 14.76590000311262,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 103.993999999339,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 10.826,
+        "latencies_ms": [
+          10.625,
+          10.916,
+          10.707,
+          10.868,
+          10.826
+        ],
+        "validation_overhead_ms": 26.738500000647036,
+        "explain_ms": 0.5497000020113774,
+        "analyze_call_ms": 11.713199997757329,
+        "fetch_ms": 14.388800002052449,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 106.96149999935295,
+        "break_even_repetitions": 4,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.826,
+        "latencies_ms": [
+          12.095,
+          10.637,
+          11.826,
+          11.791,
+          11.944
+        ],
+        "validation_overhead_ms": 27.786699996795505,
+        "explain_ms": 0.5693999992217869,
+        "analyze_call_ms": 12.976300000445917,
+        "fetch_ms": 14.500400000542868,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 85.91330000320447,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.27,
+        "latencies_ms": [
+          11.27,
+          13.035,
+          11.012,
+          11.906,
+          11.149
+        ],
+        "validation_overhead_ms": 27.988099998765392,
+        "explain_ms": 0.6223000018508174,
+        "analyze_call_ms": 12.316100001044106,
+        "fetch_ms": 15.045100000861567,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 96.8319000012346,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.955,
+        "latencies_ms": [
+          17.11,
+          16.955,
+          16.747,
+          16.825,
+          17.402
+        ],
+        "validation_overhead_ms": 32.29210000063176,
+        "explain_ms": 0.5693999992217869,
+        "analyze_call_ms": 17.835300001024734,
+        "fetch_ms": 14.07169999947655,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -21.172100000631744,
+        "break_even_repetitions": 59,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.249,
+        "latencies_ms": [
+          17.648,
+          22.648,
+          17.249,
+          16.787,
+          16.594
+        ],
+        "validation_overhead_ms": 32.92969999529305,
+        "explain_ms": 0.5061999981990084,
+        "analyze_call_ms": 18.125399998098146,
+        "fetch_ms": 14.34280000103172,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -27.68969999529304,
+        "break_even_repetitions": 126,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.871,
+        "latencies_ms": [
+          16.527,
+          19.886,
+          17.782,
+          16.65,
+          16.871
+        ],
+        "validation_overhead_ms": 32.10739999849466,
+        "explain_ms": 0.5243000014161225,
+        "analyze_call_ms": 17.708999999740627,
+        "fetch_ms": 14.161899998725858,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -19.307399998494645,
+        "break_even_repetitions": 51,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.592,
+        "latencies_ms": [
+          16.414,
+          16.525,
+          16.93,
+          16.749,
+          16.592
+        ],
+        "validation_overhead_ms": 32.00300000025891,
+        "explain_ms": 0.4724000027636066,
+        "analyze_call_ms": 17.5003000003926,
+        "fetch_ms": 13.93120000284398,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -13.623000000258898,
+        "break_even_repetitions": 35,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.131,
+        "latencies_ms": [
+          16.48,
+          16.689,
+          17.267,
+          17.499,
+          17.131
+        ],
+        "validation_overhead_ms": 33.12490000098478,
+        "explain_ms": 0.64820000261534,
+        "analyze_call_ms": 18.171700001403224,
+        "fetch_ms": 14.673100002255524,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -25.5249000009848,
+        "break_even_repetitions": 88,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.058,
+        "latencies_ms": [
+          16.7,
+          18.622,
+          22.49,
+          17.058,
+          16.654
+        ],
+        "validation_overhead_ms": 33.90700000090874,
+        "explain_ms": 0.5216999998083338,
+        "analyze_call_ms": 17.98840000265045,
+        "fetch_ms": 14.073800000915071,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -24.84700000090875,
+        "break_even_repetitions": 75,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.59,
+        "latencies_ms": [
+          16.615,
+          16.489,
+          17.401,
+          16.583,
+          16.59
+        ],
+        "validation_overhead_ms": 32.543599998462014,
+        "explain_ms": 0.4800000024260953,
+        "analyze_call_ms": 17.4587999972573,
+        "fetch_ms": 14.35009999840986,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -14.123599998462026,
+        "break_even_repetitions": 36,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  },
+  {
+    "query_id": "scan_rare",
+    "process_run": 2,
+    "trials": 5,
+    "seed": 43,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "2fe945af4a0b2d73",
+    "baseline_rows": 1,
+    "baseline_result_hash": "a83324fb47fb1f6261c6334efb0dd5022fdc86215cf1caeff43701af99ac90f2",
+    "native_median_latency_ms": 0.099,
+    "native_latencies_ms": [
+      0.124,
+      0.099,
+      0.094,
+      0.109,
+      0.082
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.099,
+        "latencies_ms": [
+          0.124,
+          0.099,
+          0.094,
+          0.109,
+          0.082
+        ],
+        "validation_overhead_ms": 1.5605999979015905,
+        "explain_ms": 0.5125999996380415,
+        "analyze_call_ms": 0.635200001852354,
+        "fetch_ms": 0.4270999997970648,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.5605999979015905,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.11,
+        "latencies_ms": [
+          0.11,
+          0.122,
+          0.126,
+          0.085,
+          0.087
+        ],
+        "validation_overhead_ms": 1.4489999994111713,
+        "explain_ms": 0.4394999996293336,
+        "analyze_call_ms": 0.6122000013419893,
+        "fetch_ms": 0.4157999974268023,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.6689999994111713,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.089,
+        "latencies_ms": [
+          0.084,
+          0.108,
+          0.099,
+          0.089,
+          0.082
+        ],
+        "validation_overhead_ms": 1.4363000009325333,
+        "explain_ms": 0.38609999683103524,
+        "analyze_call_ms": 0.5471000004035886,
+        "fetch_ms": 0.42860000030486844,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.2363000009325331,
+        "break_even_repetitions": 144,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.091,
+        "latencies_ms": [
+          0.094,
+          0.086,
+          0.091,
+          0.088,
+          0.142
+        ],
+        "validation_overhead_ms": 1.4658000036433805,
+        "explain_ms": 0.4186000005574897,
+        "analyze_call_ms": 0.5799999998998828,
+        "fetch_ms": 0.5025000027671922,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.3058000036433803,
+        "break_even_repetitions": 184,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.096,
+        "latencies_ms": [
+          0.138,
+          0.124,
+          0.096,
+          0.092,
+          0.083
+        ],
+        "validation_overhead_ms": 1.520199999504257,
+        "explain_ms": 0.48629999946570024,
+        "analyze_call_ms": 0.6175000016810372,
+        "fetch_ms": 0.43029999869759195,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.460199999504257,
+        "break_even_repetitions": 507,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.087,
+        "latencies_ms": [
+          0.097,
+          0.087,
+          0.091,
+          0.078,
+          0.086
+        ],
+        "validation_overhead_ms": 1.305600002524443,
+        "explain_ms": 0.3902000025846064,
+        "analyze_call_ms": 0.5075000008218922,
+        "fetch_ms": 0.4078999991179444,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.0656000025244428,
+        "break_even_repetitions": 109,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.103,
+        "latencies_ms": [
+          0.096,
+          0.108,
+          0.126,
+          0.103,
+          0.084
+        ],
+        "validation_overhead_ms": 1.4917000007699244,
+        "explain_ms": 0.43870000081369653,
+        "analyze_call_ms": 0.5909999999857973,
+        "fetch_ms": 0.4208999998809304,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.5717000007699242,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.093,
+        "latencies_ms": [
+          0.092,
+          0.093,
+          0.141,
+          0.109,
+          0.083
+        ],
+        "validation_overhead_ms": 1.2744999985443428,
+        "explain_ms": 0.4042000000481494,
+        "analyze_call_ms": 0.49869999929796904,
+        "fetch_ms": 0.3715999991982244,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.1544999985443427,
+        "break_even_repetitions": 213,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.098,
+        "latencies_ms": [
+          0.083,
+          0.123,
+          0.098,
+          0.102,
+          0.085
+        ],
+        "validation_overhead_ms": 1.4866999990772456,
+        "explain_ms": 0.4211999985272996,
+        "analyze_call_ms": 0.5493000026035588,
+        "fetch_ms": 0.44549999802256934,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.4666999990772456,
+        "break_even_repetitions": 1487,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.099,
+        "latencies_ms": [
+          0.215,
+          0.099,
+          0.103,
+          0.086,
+          0.083
+        ],
+        "validation_overhead_ms": 1.3583999971160665,
+        "explain_ms": 0.46010000005480833,
+        "analyze_call_ms": 0.5228999980317894,
+        "fetch_ms": 0.40689999877940863,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.3583999971160665,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.125,
+        "latencies_ms": [
+          0.173,
+          0.125,
+          0.092,
+          0.088,
+          0.126
+        ],
+        "validation_overhead_ms": 1.4358000007632654,
+        "explain_ms": 0.48239999887300655,
+        "analyze_call_ms": 0.5556000032811426,
+        "fetch_ms": 0.4324000001361128,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.9558000007632654,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.093,
+        "latencies_ms": [
+          0.083,
+          0.103,
+          0.093,
+          0.154,
+          0.09
+        ],
+        "validation_overhead_ms": 1.37400000312482,
+        "explain_ms": 0.4012000026705209,
+        "analyze_call_ms": 0.5481000007421244,
+        "fetch_ms": 0.4219999973429367,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.25400000312482,
+        "break_even_repetitions": 230,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.095,
+        "latencies_ms": [
+          0.155,
+          0.095,
+          0.093,
+          0.084,
+          0.113
+        ],
+        "validation_overhead_ms": 1.6399999985878821,
+        "explain_ms": 0.4461999997147359,
+        "analyze_call_ms": 0.6300999993982259,
+        "fetch_ms": 0.5687000011675991,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.559999998587882,
+        "break_even_repetitions": 410,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.095,
+        "latencies_ms": [
+          0.092,
+          0.095,
+          0.146,
+          0.089,
+          0.102
+        ],
+        "validation_overhead_ms": 1.4326000018627383,
+        "explain_ms": 0.42969999776687473,
+        "analyze_call_ms": 0.540299999556737,
+        "fetch_ms": 0.45980000140843913,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.3526000018627382,
+        "break_even_repetitions": 359,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "d6f9c2fecbab2366",
+        "plan_hashes": [
+          "d6f9c2fecbab2366"
+        ],
+        "estimated_cost": 648.26,
+        "median_latency_ms": 0.172,
+        "latencies_ms": [
+          0.179,
+          0.172,
+          0.138,
+          0.196,
+          0.132
+        ],
+        "validation_overhead_ms": 1.5644999984942842,
+        "explain_ms": 0.4115999981877394,
+        "analyze_call_ms": 0.6790000006731134,
+        "fetch_ms": 0.47389999963343143,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": true,
+        "net_benefit_ms": -3.0244999984942837,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  },
+  {
+    "query_id": "scan_medium",
+    "process_run": 2,
+    "trials": 5,
+    "seed": 43,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "780265c7641e0e82",
+    "baseline_rows": 1,
+    "baseline_result_hash": "dad98405853109baf801ad51468028f8f9a8a885dfa26c7de461b22dd84001fd",
+    "native_median_latency_ms": 5.498,
+    "native_latencies_ms": [
+      5.965,
+      5.498,
+      5.385,
+      5.402,
+      5.53
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.498,
+        "latencies_ms": [
+          5.965,
+          5.498,
+          5.385,
+          5.402,
+          5.53
+        ],
+        "validation_overhead_ms": 12.460800000553718,
+        "explain_ms": 0.5031000000599306,
+        "analyze_call_ms": 6.207499998708954,
+        "fetch_ms": 5.752900000516092,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -12.460800000553718,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.805,
+        "latencies_ms": [
+          7.933,
+          5.867,
+          5.805,
+          5.586,
+          5.628
+        ],
+        "validation_overhead_ms": 12.72170000083861,
+        "explain_ms": 0.6394999982148875,
+        "analyze_call_ms": 6.511300001875497,
+        "fetch_ms": 5.394200001319405,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -18.8617000008386,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.931,
+        "latencies_ms": [
+          6.103,
+          5.931,
+          5.91,
+          5.948,
+          5.621
+        ],
+        "validation_overhead_ms": 12.703500000498025,
+        "explain_ms": 0.5480999971041456,
+        "analyze_call_ms": 6.732100002409425,
+        "fetch_ms": 5.5155000009108335,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -21.36350000049802,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.83,
+        "latencies_ms": [
+          5.57,
+          5.689,
+          6.941,
+          5.83,
+          6.028
+        ],
+        "validation_overhead_ms": 13.443499996355968,
+        "explain_ms": 0.6553000021085609,
+        "analyze_call_ms": 6.572900001629023,
+        "fetch_ms": 5.581400000664871,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -20.083499996355965,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.88,
+        "latencies_ms": [
+          7.251,
+          5.712,
+          5.88,
+          5.897,
+          5.509
+        ],
+        "validation_overhead_ms": 12.766799998644274,
+        "explain_ms": 0.5973000006633811,
+        "analyze_call_ms": 6.593599999177968,
+        "fetch_ms": 5.55750000057742,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -20.406799998644267,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.908,
+        "latencies_ms": [
+          5.908,
+          5.87,
+          6.111,
+          5.964,
+          5.906
+        ],
+        "validation_overhead_ms": 12.686299996857997,
+        "explain_ms": 0.5005999992135912,
+        "analyze_call_ms": 6.6569999980856664,
+        "fetch_ms": 5.552399998123292,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -20.886299996858,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.775,
+        "latencies_ms": [
+          5.547,
+          5.935,
+          5.775,
+          5.893,
+          5.774
+        ],
+        "validation_overhead_ms": 12.376499998936197,
+        "explain_ms": 0.5748000003222842,
+        "analyze_call_ms": 6.452300000091782,
+        "fetch_ms": 5.3646999986085575,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -17.9164999989362,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.957,
+        "latencies_ms": [
+          5.884,
+          6.37,
+          5.462,
+          5.957,
+          6.376
+        ],
+        "validation_overhead_ms": 13.133100001141429,
+        "explain_ms": 0.5203000000619795,
+        "analyze_call_ms": 6.796199999371311,
+        "fetch_ms": 5.779499999334803,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -22.31310000114142,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.571,
+        "latencies_ms": [
+          5.784,
+          5.571,
+          5.396,
+          5.468,
+          5.668
+        ],
+        "validation_overhead_ms": 12.77729999856092,
+        "explain_ms": 0.6126999978732783,
+        "analyze_call_ms": 6.400300000677817,
+        "fetch_ms": 5.798400001367554,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -14.23729999856091,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.893,
+        "latencies_ms": [
+          6.886,
+          5.903,
+          5.645,
+          5.826,
+          5.893
+        ],
+        "validation_overhead_ms": 12.93950000035693,
+        "explain_ms": 0.6197000002430286,
+        "analyze_call_ms": 6.637900001805974,
+        "fetch_ms": 5.681899998307927,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -20.83950000035692,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.857,
+        "latencies_ms": [
+          6.087,
+          5.951,
+          5.591,
+          5.77,
+          5.857
+        ],
+        "validation_overhead_ms": 12.962999997398583,
+        "explain_ms": 0.49759999819798395,
+        "analyze_call_ms": 6.7310000013094395,
+        "fetch_ms": 5.755099999078084,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -20.142999997398583,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.533,
+        "latencies_ms": [
+          5.816,
+          5.488,
+          5.533,
+          5.528,
+          5.898
+        ],
+        "validation_overhead_ms": 12.78670000465354,
+        "explain_ms": 0.4878000036114827,
+        "analyze_call_ms": 6.214999997609993,
+        "fetch_ms": 5.957400000625057,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -13.486700004653542,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.822,
+        "latencies_ms": [
+          6.272,
+          5.822,
+          6.095,
+          5.689,
+          5.794
+        ],
+        "validation_overhead_ms": 12.657899998885114,
+        "explain_ms": 0.5049999999755528,
+        "analyze_call_ms": 6.616099999519065,
+        "fetch_ms": 5.557299999054521,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -19.13789999888511,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.871,
+        "latencies_ms": [
+          5.871,
+          5.883,
+          5.654,
+          5.887,
+          5.87
+        ],
+        "validation_overhead_ms": 12.4143000030017,
+        "explain_ms": 0.49869999929796904,
+        "analyze_call_ms": 6.533899999340065,
+        "fetch_ms": 5.529900001420174,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -19.874300003001704,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.687,
+        "latencies_ms": [
+          5.573,
+          5.542,
+          5.915,
+          5.687,
+          6.592
+        ],
+        "validation_overhead_ms": 12.722899999062065,
+        "explain_ms": 0.5641999996441882,
+        "analyze_call_ms": 6.501900003058836,
+        "fetch_ms": 5.6264999984705355,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -16.502899999062066,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  },
+  {
+    "query_id": "scan_common",
+    "process_run": 2,
+    "trials": 5,
+    "seed": 43,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "6ef1f2b2ef477b8b",
+    "baseline_rows": 1,
+    "baseline_result_hash": "a6549ca437262f6216f130ce4c5ecf4fa05ebf19c00852b672ce1637d8f8209a",
+    "native_median_latency_ms": 17.515,
+    "native_latencies_ms": [
+      16.925,
+      17.35,
+      17.515,
+      18.159,
+      18.227
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.515,
+        "latencies_ms": [
+          16.925,
+          17.35,
+          17.515,
+          18.159,
+          18.227
+        ],
+        "validation_overhead_ms": 30.30620000208728,
+        "explain_ms": 0.6763999990653247,
+        "analyze_call_ms": 18.592899999930523,
+        "fetch_ms": 10.758500000520144,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -30.30620000208728,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.287,
+        "latencies_ms": [
+          16.774,
+          17.282,
+          18.072,
+          17.704,
+          17.287
+        ],
+        "validation_overhead_ms": 30.535600002622232,
+        "explain_ms": 0.6472000022768043,
+        "analyze_call_ms": 18.284900001162896,
+        "fetch_ms": 11.319900000671623,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -25.9756000026222,
+        "break_even_repetitions": 134,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.584,
+        "latencies_ms": [
+          16.483,
+          19.469,
+          17.584,
+          17.091,
+          18.182
+        ],
+        "validation_overhead_ms": 30.2854999936244,
+        "explain_ms": 0.663499999063788,
+        "analyze_call_ms": 18.4506000005058,
+        "fetch_ms": 10.706699998991098,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -31.66549999362438,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.029,
+        "latencies_ms": [
+          20.321,
+          16.992,
+          16.722,
+          17.377,
+          17.029
+        ],
+        "validation_overhead_ms": 29.70389999973122,
+        "explain_ms": 0.7055999994918238,
+        "analyze_call_ms": 17.989699997997377,
+        "fetch_ms": 10.586399999738205,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -19.983899999731207,
+        "break_even_repetitions": 62,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.551,
+        "latencies_ms": [
+          11.074,
+          11.551,
+          11.106,
+          12.392,
+          11.921
+        ],
+        "validation_overhead_ms": 24.021400000492577,
+        "explain_ms": 0.8015000021259766,
+        "analyze_call_ms": 12.432799998350674,
+        "fetch_ms": 10.75940000009723,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 95.25859999950742,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.4,
+        "latencies_ms": [
+          11.647,
+          18.186,
+          10.928,
+          11.326,
+          11.4
+        ],
+        "validation_overhead_ms": 24.513399999705143,
+        "explain_ms": 0.6795000008423813,
+        "analyze_call_ms": 12.478200002078665,
+        "fetch_ms": 11.46330000119633,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 97.78660000029487,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.932,
+        "latencies_ms": [
+          12.255,
+          11.932,
+          10.684,
+          13.609,
+          11.477
+        ],
+        "validation_overhead_ms": 25.374000000738306,
+        "explain_ms": 0.5615999980363995,
+        "analyze_call_ms": 12.788299998646835,
+        "fetch_ms": 10.848300000361633,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 86.28599999926169,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 13.075,
+        "latencies_ms": [
+          14.023,
+          11.377,
+          11.177,
+          13.075,
+          13.411
+        ],
+        "validation_overhead_ms": 26.117499997781124,
+        "explain_ms": 0.6735999995726161,
+        "analyze_call_ms": 14.04519999778131,
+        "fetch_ms": 10.86349999968661,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 62.6825000022189,
+        "break_even_repetitions": 6,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.185,
+        "latencies_ms": [
+          17.732,
+          17.357,
+          17.185,
+          16.584,
+          17.082
+        ],
+        "validation_overhead_ms": 30.42250000362401,
+        "explain_ms": 0.7627999984833878,
+        "analyze_call_ms": 18.058499998005573,
+        "fetch_ms": 11.44189999831724,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -23.822500003623972,
+        "break_even_repetitions": 93,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.803,
+        "latencies_ms": [
+          16.535,
+          17.032,
+          16.803,
+          17.378,
+          16.718
+        ],
+        "validation_overhead_ms": 30.748899996979162,
+        "explain_ms": 0.54689999888069,
+        "analyze_call_ms": 17.92389999900479,
+        "fetch_ms": 11.871299997437745,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -16.508899996979167,
+        "break_even_repetitions": 44,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.275,
+        "latencies_ms": [
+          18.705,
+          16.844,
+          17.275,
+          17.727,
+          17.093
+        ],
+        "validation_overhead_ms": 29.933199999504723,
+        "explain_ms": 0.6482999997388106,
+        "analyze_call_ms": 18.45099999991362,
+        "fetch_ms": 10.777899999084184,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -25.133199999504683,
+        "break_even_repetitions": 125,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.299,
+        "latencies_ms": [
+          17.299,
+          17.439,
+          16.742,
+          17.613,
+          17.041
+        ],
+        "validation_overhead_ms": 29.801299999235198,
+        "explain_ms": 0.5712000020139385,
+        "analyze_call_ms": 18.20670000233804,
+        "fetch_ms": 11.067400002502836,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -25.481299999235176,
+        "break_even_repetitions": 138,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.599,
+        "latencies_ms": [
+          18.058,
+          16.706,
+          17.599,
+          18.316,
+          17.152
+        ],
+        "validation_overhead_ms": 30.271500003436813,
+        "explain_ms": 0.6567000018549152,
+        "analyze_call_ms": 18.59330000297632,
+        "fetch_ms": 11.10510000216891,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -31.951500003436806,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.362,
+        "latencies_ms": [
+          18.944,
+          17.651,
+          16.951,
+          17.081,
+          17.362
+        ],
+        "validation_overhead_ms": 30.26020000106655,
+        "explain_ms": 0.5470999967656098,
+        "analyze_call_ms": 18.196099998021964,
+        "fetch_ms": 11.00859999860404,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -27.200200001066506,
+        "break_even_repetitions": 198,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.265,
+        "latencies_ms": [
+          17.14,
+          17.265,
+          17.696,
+          17.771,
+          16.78
+        ],
+        "validation_overhead_ms": 30.244300003687385,
+        "explain_ms": 0.6013000020175241,
+        "analyze_call_ms": 18.20640000005369,
+        "fetch_ms": 10.876299998926697,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -25.244300003687385,
+        "break_even_repetitions": 121,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  },
+  {
+    "query_id": "scan_rare",
+    "process_run": 3,
+    "trials": 5,
+    "seed": 44,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "2fe945af4a0b2d73",
+    "baseline_rows": 1,
+    "baseline_result_hash": "a83324fb47fb1f6261c6334efb0dd5022fdc86215cf1caeff43701af99ac90f2",
+    "native_median_latency_ms": 0.091,
+    "native_latencies_ms": [
+      0.091,
+      0.091,
+      0.115,
+      0.083,
+      0.091
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.091,
+        "latencies_ms": [
+          0.091,
+          0.091,
+          0.115,
+          0.083,
+          0.091
+        ],
+        "validation_overhead_ms": 1.3538999992306344,
+        "explain_ms": 0.4307999988668598,
+        "analyze_call_ms": 0.5368999991333112,
+        "fetch_ms": 0.42720000055851415,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.3538999992306344,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.088,
+        "latencies_ms": [
+          0.083,
+          0.09,
+          0.078,
+          0.088,
+          0.13
+        ],
+        "validation_overhead_ms": 1.3483999973686878,
+        "explain_ms": 0.38130000029923394,
+        "analyze_call_ms": 0.5154999998921994,
+        "fetch_ms": 0.4388999986986164,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.2883999973686877,
+        "break_even_repetitions": 450,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.087,
+        "latencies_ms": [
+          0.084,
+          0.087,
+          0.121,
+          0.102,
+          0.087
+        ],
+        "validation_overhead_ms": 1.3697999966097996,
+        "explain_ms": 0.40549999903305434,
+        "analyze_call_ms": 0.5371999977796804,
+        "fetch_ms": 0.43029999869759195,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.2897999966097995,
+        "break_even_repetitions": 343,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.089,
+        "latencies_ms": [
+          0.105,
+          0.079,
+          0.13,
+          0.089,
+          0.084
+        ],
+        "validation_overhead_ms": 1.3331000009202398,
+        "explain_ms": 0.4034000012325123,
+        "analyze_call_ms": 0.5254999996395782,
+        "fetch_ms": 0.41480000072624534,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.2931000009202398,
+        "break_even_repetitions": 667,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.128,
+        "latencies_ms": [
+          0.212,
+          0.1,
+          0.148,
+          0.088,
+          0.128
+        ],
+        "validation_overhead_ms": 1.7443999968236312,
+        "explain_ms": 0.46490000022458844,
+        "analyze_call_ms": 0.6881999979668763,
+        "fetch_ms": 0.49049999870476313,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -2.4843999968236314,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.09,
+        "latencies_ms": [
+          0.084,
+          0.084,
+          0.09,
+          0.138,
+          0.117
+        ],
+        "validation_overhead_ms": 1.404099995852448,
+        "explain_ms": 0.3942000003007706,
+        "analyze_call_ms": 0.5647999969369266,
+        "fetch_ms": 0.4822000009880867,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.384099995852448,
+        "break_even_repetitions": 1405,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.099,
+        "latencies_ms": [
+          0.09,
+          0.086,
+          0.102,
+          0.099,
+          0.113
+        ],
+        "validation_overhead_ms": 1.4127999966149218,
+        "explain_ms": 0.44219999836059287,
+        "analyze_call_ms": 0.5364999997254927,
+        "fetch_ms": 0.432699998782482,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.572799996614922,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.096,
+        "latencies_ms": [
+          0.096,
+          0.093,
+          0.087,
+          0.155,
+          0.127
+        ],
+        "validation_overhead_ms": 1.3778999964415561,
+        "explain_ms": 0.39789999937056564,
+        "analyze_call_ms": 0.5665999997290783,
+        "fetch_ms": 0.4353000003902707,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.4778999964415562,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.094,
+        "latencies_ms": [
+          0.088,
+          0.093,
+          0.102,
+          0.109,
+          0.094
+        ],
+        "validation_overhead_ms": 1.423500001692446,
+        "explain_ms": 0.4303999994590413,
+        "analyze_call_ms": 0.5701000009139534,
+        "fetch_ms": 0.43260000165901147,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.483500001692446,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.096,
+        "latencies_ms": [
+          0.159,
+          0.089,
+          0.096,
+          0.084,
+          0.159
+        ],
+        "validation_overhead_ms": 1.398600001266459,
+        "explain_ms": 0.43680000089807436,
+        "analyze_call_ms": 0.5445999995572492,
+        "fetch_ms": 0.4284000024199486,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.498600001266459,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.096,
+        "latencies_ms": [
+          0.079,
+          0.157,
+          0.091,
+          0.096,
+          0.097
+        ],
+        "validation_overhead_ms": 1.365000003715977,
+        "explain_ms": 0.4189000028418377,
+        "analyze_call_ms": 0.5330999993020669,
+        "fetch_ms": 0.42810000013560057,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.4650000037159772,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.111,
+        "latencies_ms": [
+          0.113,
+          0.15,
+          0.111,
+          0.104,
+          0.091
+        ],
+        "validation_overhead_ms": 1.402799996867543,
+        "explain_ms": 0.425300000642892,
+        "analyze_call_ms": 0.5480999971041456,
+        "fetch_ms": 0.42780000148923136,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.8027999968675432,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.089,
+        "latencies_ms": [
+          0.096,
+          0.087,
+          0.077,
+          0.089,
+          0.102
+        ],
+        "validation_overhead_ms": 1.367600001685787,
+        "explain_ms": 0.39060000199242495,
+        "analyze_call_ms": 0.524899998708861,
+        "fetch_ms": 0.4521000009845011,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.327600001685787,
+        "break_even_repetitions": 684,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "2fe945af4a0b2d73",
+        "plan_hashes": [
+          "2fe945af4a0b2d73"
+        ],
+        "estimated_cost": 585.65,
+        "median_latency_ms": 0.116,
+        "latencies_ms": [
+          0.151,
+          0.116,
+          0.117,
+          0.087,
+          0.077
+        ],
+        "validation_overhead_ms": 1.3132999993104022,
+        "explain_ms": 0.3845000028377399,
+        "analyze_call_ms": 0.5291000015859026,
+        "fetch_ms": 0.41289999717264436,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -1.8132999993104024,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "d6f9c2fecbab2366",
+        "plan_hashes": [
+          "d6f9c2fecbab2366"
+        ],
+        "estimated_cost": 648.26,
+        "median_latency_ms": 0.152,
+        "latencies_ms": [
+          0.153,
+          0.168,
+          0.152,
+          0.143,
+          0.129
+        ],
+        "validation_overhead_ms": 1.4843000026303343,
+        "explain_ms": 0.41340000097989105,
+        "analyze_call_ms": 0.6339999999909196,
+        "fetch_ms": 0.42050000047311187,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": true,
+        "net_benefit_ms": -2.704300002630334,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  },
+  {
+    "query_id": "scan_medium",
+    "process_run": 3,
+    "trials": 5,
+    "seed": 44,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "780265c7641e0e82",
+    "baseline_rows": 1,
+    "baseline_result_hash": "dad98405853109baf801ad51468028f8f9a8a885dfa26c7de461b22dd84001fd",
+    "native_median_latency_ms": 5.736,
+    "native_latencies_ms": [
+      6.049,
+      5.735,
+      5.919,
+      5.736,
+      5.302
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.736,
+        "latencies_ms": [
+          6.049,
+          5.735,
+          5.919,
+          5.736,
+          5.302
+        ],
+        "validation_overhead_ms": 12.620599998626858,
+        "explain_ms": 0.5316999995557126,
+        "analyze_call_ms": 6.414699997549178,
+        "fetch_ms": 5.695200001355261,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -12.620599998626858,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.698,
+        "latencies_ms": [
+          5.558,
+          5.859,
+          5.604,
+          5.698,
+          5.798
+        ],
+        "validation_overhead_ms": 12.345800001639873,
+        "explain_ms": 0.5354000022634864,
+        "analyze_call_ms": 6.4248999988194555,
+        "fetch_ms": 5.5281999993894715,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -11.585800001639885,
+        "break_even_repetitions": 325,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.637,
+        "latencies_ms": [
+          5.716,
+          5.585,
+          5.637,
+          5.732,
+          5.53
+        ],
+        "validation_overhead_ms": 12.688700000580866,
+        "explain_ms": 0.5849000008311123,
+        "analyze_call_ms": 6.381300001521595,
+        "fetch_ms": 5.706899999495363,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -10.708700000580862,
+        "break_even_repetitions": 129,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.982,
+        "latencies_ms": [
+          5.982,
+          5.899,
+          6.304,
+          5.897,
+          6.233
+        ],
+        "validation_overhead_ms": 12.97089999934542,
+        "explain_ms": 0.628800000413321,
+        "analyze_call_ms": 6.853200000477955,
+        "fetch_ms": 5.60359999872162,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -17.89089999934543,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.557,
+        "latencies_ms": [
+          5.557,
+          6.989,
+          5.536,
+          5.49,
+          5.56
+        ],
+        "validation_overhead_ms": 12.909700002637692,
+        "explain_ms": 0.5537999968510121,
+        "analyze_call_ms": 6.223200001841178,
+        "fetch_ms": 5.743599998822901,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -9.329700002637704,
+        "break_even_repetitions": 73,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.821,
+        "latencies_ms": [
+          5.966,
+          5.667,
+          5.594,
+          5.821,
+          6.029
+        ],
+        "validation_overhead_ms": 12.512999997852603,
+        "explain_ms": 0.4927000009047333,
+        "analyze_call_ms": 6.574600000021746,
+        "fetch_ms": 5.358599999453872,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -14.212999997852602,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.738,
+        "latencies_ms": [
+          7.182,
+          5.837,
+          5.72,
+          5.48,
+          5.738
+        ],
+        "validation_overhead_ms": 12.594100004207576,
+        "explain_ms": 0.47869999980321154,
+        "analyze_call_ms": 6.430600002204301,
+        "fetch_ms": 5.48029999845312,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -12.634100004207589,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.725,
+        "latencies_ms": [
+          5.531,
+          5.703,
+          5.961,
+          5.725,
+          6.222
+        ],
+        "validation_overhead_ms": 13.035100000706734,
+        "explain_ms": 0.6087000001571141,
+        "analyze_call_ms": 6.6246999995200895,
+        "fetch_ms": 5.672300001606345,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -12.815100000706732,
+        "break_even_repetitions": 1186,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.916,
+        "latencies_ms": [
+          8.349,
+          5.633,
+          6.17,
+          5.916,
+          5.876
+        ],
+        "validation_overhead_ms": 12.875199998234166,
+        "explain_ms": 0.6418999982997775,
+        "analyze_call_ms": 6.659999999101274,
+        "fetch_ms": 5.644299999403302,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -16.475199998234178,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.998,
+        "latencies_ms": [
+          6.125,
+          5.888,
+          5.998,
+          6.026,
+          5.981
+        ],
+        "validation_overhead_ms": 12.86210000034771,
+        "explain_ms": 0.5129000019223895,
+        "analyze_call_ms": 6.783000000723405,
+        "fetch_ms": 5.540000001929002,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -18.10210000034772,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.997,
+        "latencies_ms": [
+          5.997,
+          6.232,
+          6.18,
+          5.94,
+          5.879
+        ],
+        "validation_overhead_ms": 13.098300001729513,
+        "explain_ms": 0.6763999990653247,
+        "analyze_call_ms": 6.890700002259109,
+        "fetch_ms": 5.503500000486383,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -18.318300001729515,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.902,
+        "latencies_ms": [
+          5.907,
+          5.601,
+          6.814,
+          5.821,
+          5.902
+        ],
+        "validation_overhead_ms": 12.577200002851896,
+        "explain_ms": 0.5120999994687736,
+        "analyze_call_ms": 6.540000002132729,
+        "fetch_ms": 5.66860000253655,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -15.897200002851903,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.952,
+        "latencies_ms": [
+          5.952,
+          5.883,
+          6.072,
+          6.223,
+          5.807
+        ],
+        "validation_overhead_ms": 12.424300002749078,
+        "explain_ms": 0.5271000009088311,
+        "analyze_call_ms": 6.539699999848381,
+        "fetch_ms": 5.357500001991866,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -16.744300002749082,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.887,
+        "latencies_ms": [
+          5.847,
+          5.887,
+          6.032,
+          5.959,
+          5.868
+        ],
+        "validation_overhead_ms": 12.80380000025616,
+        "explain_ms": 0.5660999995598104,
+        "analyze_call_ms": 6.705200001306366,
+        "fetch_ms": 5.682499999238644,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -15.823800000256156,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "780265c7641e0e82",
+        "plan_hashes": [
+          "780265c7641e0e82"
+        ],
+        "estimated_cost": 4725.73,
+        "median_latency_ms": 5.627,
+        "latencies_ms": [
+          6.204,
+          5.669,
+          5.627,
+          5.558,
+          5.581
+        ],
+        "validation_overhead_ms": 12.33630000569974,
+        "explain_ms": 0.5160000000614673,
+        "analyze_call_ms": 6.399399997462751,
+        "fetch_ms": 5.424700000730809,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -10.156300005699741,
+        "break_even_repetitions": 114,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  },
+  {
+    "query_id": "scan_common",
+    "process_run": 3,
+    "trials": 5,
+    "seed": 44,
+    "seed_affects_fixture": false,
+    "baseline_plan_hash": "6ef1f2b2ef477b8b",
+    "baseline_rows": 1,
+    "baseline_result_hash": "a6549ca437262f6216f130ce4c5ecf4fa05ebf19c00852b672ce1637d8f8209a",
+    "native_median_latency_ms": 17.518,
+    "native_latencies_ms": [
+      17.748,
+      17.12,
+      17.518,
+      17.192,
+      19.413
+    ],
+    "arms": [
+      {
+        "arm": "native",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.518,
+        "latencies_ms": [
+          17.748,
+          17.12,
+          17.518,
+          17.192,
+          19.413
+        ],
+        "validation_overhead_ms": 34.05460000067251,
+        "explain_ms": 0.6811000021116342,
+        "analyze_call_ms": 18.53359999950044,
+        "fetch_ms": 15.00820000001113,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -34.05460000067251,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-2",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.15,
+        "latencies_ms": [
+          18.434,
+          17.04,
+          17.15,
+          16.665,
+          17.265
+        ],
+        "validation_overhead_ms": 33.23380000074394,
+        "explain_ms": 0.5906000005779788,
+        "analyze_call_ms": 18.011300002399366,
+        "fetch_ms": 14.704299999721115,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -25.8738000007439,
+        "break_even_repetitions": 91,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-4",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.48,
+        "latencies_ms": [
+          17.579,
+          17.084,
+          17.334,
+          18.427,
+          17.48
+        ],
+        "validation_overhead_ms": 34.18029999738792,
+        "explain_ms": 0.6229999999050051,
+        "analyze_call_ms": 18.50190000186558,
+        "fetch_ms": 14.76600000023609,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -33.420299997387914,
+        "break_even_repetitions": 900,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "workers-8",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 18.065,
+        "latencies_ms": [
+          19.401,
+          17.126,
+          18.065,
+          19.018,
+          17.343
+        ],
+        "validation_overhead_ms": 35.44360000159941,
+        "explain_ms": 0.5883999983780086,
+        "analyze_call_ms": 19.134800000756513,
+        "fetch_ms": 15.076899999257876,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -46.38360000159942,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:native",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.129,
+        "latencies_ms": [
+          11.354,
+          11.129,
+          12.487,
+          11.086,
+          11.004
+        ],
+        "validation_overhead_ms": 28.062399996997556,
+        "explain_ms": 0.577899998461362,
+        "analyze_call_ms": 12.284499996894738,
+        "fetch_ms": 15.149100003327476,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 99.71760000300247,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-2",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.174,
+        "latencies_ms": [
+          11.764,
+          11.174,
+          11.003,
+          11.325,
+          10.919
+        ],
+        "validation_overhead_ms": 27.351299999281764,
+        "explain_ms": 0.7355999987339601,
+        "analyze_call_ms": 12.131800001952797,
+        "fetch_ms": 14.54829999784124,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 99.52870000071826,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-4",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.511,
+        "latencies_ms": [
+          11.511,
+          11.539,
+          11.435,
+          13.06,
+          11.298
+        ],
+        "validation_overhead_ms": 27.62309999889112,
+        "explain_ms": 0.5823999999847729,
+        "analyze_call_ms": 12.456000000383938,
+        "fetch_ms": 14.585799999622395,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 92.51690000110891,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "setup-100:workers-8",
+        "plan_hash": "e67cc05b2b83c7e7",
+        "plan_hashes": [
+          "e67cc05b2b83c7e7"
+        ],
+        "estimated_cost": 5733.63,
+        "median_latency_ms": 11.209,
+        "latencies_ms": [
+          11.608,
+          11.164,
+          10.928,
+          11.378,
+          11.209
+        ],
+        "validation_overhead_ms": 27.91819999765721,
+        "explain_ms": 0.5917000016779639,
+        "analyze_call_ms": 12.077699997462332,
+        "fetch_ms": 14.753600000403821,
+        "workers_planned": 2,
+        "workers_launched": 2,
+        "parallel_aware": true,
+        "plan_divergent": true,
+        "net_benefit_ms": 98.26180000234281,
+        "break_even_repetitions": 5,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:baseline",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.704,
+        "latencies_ms": [
+          16.704,
+          16.89,
+          17.581,
+          16.456,
+          16.568
+        ],
+        "validation_overhead_ms": 32.702600001357496,
+        "explain_ms": 0.7253000003402121,
+        "analyze_call_ms": 17.644700001255842,
+        "fetch_ms": 14.224800001102267,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -16.422600001357495,
+        "break_even_repetitions": 41,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:hash-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.239,
+        "latencies_ms": [
+          16.98,
+          17.82,
+          17.239,
+          18.23,
+          16.726
+        ],
+        "validation_overhead_ms": 33.46210000017891,
+        "explain_ms": 0.5470000032801181,
+        "analyze_call_ms": 18.246300001919735,
+        "fetch_ms": 14.517600000544917,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -27.88210000017891,
+        "break_even_repetitions": 120,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:merge-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.105,
+        "latencies_ms": [
+          16.645,
+          17.185,
+          18.277,
+          16.61,
+          17.105
+        ],
+        "validation_overhead_ms": 33.087399999203626,
+        "explain_ms": 0.5520000013348181,
+        "analyze_call_ms": 18.047699999442557,
+        "fetch_ms": 14.56300000063493,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -24.82739999920362,
+        "break_even_repetitions": 81,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:nested-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.146,
+        "latencies_ms": [
+          17.146,
+          16.987,
+          17.885,
+          18.462,
+          16.489
+        ],
+        "validation_overhead_ms": 34.323700001550606,
+        "explain_ms": 0.5457999977807049,
+        "analyze_call_ms": 18.15349999742466,
+        "fetch_ms": 14.770699999644421,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -26.883700001550608,
+        "break_even_repetitions": 93,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:index-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 17.318,
+        "latencies_ms": [
+          17.318,
+          16.727,
+          17.478,
+          17.706,
+          16.694
+        ],
+        "validation_overhead_ms": 34.78309999991325,
+        "explain_ms": 0.6699000005028211,
+        "analyze_call_ms": 18.198099998699035,
+        "fetch_ms": 15.484200001083082,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -30.78309999991326,
+        "break_even_repetitions": 174,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:bitmap-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 18.015,
+        "latencies_ms": [
+          18.015,
+          17.276,
+          23.873,
+          18.308,
+          16.703
+        ],
+        "validation_overhead_ms": 33.94059999845922,
+        "explain_ms": 0.567600000067614,
+        "analyze_call_ms": 19.01229999930365,
+        "fetch_ms": 14.481499998510117,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -43.88059999845922,
+        "break_even_repetitions": null,
+        "rows_verified": true,
+        "result_hash_verified": true
+      },
+      {
+        "arm": "old:seq-only",
+        "plan_hash": "6ef1f2b2ef477b8b",
+        "plan_hashes": [
+          "6ef1f2b2ef477b8b"
+        ],
+        "estimated_cost": 6467.59,
+        "median_latency_ms": 16.958,
+        "latencies_ms": [
+          16.7,
+          16.958,
+          19.123,
+          16.651,
+          17.266
+        ],
+        "validation_overhead_ms": 33.50620000492199,
+        "explain_ms": 0.5634000008285511,
+        "analyze_call_ms": 17.854400000942405,
+        "fetch_ms": 14.825500002189074,
+        "workers_planned": 0,
+        "workers_launched": 0,
+        "parallel_aware": false,
+        "plan_divergent": false,
+        "net_benefit_ms": -22.306200004921948,
+        "break_even_repetitions": 60,
+        "rows_verified": true,
+        "result_hash_verified": true
+      }
+    ]
+  }
+]

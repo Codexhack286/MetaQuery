@@ -1,0 +1,45 @@
+{
+  "queries": [
+    {
+      "query_id": "smoke_constant",
+      "method": "heuristic_adaptive",
+      "gated": false,
+      "gate_skip_reason": "expected_savings_below_validation_budget",
+      "promoted": false,
+      "native_avg_ms": 0.006,
+      "latencies_ms": [
+        0.005,
+        0.008,
+        0.006,
+        0.01,
+        0.009
+      ],
+      "avg_ms": 0.0076,
+      "validation_overhead_ms": 0.00039999940781854093,
+      "candidate": null,
+      "baseline_plan_hash": null,
+      "candidate_evaluations": []
+    },
+    {
+      "query_id": "smoke_join",
+      "method": "heuristic_adaptive",
+      "gated": false,
+      "gate_skip_reason": "expected_savings_below_validation_budget",
+      "promoted": false,
+      "native_avg_ms": 0.024,
+      "latencies_ms": [
+        0.018,
+        0.018,
+        0.02,
+        0.053,
+        0.035
+      ],
+      "avg_ms": 0.0288,
+      "validation_overhead_ms": 0.0005000001692678779,
+      "candidate": null,
+      "baseline_plan_hash": null,
+      "candidate_evaluations": []
+    }
+  ],
+  "total_validation_overhead_ms": 0.0008999995770864189
+}

@@ -1,0 +1,2258 @@
+{
+  "kind": "tpcds_bounded_candidate_pilot",
+  "scale": 1,
+  "repetitions": 3,
+  "status": "complete",
+  "records": [
+    {
+      "query_id": "tpcds_03",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 223.5779000002367,
+          "rows": 89,
+          "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 121.35050000142655,
+          "rows": 89,
+          "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 119.12569999913103,
+          "rows": 89,
+          "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+        }
+      ],
+      "native_reference": [
+        89,
+        "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "37c5bba62f33e315",
+          "estimated_cost": 88951.42,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 176.31190000247443,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 137.3799000029976,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 165.10500000003958,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            }
+          ],
+          "median_latency_ms": 165.10500000003958,
+          "correct": true,
+          "paired_saving_ms": -43.75449999861303
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "4314f23f8d9bbe10",
+          "estimated_cost": 237061.84,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 733.724900001107,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 684.4659000016691,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 716.0242999998445,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            }
+          ],
+          "median_latency_ms": 716.0242999998445,
+          "correct": true,
+          "paired_saving_ms": -594.673799998418
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "bf603625b6bd093c",
+          "estimated_cost": 503174.95,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 705.333599998994,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 702.0673000006354,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 652.3221999996167,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            }
+          ],
+          "median_latency_ms": 702.0673000006354,
+          "correct": true,
+          "paired_saving_ms": -580.7167999992089
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "37c5bba62f33e315",
+          "estimated_cost": 88951.42,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 659.4184000023233,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 666.7481000004045,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 736.6380999992543,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            }
+          ],
+          "median_latency_ms": 666.7481000004045,
+          "correct": true,
+          "paired_saving_ms": -545.397599998978
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "37c5bba62f33e315",
+          "estimated_cost": 30000088951.42,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 704.1430999997829,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 716.6717999971297,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 649.8199999987264,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            }
+          ],
+          "median_latency_ms": 704.1430999997829,
+          "correct": true,
+          "paired_saving_ms": -582.7925999983563
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "37c5bba62f33e315",
+          "estimated_cost": 88951.42,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 651.3191999983974,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 620.9178999997675,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 656.8249000010837,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            }
+          ],
+          "median_latency_ms": 651.3191999983974,
+          "correct": true,
+          "paired_saving_ms": -529.9686999969708
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "37c5bba62f33e315",
+          "estimated_cost": 88951.42,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 684.4870999993873,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 705.8634999993956,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 734.8775999998907,
+              "rows": 89,
+              "result_hash": "695dd0dd30db2e225c5d454b1b87db145f172c5fc13ff8de779216a07f82c012"
+            }
+          ],
+          "median_latency_ms": 705.8634999993956,
+          "correct": true,
+          "paired_saving_ms": -584.512999997969
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_07",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 515.8206000014616,
+          "rows": 100,
+          "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 422.46130000057747,
+          "rows": 100,
+          "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 380.77200000043376,
+          "rows": 100,
+          "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+        }
+      ],
+      "native_reference": [
+        100,
+        "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "c2ed07bf17068c7e",
+          "estimated_cost": 126270.26,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 511.9256000034511,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 396.5710000011313,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 418.49399999773595,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            }
+          ],
+          "median_latency_ms": 418.49399999773595,
+          "correct": true,
+          "paired_saving_ms": 3.9673000028415117
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "b87d7fa0752556f9",
+          "estimated_cost": 340783.38,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1201.8765000029816,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1183.6866000012378,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1200.272900001437,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            }
+          ],
+          "median_latency_ms": 1200.272900001437,
+          "correct": true,
+          "paired_saving_ms": -777.8116000008595
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "3252d3e6d291aeda",
+          "estimated_cost": 21458489.9,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1157.66369999983,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1204.9743000025046,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1285.3836000031151,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            }
+          ],
+          "median_latency_ms": 1204.9743000025046,
+          "correct": true,
+          "paired_saving_ms": -782.5130000019271
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "6760a6e5e53b50dd",
+          "estimated_cost": 126733.72,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1098.5364000007394,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1098.6325000012584,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1077.4414999978035,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            }
+          ],
+          "median_latency_ms": 1098.5364000007394,
+          "correct": true,
+          "paired_saving_ms": -676.0751000001619
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "235e22c1c1c87ed4",
+          "estimated_cost": 50000168734.3,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1088.3435999967332,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1089.987999999721,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1076.9491999999445,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            }
+          ],
+          "median_latency_ms": 1088.3435999967332,
+          "correct": true,
+          "paired_saving_ms": -665.8822999961558
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "6760a6e5e53b50dd",
+          "estimated_cost": 126733.72,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 957.7086999997846,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1002.9780000004394,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 940.7332000009774,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            }
+          ],
+          "median_latency_ms": 957.7086999997846,
+          "correct": true,
+          "paired_saving_ms": -535.2473999992071
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "6760a6e5e53b50dd",
+          "estimated_cost": 126733.72,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1194.2949000003864,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1202.1726999992097,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1102.37060000145,
+              "rows": 100,
+              "result_hash": "e43f428efa8f4921f6ac6f3f7144745160968ef7fb4972d9d048705b519987d5"
+            }
+          ],
+          "median_latency_ms": 1194.2949000003864,
+          "correct": true,
+          "paired_saving_ms": -771.8335999998089
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_16",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 838.242399997398,
+          "rows": 1,
+          "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 396.8652000003203,
+          "rows": 1,
+          "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 400.47940000295057,
+          "rows": 1,
+          "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+        }
+      ],
+      "native_reference": [
+        1,
+        "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "b30159fff55ee832",
+          "estimated_cost": 140371.12,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 831.3608999997086,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 369.71129999801633,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 374.6467999990273,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            }
+          ],
+          "median_latency_ms": 374.6467999990273,
+          "correct": true,
+          "paired_saving_ms": 25.83260000392329
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "e3cea95e4bd24b83",
+          "estimated_cost": 413302.49,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1371.9876000031945,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1284.958000000188,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1262.2582000003604,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            }
+          ],
+          "median_latency_ms": 1284.958000000188,
+          "correct": true,
+          "paired_saving_ms": -884.4785999972373
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "60af27c1d392ccbf",
+          "estimated_cost": 1755904.58,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1260.803000001033,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1286.3374000007752,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1183.3110000006855,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            }
+          ],
+          "median_latency_ms": 1260.803000001033,
+          "correct": true,
+          "paired_saving_ms": -860.3235999980825
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "c1039bddaaedda5d",
+          "estimated_cost": 140371.9,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1232.8245999997307,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1237.7904999993916,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1215.6742000006489,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            }
+          ],
+          "median_latency_ms": 1232.8245999997307,
+          "correct": true,
+          "paired_saving_ms": -832.3451999967801
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "fb28f9e5b3ef3a70",
+          "estimated_cost": 60000245685.07,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1275.0083999999333,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1231.288900002255,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1199.7875999986718,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            }
+          ],
+          "median_latency_ms": 1231.288900002255,
+          "correct": true,
+          "paired_saving_ms": -830.8094999993045
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "c1039bddaaedda5d",
+          "estimated_cost": 134505.9,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1139.2596000005142,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1075.6619999992836,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1048.4428000017942,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            }
+          ],
+          "median_latency_ms": 1075.6619999992836,
+          "correct": true,
+          "paired_saving_ms": -675.182599996333
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "c1039bddaaedda5d",
+          "estimated_cost": 140371.9,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1173.370700002124,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1170.474500002456,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1215.1381999974546,
+              "rows": 1,
+              "result_hash": "f2282d0b956450aa774c4ce064281ce3d0e0faedfd63d6a0110ba62082abeb39"
+            }
+          ],
+          "median_latency_ms": 1173.370700002124,
+          "correct": true,
+          "paired_saving_ms": -772.8912999991735
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_27",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 416.3254000013694,
+          "rows": 100,
+          "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 412.8299000003608,
+          "rows": 100,
+          "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 417.62499999822467,
+          "rows": 100,
+          "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+        }
+      ],
+      "native_reference": [
+        100,
+        "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "a6b945d70291258e",
+          "estimated_cost": 126286.67,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 450.2719000010984,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 415.42670000126236,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 451.80960000288906,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            }
+          ],
+          "median_latency_ms": 450.2719000010984,
+          "correct": true,
+          "paired_saving_ms": -33.946499999728985
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "c9fa52bfba8f3d5f",
+          "estimated_cost": 340778.61,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1294.2915999992692,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1209.189699999115,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1202.1850000019185,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            }
+          ],
+          "median_latency_ms": 1209.189699999115,
+          "correct": true,
+          "paired_saving_ms": -792.8642999977455
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "4331e7414ecac84f",
+          "estimated_cost": 21175598.07,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1163.8118000009854,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1188.199899999745,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1238.5441000005812,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            }
+          ],
+          "median_latency_ms": 1188.199899999745,
+          "correct": true,
+          "paired_saving_ms": -771.8744999983755
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "a6b945d70291258e",
+          "estimated_cost": 126286.67,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1225.238699997135,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1303.0072000001383,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1263.1896999992023,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            }
+          ],
+          "median_latency_ms": 1263.1896999992023,
+          "correct": true,
+          "paired_saving_ms": -846.8642999978329
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "23e03b9acdfcd82c",
+          "estimated_cost": 50000168456.01,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1328.0768000004173,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1166.0372000005736,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1183.7744999975257,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            }
+          ],
+          "median_latency_ms": 1183.7744999975257,
+          "correct": true,
+          "paired_saving_ms": -767.4490999961563
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "a6b945d70291258e",
+          "estimated_cost": 126286.67,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1022.0909000017855,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 992.8107999985514,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1028.7846999999601,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            }
+          ],
+          "median_latency_ms": 1022.0909000017855,
+          "correct": true,
+          "paired_saving_ms": -605.7655000004161
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "a6b945d70291258e",
+          "estimated_cost": 126286.67,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1271.0321999984444,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1327.0006999991892,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1299.8966999984987,
+              "rows": 100,
+              "result_hash": "79381e2fbc6055a5f36ef46fbb279f17b4b5672742deb777d300b495d0b3bf33"
+            }
+          ],
+          "median_latency_ms": 1299.8966999984987,
+          "correct": true,
+          "paired_saving_ms": -883.5712999971292
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_42",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 148.07619999919552,
+          "rows": 10,
+          "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 139.79900000049383,
+          "rows": 10,
+          "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 132.63040000310866,
+          "rows": 10,
+          "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+        }
+      ],
+      "native_reference": [
+        10,
+        "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "bed268fd3f0fae68",
+          "estimated_cost": 88965.71,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 191.4199999991979,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 130.24470000164,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 137.30809999833582,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            }
+          ],
+          "median_latency_ms": 137.30809999833582,
+          "correct": true,
+          "paired_saving_ms": 2.490900002158014
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "6bc51a83c72a8136",
+          "estimated_cost": 236675.8,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 661.9802999994135,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 678.1808999985515,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 632.907700000942,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            }
+          ],
+          "median_latency_ms": 661.9802999994135,
+          "correct": true,
+          "paired_saving_ms": -522.1812999989197
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "e1ce7838996f4e52",
+          "estimated_cost": 1401677.86,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 587.5159999995958,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 646.1501000012504,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 559.9480999990192,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            }
+          ],
+          "median_latency_ms": 587.5159999995958,
+          "correct": true,
+          "paired_saving_ms": -447.716999999102
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "bed268fd3f0fae68",
+          "estimated_cost": 88965.71,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 570.5774999987625,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 550.1567999999679,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 587.8112999998848,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            }
+          ],
+          "median_latency_ms": 570.5774999987625,
+          "correct": true,
+          "paired_saving_ms": -430.77849999826867
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "1aad245746ccdf58",
+          "estimated_cost": 30000111518.25,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 580.077300000994,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 594.6040000017092,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 561.867299998994,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            }
+          ],
+          "median_latency_ms": 580.077300000994,
+          "correct": true,
+          "paired_saving_ms": -440.27830000050017
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "bed268fd3f0fae68",
+          "estimated_cost": 88965.71,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 494.5458000001963,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 494.398300001194,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 460.4461999988416,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            }
+          ],
+          "median_latency_ms": 494.398300001194,
+          "correct": true,
+          "paired_saving_ms": -354.59930000070017
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "bed268fd3f0fae68",
+          "estimated_cost": 88965.71,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 572.3386000026949,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 557.7329000007012,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 579.3620000004012,
+              "rows": 10,
+              "result_hash": "de999df941cf421778aec6359e1ba479bd2ffcd6e65fd1fec80208fe7f0e1877"
+            }
+          ],
+          "median_latency_ms": 572.3386000026949,
+          "correct": true,
+          "paired_saving_ms": -432.53960000220104
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_52",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 131.49779999730526,
+          "rows": 100,
+          "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 140.9717999995337,
+          "rows": 100,
+          "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 139.7599000010814,
+          "rows": 100,
+          "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+        }
+      ],
+      "native_reference": [
+        100,
+        "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "ae57ad87ad989e59",
+          "estimated_cost": 88965.71,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 142.496199998277,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 134.49770000079297,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 135.40329999887035,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            }
+          ],
+          "median_latency_ms": 135.40329999887035,
+          "correct": true,
+          "paired_saving_ms": 4.356600002211053
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "bd88aefdd5dc9f24",
+          "estimated_cost": 236675.8,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 597.7462999981071,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 524.7928999997384,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 561.4168000029167,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            }
+          ],
+          "median_latency_ms": 561.4168000029167,
+          "correct": true,
+          "paired_saving_ms": -421.6569000018353
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "f7f7ac3825626b96",
+          "estimated_cost": 1401677.86,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 553.3284000011918,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 568.8229999977921,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 579.9141999996209,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            }
+          ],
+          "median_latency_ms": 568.8229999977921,
+          "correct": true,
+          "paired_saving_ms": -429.06309999671066
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "ae57ad87ad989e59",
+          "estimated_cost": 88965.71,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 552.6968000012857,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 546.5345999982674,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 563.0166999981157,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            }
+          ],
+          "median_latency_ms": 552.6968000012857,
+          "correct": true,
+          "paired_saving_ms": -412.93690000020433
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "4cc0f4bb4503d809",
+          "estimated_cost": 30000111518.25,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 596.1951999997837,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 536.4642000022286,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 556.8229000018619,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            }
+          ],
+          "median_latency_ms": 556.8229000018619,
+          "correct": true,
+          "paired_saving_ms": -417.06300000078045
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "ae57ad87ad989e59",
+          "estimated_cost": 88965.71,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 454.0426999992633,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 444.02370000170777,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 456.525600002351,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            }
+          ],
+          "median_latency_ms": 454.0426999992633,
+          "correct": true,
+          "paired_saving_ms": -314.2827999981819
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "ae57ad87ad989e59",
+          "estimated_cost": 88965.71,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 578.7720999978774,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 553.2712000022002,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 566.5923000015027,
+              "rows": 100,
+              "result_hash": "1a6d64ad7287e096e768a88cb0ffa10e4a92811243fd36bdfdda5639ad8cf5fb"
+            }
+          ],
+          "median_latency_ms": 566.5923000015027,
+          "correct": true,
+          "paired_saving_ms": -426.83240000042133
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_55",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 123.32929999683984,
+          "rows": 100,
+          "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 135.24729999699048,
+          "rows": 100,
+          "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 133.76689999859082,
+          "rows": 100,
+          "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+        }
+      ],
+      "native_reference": [
+        100,
+        "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "1ab0d68816328b7c",
+          "estimated_cost": 88966.28,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 129.71059999836143,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 132.2351000017079,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 132.88290000127745,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            }
+          ],
+          "median_latency_ms": 132.2351000017079,
+          "correct": true,
+          "paired_saving_ms": 1.53179999688291
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "3df533839c053bc5",
+          "estimated_cost": 236677.12,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 560.3034999985539,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 525.2067999972496,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 558.4018000008655,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            }
+          ],
+          "median_latency_ms": 558.4018000008655,
+          "correct": true,
+          "paired_saving_ms": -424.63490000227466
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "0794773b81a4431e",
+          "estimated_cost": 1401982.54,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 524.8967999978049,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 567.8221999987727,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 537.0980000006966,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            }
+          ],
+          "median_latency_ms": 537.0980000006966,
+          "correct": true,
+          "paired_saving_ms": -403.3311000021058
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "1ab0d68816328b7c",
+          "estimated_cost": 88966.28,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 522.7703000018664,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 515.7889999973122,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 531.0510999988765,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            }
+          ],
+          "median_latency_ms": 522.7703000018664,
+          "correct": true,
+          "paired_saving_ms": -389.0034000032756
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "5520ee36b3824bf9",
+          "estimated_cost": 30000111518.57,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 513.4427999983018,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 517.6285999987158,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 546.6137000003073,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            }
+          ],
+          "median_latency_ms": 517.6285999987158,
+          "correct": true,
+          "paired_saving_ms": -383.861700000125
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "1ab0d68816328b7c",
+          "estimated_cost": 88966.28,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 428.70939999920665,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 444.7653999995964,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 427.0537000011245,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            }
+          ],
+          "median_latency_ms": 428.70939999920665,
+          "correct": true,
+          "paired_saving_ms": -294.94250000061584
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "1ab0d68816328b7c",
+          "estimated_cost": 88966.28,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 551.471800001309,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 551.4246999991883,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 514.0919000004942,
+              "rows": 100,
+              "result_hash": "02f24a5aab51a752e28307f6af2eea178ab81ca98c55c91075c119340e81045a"
+            }
+          ],
+          "median_latency_ms": 551.4246999991883,
+          "correct": true,
+          "paired_saving_ms": -417.6578000005975
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_61",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 528.3022999974492,
+          "rows": 1,
+          "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 445.350400001189,
+          "rows": 1,
+          "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 467.3177000004216,
+          "rows": 1,
+          "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+        }
+      ],
+      "native_reference": [
+        1,
+        "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "56f9e25f141273af",
+          "estimated_cost": 10000188150.53,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 1778.708000001643,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1637.5202000017453,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1744.8063999981969,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            }
+          ],
+          "median_latency_ms": 1744.8063999981969,
+          "correct": true,
+          "paired_saving_ms": -1277.4886999977753
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "36328a9c6feb9088",
+          "estimated_cost": 10000594259.51,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 3042.60019999856,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 3391.2569000021904,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 3116.8441000008897,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            }
+          ],
+          "median_latency_ms": 3116.8441000008897,
+          "correct": true,
+          "paired_saving_ms": -2649.526400000468
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "f0d28bc7559b3452",
+          "estimated_cost": 3122981.57,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 2997.2004999981436,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 3004.1272999987996,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 3054.2209000013827,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            }
+          ],
+          "median_latency_ms": 3004.1272999987996,
+          "correct": true,
+          "paired_saving_ms": -2536.809599998378
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "56f9e25f141273af",
+          "estimated_cost": 188150.53,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 3069.39020000209,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 2939.377599999716,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 3139.3797999990056,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            }
+          ],
+          "median_latency_ms": 3069.39020000209,
+          "correct": true,
+          "paired_saving_ms": -2602.0725000016682
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "ba0f212cc66bd09c",
+          "estimated_cost": 130000234065.44,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 3156.2267000008433,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 2888.9138999984425,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 2847.459100001288,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            }
+          ],
+          "median_latency_ms": 2888.9138999984425,
+          "correct": true,
+          "paired_saving_ms": -2421.596199998021
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "56f9e25f141273af",
+          "estimated_cost": 188150.53,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 2593.687600001431,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 2510.4871000003186,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 2427.978300001996,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            }
+          ],
+          "median_latency_ms": 2510.4871000003186,
+          "correct": true,
+          "paired_saving_ms": -2043.169399999897
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "56f9e25f141273af",
+          "estimated_cost": 188150.53,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 2981.7563999968115,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 2832.7164000002085,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 2850.1192000003357,
+              "rows": 1,
+              "result_hash": "df37adeffa480fddd1d9d163eeb51fa85ff8481aa48f1cd84c97f98d51d95f1a"
+            }
+          ],
+          "median_latency_ms": 2850.1192000003357,
+          "correct": true,
+          "paired_saving_ms": -2382.801499999914
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_79",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 211.749800000689,
+          "rows": 100,
+          "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 203.25830000001588,
+          "rows": 100,
+          "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 191.30240000231424,
+          "rows": 100,
+          "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+        }
+      ],
+      "native_reference": [
+        100,
+        "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "74d0da2b32543781",
+          "estimated_cost": 93461.28,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 187.07110000104876,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 194.75130000137142,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 227.0475000004808,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            }
+          ],
+          "median_latency_ms": 194.75130000137142,
+          "correct": true,
+          "paired_saving_ms": 8.50699999864446
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "aa762e96dc694b62",
+          "estimated_cost": 316859.05,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 917.7841000018816,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 887.9945000007865,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 1016.5525000011257,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            }
+          ],
+          "median_latency_ms": 917.7841000018816,
+          "correct": true,
+          "paired_saving_ms": -714.5258000018657
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "9acca003a88f3579",
+          "estimated_cost": 7150799.27,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 909.3038000028173,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 954.9262000000454,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 944.0856000001077,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            }
+          ],
+          "median_latency_ms": 944.0856000001077,
+          "correct": true,
+          "paired_saving_ms": -740.8273000000918
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "74d0da2b32543781",
+          "estimated_cost": 93461.28,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 964.6410000023025,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 945.9396999991441,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 911.9607000029646,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            }
+          ],
+          "median_latency_ms": 945.9396999991441,
+          "correct": true,
+          "paired_saving_ms": -742.6813999991282
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "d82449b774689bbf",
+          "estimated_cost": 50000249019.52,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 943.7932000000728,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 937.5949000022956,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 896.475499997905,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            }
+          ],
+          "median_latency_ms": 937.5949000022956,
+          "correct": true,
+          "paired_saving_ms": -734.3366000022797
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "74d0da2b32543781",
+          "estimated_cost": 93461.28,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 738.8801999986754,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 799.3568999991112,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 733.0770999978995,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            }
+          ],
+          "median_latency_ms": 738.8801999986754,
+          "correct": true,
+          "paired_saving_ms": -535.6218999986595
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "74d0da2b32543781",
+          "estimated_cost": 93461.28,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 943.0298999977822,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 938.9725999972143,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 959.4426000003295,
+              "rows": 100,
+              "result_hash": "a89bb3832aa3a5b7818c3fda424ca9b6ca1147218ff28ce76731dd3be14dbf92"
+            }
+          ],
+          "median_latency_ms": 943.0298999977822,
+          "correct": true,
+          "paired_saving_ms": -739.7715999977663
+        }
+      ]
+    },
+    {
+      "query_id": "tpcds_95",
+      "native_trials": [
+        {
+          "status": "ok",
+          "latency_ms": 21140.56569999957,
+          "rows": 1,
+          "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 22064.00279999798,
+          "rows": 1,
+          "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+        },
+        {
+          "status": "ok",
+          "latency_ms": 21307.666300002893,
+          "rows": 1,
+          "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+        }
+      ],
+      "native_reference": [
+        1,
+        "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+      ],
+      "arms": [
+        {
+          "candidate": "hash-only",
+          "plan_hash": "73d1a16232186622",
+          "estimated_cost": 905341.79,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 4415.062899999612,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 4170.732399998087,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 4150.645199999417,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            }
+          ],
+          "median_latency_ms": 4170.732399998087,
+          "correct": true,
+          "paired_saving_ms": 17136.933900004806
+        },
+        {
+          "candidate": "merge-only",
+          "plan_hash": "793cb38a7e8b1919",
+          "estimated_cost": 1948908.59,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 5867.592399998102,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 6111.953899999207,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 6124.833100002434,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            }
+          ],
+          "median_latency_ms": 6111.953899999207,
+          "correct": true,
+          "paired_saving_ms": 15195.712400003686
+        },
+        {
+          "candidate": "nested-only",
+          "plan_hash": "17d2c3b97a20dadf",
+          "estimated_cost": 19211071969.05,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 6112.648800000898,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 6285.961399997177,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 6047.558199999912,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            }
+          ],
+          "median_latency_ms": 6112.648800000898,
+          "correct": true,
+          "paired_saving_ms": 15195.017500001995
+        },
+        {
+          "candidate": "seq-only",
+          "plan_hash": "aac742e9ce7c1615",
+          "estimated_cost": 890806.81,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 6313.51640000139,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 5819.654899998568,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 5930.62590000045,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            }
+          ],
+          "median_latency_ms": 5930.62590000045,
+          "correct": true,
+          "paired_saving_ms": 15377.040400002443
+        },
+        {
+          "candidate": "index-only",
+          "plan_hash": "5cd01eef17e4db40",
+          "estimated_cost": 70001834530.55,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 5752.542500002164,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 5707.026199997927,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 5499.740699997346,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            }
+          ],
+          "median_latency_ms": 5707.026199997927,
+          "correct": true,
+          "paired_saving_ms": 15600.640100004966
+        },
+        {
+          "candidate": "workmem-256mb",
+          "plan_hash": "aac742e9ce7c1615",
+          "estimated_cost": 876306.48,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 5563.19749999966,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 5566.509700001916,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 5132.940300001792,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            }
+          ],
+          "median_latency_ms": 5563.19749999966,
+          "correct": true,
+          "paired_saving_ms": 15744.468800003233
+        },
+        {
+          "candidate": "low-random-page-cost",
+          "plan_hash": "aac742e9ce7c1615",
+          "estimated_cost": 890806.81,
+          "trials": [
+            {
+              "status": "ok",
+              "latency_ms": 5637.375400001474,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 5534.877099998994,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            },
+            {
+              "status": "ok",
+              "latency_ms": 5468.524300002173,
+              "rows": 1,
+              "result_hash": "1718299c16cbf92ff7fe24d34238e6f1e85e3f55040bf5e27adb78401a6c5274"
+            }
+          ],
+          "median_latency_ms": 5534.877099998994,
+          "correct": true,
+          "paired_saving_ms": 15772.7892000039
+        }
+      ]
+    }
+  ]
+}

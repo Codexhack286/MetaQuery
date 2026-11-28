@@ -1,0 +1,20 @@
+{
+  "native": {
+    "total_query_time_ms": 2251.939,
+    "total_queries": 300
+  },
+  "static_threshold": {
+    "total_query_time_ms": 2219.143,
+    "optimization_overhead_ms": 27.880400000867667,
+    "net_speedup": 0.002182829996341888,
+    "hinted_queries": 0
+  },
+  "heuristic_adaptive": {
+    "total_query_time_ms": 2232.267,
+    "optimization_overhead_ms": 47.64409999916097,
+    "end_to_end_time_ms": 2279.911099999161,
+    "net_speedup": -0.012421340009281311,
+    "gated_queries": 1,
+    "promotions": 0
+  }
+}

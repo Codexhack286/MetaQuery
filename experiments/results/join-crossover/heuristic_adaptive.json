@@ -1,0 +1,312 @@
+{
+  "queries": [
+    {
+      "query_id": "join_selective",
+      "method": "heuristic_adaptive",
+      "gated": true,
+      "gate_skip_reason": null,
+      "promoted": true,
+      "native_avg_ms": 41.461,
+      "latencies_ms": [
+        37.001,
+        14.001,
+        12.747,
+        13.03,
+        12.721,
+        13.525,
+        12.885,
+        12.84,
+        14.346,
+        15.146,
+        14.098,
+        12.985,
+        13.367,
+        12.778,
+        12.85,
+        14.876,
+        12.903,
+        12.835,
+        12.935,
+        13.036
+      ],
+      "avg_ms": 14.54525,
+      "validation_overhead_ms": 482.0990000007441,
+      "candidate": {
+        "hint_commands": [
+          "SET enable_hashjoin = off;",
+          "SET enable_mergejoin = off;",
+          "SET enable_nestloop = on;"
+        ],
+        "candidate_ms": 14.734,
+        "candidate_plan_cost": 27739.91,
+        "speedup": 0.6446298931526012,
+        "net_benefit_ms": 216.3434999996598,
+        "result_hash": "d3bd4fd68353fba09f06c1ea6551c7033bfc392cf563ae87abc4053574dcc5e6"
+      },
+      "baseline_plan_hash": "341116ee547068a2",
+      "candidate_evaluations": [
+        {
+          "hint_commands": [],
+          "plan_hash": "341116ee547068a2",
+          "estimated_cost": 11971.09,
+          "plan_divergence": false,
+          "estimated_improvement": false,
+          "measured_improvement": null,
+          "net_improvement": null,
+          "skip_reason": "same_plan"
+        },
+        {
+          "hint_commands": [
+            "SET enable_hashjoin = on;",
+            "SET enable_mergejoin = off;",
+            "SET enable_nestloop = off;"
+          ],
+          "plan_hash": "341116ee547068a2",
+          "estimated_cost": 11971.09,
+          "plan_divergence": false,
+          "estimated_improvement": false,
+          "measured_improvement": null,
+          "net_improvement": null,
+          "skip_reason": "same_plan"
+        },
+        {
+          "hint_commands": [
+            "SET enable_hashjoin = off;",
+            "SET enable_mergejoin = on;",
+            "SET enable_nestloop = off;"
+          ],
+          "plan_hash": "95afdc7520c3ba10",
+          "estimated_cost": 37780.44,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": false,
+          "net_improvement": false,
+          "measured_ms": 135.406,
+          "speedup": -2.2658643062154797,
+          "net_benefit_ms": -284.9802999990061,
+          "validated": true
+        },
+        {
+          "hint_commands": [
+            "SET enable_hashjoin = off;",
+            "SET enable_mergejoin = off;",
+            "SET enable_nestloop = on;"
+          ],
+          "plan_hash": "e59b17f1a001b368",
+          "estimated_cost": 27739.91,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": true,
+          "net_improvement": true,
+          "measured_ms": 14.734,
+          "speedup": 0.6446298931526012,
+          "net_benefit_ms": 216.3434999996598,
+          "validated": true
+        },
+        {
+          "hint_commands": [
+            "SET enable_seqscan = off;",
+            "SET enable_indexscan = on;"
+          ],
+          "plan_hash": "e59b17f1a001b368",
+          "estimated_cost": 27739.91,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": true,
+          "net_improvement": true,
+          "measured_ms": 13.818,
+          "speedup": 0.6667229444538241,
+          "net_benefit_ms": 203.5156999993336,
+          "validated": true
+        },
+        {
+          "hint_commands": [
+            "SET enable_seqscan = off;",
+            "SET enable_indexscan = off;",
+            "SET enable_bitmapscan = on;"
+          ],
+          "plan_hash": "773c04c51a3dc7d8",
+          "estimated_cost": 31834.68,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": true,
+          "net_improvement": true,
+          "measured_ms": 19.357,
+          "speedup": 0.5331275174260148,
+          "net_benefit_ms": 49.579900001130284,
+          "validated": true
+        },
+        {
+          "hint_commands": [
+            "SET enable_seqscan = on;",
+            "SET enable_indexscan = off;",
+            "SET enable_bitmapscan = off;"
+          ],
+          "plan_hash": "b47f97c94f7e546a",
+          "estimated_cost": 13528.8,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": false,
+          "net_improvement": false,
+          "measured_ms": 48.595,
+          "speedup": -0.17206531439183811,
+          "net_benefit_ms": -482.09289999795146,
+          "validated": true
+        }
+      ]
+    },
+    {
+      "query_id": "join_broad",
+      "method": "heuristic_adaptive",
+      "gated": true,
+      "gate_skip_reason": null,
+      "promoted": false,
+      "native_avg_ms": 178.223,
+      "latencies_ms": [
+        147.399,
+        181.323,
+        159.908,
+        142.995,
+        145.713,
+        168.968,
+        171.746,
+        148.668,
+        167.354,
+        162.954,
+        178.463,
+        152.544,
+        162.432,
+        138.257,
+        151.395,
+        154.265,
+        147.442,
+        174.09,
+        159.631,
+        158.214
+      ],
+      "avg_ms": 158.68805,
+      "validation_overhead_ms": 2928.6720999989484,
+      "candidate": {
+        "hint_commands": [
+          "SET enable_hashjoin = off;",
+          "SET enable_mergejoin = on;",
+          "SET enable_nestloop = off;"
+        ],
+        "candidate_ms": 226.355,
+        "candidate_plan_cost": 47183.19,
+        "speedup": -0.2700661530778854,
+        "net_benefit_ms": -419.1064999977243,
+        "result_hash": "26c2608feffd4165c5d8a7827286d467124fa9e8293de083df7bbd421464bd85"
+      },
+      "baseline_plan_hash": "b47f97c94f7e546a",
+      "candidate_evaluations": [
+        {
+          "hint_commands": [],
+          "plan_hash": "b47f97c94f7e546a",
+          "estimated_cost": 16791.04,
+          "plan_divergence": false,
+          "estimated_improvement": false,
+          "measured_improvement": null,
+          "net_improvement": null,
+          "skip_reason": "same_plan"
+        },
+        {
+          "hint_commands": [
+            "SET enable_hashjoin = on;",
+            "SET enable_mergejoin = off;",
+            "SET enable_nestloop = off;"
+          ],
+          "plan_hash": "b47f97c94f7e546a",
+          "estimated_cost": 16791.04,
+          "plan_divergence": false,
+          "estimated_improvement": false,
+          "measured_improvement": null,
+          "net_improvement": null,
+          "skip_reason": "same_plan"
+        },
+        {
+          "hint_commands": [
+            "SET enable_hashjoin = off;",
+            "SET enable_mergejoin = on;",
+            "SET enable_nestloop = off;"
+          ],
+          "plan_hash": "d9e2e11eafbe8984",
+          "estimated_cost": 47183.19,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": false,
+          "net_improvement": false,
+          "measured_ms": 226.355,
+          "speedup": -0.2700661530778854,
+          "net_benefit_ms": -419.1064999977243,
+          "validated": true
+        },
+        {
+          "hint_commands": [
+            "SET enable_hashjoin = off;",
+            "SET enable_mergejoin = off;",
+            "SET enable_nestloop = on;"
+          ],
+          "plan_hash": "49bde54ecddf7651",
+          "estimated_cost": 71260.32,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": false,
+          "net_improvement": false,
+          "measured_ms": 392.37,
+          "speedup": -1.201567698894082,
+          "net_benefit_ms": -1138.8351999994484,
+          "validated": true
+        },
+        {
+          "hint_commands": [
+            "SET enable_seqscan = off;",
+            "SET enable_indexscan = on;"
+          ],
+          "plan_hash": "5fcf6dd63d5dae41",
+          "estimated_cost": 43331.43,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": false,
+          "net_improvement": false,
+          "measured_ms": 221.268,
+          "speedup": -0.24152326018527343,
+          "net_benefit_ms": -1565.939600001002,
+          "validated": true
+        },
+        {
+          "hint_commands": [
+            "SET enable_seqscan = off;",
+            "SET enable_indexscan = off;",
+            "SET enable_bitmapscan = on;"
+          ],
+          "plan_hash": "773c04c51a3dc7d8",
+          "estimated_cost": 485180.6,
+          "plan_divergence": true,
+          "estimated_improvement": false,
+          "measured_improvement": false,
+          "net_improvement": false,
+          "measured_ms": 721.598,
+          "speedup": -3.0488489140009984,
+          "net_benefit_ms": -2925.1574000008986,
+          "validated": true
+        },
+        {
+          "hint_commands": [
+            "SET enable_seqscan = on;",
+            "SET enable_indexscan = off;",
+            "SET enable_bitmapscan = off;"
+          ],
+          "plan_hash": "b47f97c94f7e546a",
+          "estimated_cost": 16791.04,
+          "plan_divergence": false,
+          "estimated_improvement": false,
+          "measured_improvement": null,
+          "net_improvement": null,
+          "skip_reason": "same_plan"
+        }
+      ]
+    }
+  ],
+  "total_validation_overhead_ms": 3410.7710999996925
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "query_id": "smoke_constant",
+    "method": "static_threshold",
+    "hint_applied": false,
+    "native_avg_ms": 0.008,
+    "decision_overhead_ms": 0.7122999995772261,
+    "latencies_ms": [
+      0.007,
+      0.005,
+      0.005,
+      0.006,
+      0.016
+    ],
+    "avg_ms": 0.0078
+  },
+  {
+    "query_id": "smoke_join",
+    "method": "static_threshold",
+    "hint_applied": false,
+    "native_avg_ms": 0.053,
+    "decision_overhead_ms": 0.7122999995772261,
+    "latencies_ms": [
+      0.023,
+      0.042,
+      0.034,
+      0.036,
+      0.035
+    ],
+    "avg_ms": 0.034
+  }
+]
